@@ -22,13 +22,13 @@
 - 附录 B 术语表
 - 附录 C 文献来源与版本说明
 
-## 3. 目录（项目根 /root/workspace/steiner-zh）
+## 3. 目录（项目根）
 
 - main.tex：全书主文件（Lead 维护，不要改）。
 - STYLE.md：翻译规范（必读）。
 - glossary.md：统一术语表（必查）。
 - SOURCES.md：文献来源与版本。
-- src/：原文材料（只读）：
+- src/：翻译时使用的原文材料（只读；因版权原因不随本仓库分发）：
   - src/pdf/：各篇 PDF 与 pdftotext 文本。
   - src/hex/：第 4、5 章 LaTeX 源。
   - src/arxiv/2601.22365/：第 3 章 arXiv LaTeX 源与 fig/。
@@ -39,7 +39,7 @@
 - figs/ke/：第 3 章图片；figs/iv/：第 2 章图片。
 - tools/check.py：自检脚本；tools/prefix_labels.py：Lead 用；tools/build.sh：全书编译。
 - lean-excerpts/：附录 A 的 Lean 代码选段。
-- build/：编译输出。
+- build/：编译输出（不入库）。
 
 ## 4. 工作流
 
