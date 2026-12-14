@@ -1,0 +1,379 @@
+\section{我们的理论贡献}
+
+本节汇总了我们工作的原始理论贡献。我们的主要目标是详细说明如何将计算上难以处理的极小极大问题 $\max_w \min_F F(w, \rho) \le 0$（来自主文的定理~\ref{c3:thm:equivalent_formulation}）转化为一个数学上严谨且可处理的验证流程。
+
+\subsection{A 类与 B 类谓词框架}
+\label{c3:sec:appendix_AB_condition}
+\begin{quote}
+\textbf{A 类与 B 类谓词框架}
+
+\textbf{引理~\ref{c3:lem:type_a}}（重述）。\textit{对任意 $0 \le u < s \le v \le n$，有 $|A_u A_v| \ge a_s$。}
+\end{quote}
+\begin{proof}
+我们用反证法证明该引理。反设 $|A_u A_v| < a_s$。则可通过从原树中删去边 $A_sA_{s-1}$ 并添加边 $A_uA_v$ 来构造一棵新的 Steiner 树。由于长度为 $a_s$ 的边被长度为 $|A_u A_v|$ 的边替换，该操作得到一棵总长度小于原树的有效 Steiner 树。这与原树为 Steiner 最小树的假设矛盾。
+\end{proof}
+
+\begin{quote}
+\textbf{A 类与 B 类谓词框架}
+
+\textbf{引理~\ref{c3:lem:type_b}}（重述）。
+\textit{对任意 $0 \le u < s \le v < \min(6, n)$，设 $H$ 为从 $A_u$ 向直线 $A_vA_{v+1}$ 所作垂线的垂足。若 $H$ 落在\emph{射线} $A_vA_{v+1}$ 上且 $|A_uH| < a_s$，则 $A_n$ 将被困在多边形 $A_uA_{u+1}\ldots A_vHA_u$ 内部。}
+\end{quote}
+
+\begin{proof}
+首先，我们需要证明该引理的一个更具体的形式。为此，引入如下引理：
+\begin{lemma}
+\label{c3:lem:sublemma_for_type_b}
+考虑平面上一条由 $n$ 条线段首尾相接构成的简单折线 $X_1 X_2 \dots X_n$，其满足以下条件：
+\begin{enumerate}[label=\arabic*., topsep=2pt, itemsep=2pt]
+    \item 任意两条相邻线段 $X_i X_{i+1}$ 与 $X_{i+1} X_{i+2}$ 之间的夹角为 $120^\circ$。
+    \item 沿 $X_1, X_2, \dots, X_n$ 的顺序遍历该折线时，每个顶点 $X_i$ 处的转向均为右转。
+\end{enumerate}
+若 $n \ge 7$，且从 $X_6$ 出发经过 $X_7$ 的射线与线段 $X_1 X_2$、$X_2 X_3$、$\dots$、$X_4 X_5$ 之一相交，则其后所有顶点 $X_7, X_8, \dots, X_n$ 都位于由线段 $X_1 X_2$、$X_2 X_3$、$X_3 X_4$、$X_4 X_5$、$X_5 X_6$ 以及经过 $X_6$ 与 $X_1$ 的直线所围成的闭区域 $\Omega$ 内。
+\end{lemma}
+\begin{proof}
+我们建立复坐标系，将线段 $X_1X_2$ 置于实轴上。
+把每个点 $X_i$ 用其对应的复数表示，仍记为 $X_i$。
+
+从 $X_i$ 到 $X_{i+1}$ 的向量可表示为 $X_{i+1} - X_i$。由右转条件，
+后续每个向量都发生了旋转。由此得到关系式：
+\[
+X_{i+1} - X_i = \lambda_i \cdot \varepsilon^{i-1},
+\]
+其中 $\varepsilon = e^{-\pi i/3}$ 表示 $120^\circ$ 的右转，$\lambda_i > 0$ 为
+线段 $|X_iX_{i+1}|$ 的长度。
+
+由此，任意顶点 $X_i$ 的位置可写为和式：
+\[
+\textstyle X_i = X_1 + \sum_{k=1}^{i-1} \lambda_k \varepsilon^{k-1}.
+\]
+基于此公式，并结合射线 $X_6X_7$
+与初始链 $\{X_1X_2, \dots, X_4X_5\}$ 中某条线段相交这一条件，
+可以推出前若干顶点的虚部：
+\[
+\imC X_4 = \imC X_5 < \imC X_6 < \imC X_7 < \imC X_1 = \imC X_2 = 0.
+\]
+再考虑实部。由于 $X_1 \dots X_n$ 不自交，我们有：
+\[
+\reC X_7 < \reC X_3
+\]
+
+这些不等式表明射线 $X_7X_8$ 必与线段
+$X_2X_3$ 或 $X_3X_4$ 相交。这在几何上把 $X_8$ 置于区域 $\Omega$ 内，故 $X_8 \in \Omega$。
+
+我们可以重复这一过程。$X_9$ 相对于 $X_8$ 的位置遵循相同的旋转规律。
+上述条件将推出射线 $X_8X_9$ 也必与某条边界线段相交，
+进而 $X_9 \in \Omega$。例如，对 $X_{10}$，射线 $X_9X_{10}$ 将与
+$X_3X_4$ 或 $X_4X_5$ 相交，从而 $X_{10} \in \Omega$。
+
+由归纳法，我们断定所有后续顶点 $X_k$（$k \ge 7$）都位于 $\Omega$ 内。
+\end{proof}
+
+回到主引理的证明，在以下论证中，我们将使用引理~\ref{c3:lem:sublemma_for_type_b} 的技术。
+
+不失一般性，可设 $u=0$。令 $\Omega$ 为以 $A_0$ 为圆心、$a_s$ 为半径的圆盘。
+根据引理的假设，点 $H$ 位于射线 $A_vA_{v+1}$ 上且 $|A_0H| < a_s$，故点 $H$ 在圆盘 $\Omega$ 内。若
+点 $H$ 位于线段 $A_vA_{v+1}$ 上，则与引理~\ref{c3:lem:type_a} 的证明类似，这将与 Steiner 最小树的定义矛盾。
+因此，点 $H$ 必位于射线 $A_vA_{v+1}$ 的延长线上。令 $\mathcal{D}_1$ 为多边形 $A_uA_{u+1}\ldots A_vHA_u$ 所围成的闭区域，并令
+$\Gamma_1 = \partial \mathcal{D}_1$。对待定的某个 $r > s > 0$，我们建立复坐标系，原点在 $A_{v+1}$，正实轴沿射线 $A_{v+1}A_v$。
+令
+\[
+X_k =
+\begin{cases}
+  s + \sum_{i = 1}^{6-k} r \omega^i,      & 1 \le k \le6  \\
+  A_{v+k-6},  & 7 \le k \le n + 6 - v
+\end{cases}
+\]
+
+其中 $\omega = e^{\pi i / 3}$，任何未定义的和式部分取为 $0$。于是 $\imC X_7 = \imC X_6 = \imC X_1 = 0$。
+令 $\mathcal{D}_2$ 为多边形 $X_1X_2 \dots X_7$ 所围成的闭区域，并令 $\Gamma_2 = \partial \mathcal{D}_2$。注意到由于 $v < 6$，
+$\mathcal{D}_1$ 包含于上半平面 $\mathbb{H}$。因此，可以选取 $r-s, s$
+充分大，使得 $\mathcal{D}_1 \subseteq \mathcal{D}_2$。
+
+我们对 $m$ 作归纳，证明 $A_{v+m-6} = X_m \in \mathcal{D}_1$（$7 \le m \le n + 6 - v$），且射线 $X_{m-1} X_m$ 与闭线段 $X_{m-6}X_{m-5}$ 或 $X_{m-5}X_{m-4}$ 之一相交。
+
+基础情形 $m = 7$：显然 $A_{v+1} = X_7 \in \mathcal{D}_1$。由于 $\imC X_7 = \imC X_6 = \imC X_1 = 0$，
+射线 $X_6X_7$ 与闭线段 $X_1X_2$ 相交。
+
+设结论对 $m = k < n + 6 - v$ 成立。考虑 $m = k+1$ 的情形：
+
+由归纳假设，$A_{v+k-6} = X_k \in \mathcal{D}_1$。若线段 $X_kX_{k+1} = A_{v+k-6}A_{v+k-5}$ 与折线 $X_1 \dots X_k$ 相交，则由于
+$X_k \in \mathcal{D}_1 \subseteq \mathcal{D}_2$，线段 $X_kX_{k+1}$ 必与 $\Gamma_1$ 相交。这与 $A_0 \dots A_n$ 不自交的事实矛盾。
+因此，线段 $X_kX_{k+1}$ 不与折线 $X_1 \dots X_k$ 相交。于是，与引理~\ref{c3:lem:sublemma_for_type_b} 的证明类似，由归纳假设，
+由于射线 $X_{k-1}X_k$ 与闭线段 $X_{k-6}X_{k-5}$ 或 $X_{k-5}X_{k-4}$ 相交，
+射线 $X_kX_{k+1}$ 必与闭线段 $X_{k-5}X_{k-4}$ 或 $X_{k-4}X_{k-3}$ 相交。故 $X_{k+1} \in \mathcal{D}_2$。由于 $\Gamma_1$ 将
+$\mathcal{D}_2$ 分成两个连通分量 $\mathcal{D}_1$ 与 $\overline{(\mathcal{D}_2 - \mathcal{D}_1)}$，
+若 $X_{k+1} \in (\mathcal{D}_2 - \mathcal{D}_1)$，则线段 $X_kX_{k+1}$ 将与 $\Gamma_1$ 相交，这与 $A_0 \dots A_n$ 的不自交性质矛盾。
+因此，$X_{k+1} \in \mathcal{D}_1$。由归纳原理，我们断定 $A_n = X_{n+6-v} \in \mathcal{D}_1$。
+
+
+\end{proof}
+
+当 $n=6$ 时，A 类与 B 类条件的完整列表见下表。
+
+\begin{tcolorbox}[breakable, colback=gray!5, colframe=gray!60, title={B 类条件}]
+    \footnotesize
+    \renewcommand{\arraystretch}{1.0}
+    \setlength{\tabcolsep}{8pt}
+    \begin{xltabular}{\linewidth}{c|X}
+      \textbf{条件} & \textbf{描述} \\
+      \hline
+      \endhead
+      $C^B_{0,1,s}$ & 假 \\
+      $C^B_{0,2,s}$ & $(1 - a_2)/2 \ge 0 \wedge (\sqrt{3}/2 \cdot (1 + a_2) \le a_s)$ \\
+      $C^B_{0,3,s}$ & $(2 + a_2 - a_3)/2 \ge 0 \wedge (\sqrt{3}/2 \cdot (a_2 + a_3) \le a_s)$ \\
+      $C^B_{0,4,s}$ & $(1 + 2a_2 + a_3 - a_4)/2 \ge 0 \wedge (\sqrt{3}/2 \cdot (-1 + a_3 + a_4) \le a_s)$ \\
+      $C^B_{0,5,s}$ & $(-1 + a_2 + 2a_3 + a_4 - a_5)/2 \ge 0 \wedge (\sqrt{3}/2 \cdot (-1 - a_2 + a_4 + a_5) \le a_s)$ \\
+      $C^B_{1,2,s}$ & 假 \\
+      $C^B_{1,3,s}$ & $(a_2 - a_3)/2 \ge 0 \wedge (\sqrt{3}/2 \cdot (a_2 + a_3) \le a_s)$ \\
+      $C^B_{1,4,s}$ & $(2a_2 + a_3 - a_4)/2 \ge 0 \wedge (\sqrt{3}/2 \cdot (a_3 + a_4) \le a_s)$ \\
+      $C^B_{1,5,s}$ & $(a_2 + 2a_3 + a_4 - a_5)/2 \ge 0 \wedge (\sqrt{3}/2 \cdot (-a_2 + a_4 + a_5) \le a_s)$ \\
+      $C^B_{2,3,s}$ & 假 \\
+      $C^B_{2,4,s}$ & $(a_3 - a_4)/2 \ge 0 \wedge (\sqrt{3}/2 \cdot (a_3 + a_4) \le a_s)$ \\
+      $C^B_{2,5,s}$ & $(2a_3 + a_4 - a_5)/2 \ge 0 \wedge (\sqrt{3}/2 \cdot (a_4 + a_5) \le a_s)$ \\
+      $C^B_{3,4,s}$ & 假 \\
+      $C^B_{3,5,s}$ & $(a_4 - a_5)/2 \ge 0 \wedge (\sqrt{3}/2 \cdot (a_4 + a_5) \le a_s)$ \\
+      $C^B_{4,5,s}$ & 假 \\
+    \end{xltabular}
+    \label{c3:table:B_conditions}
+\end{tcolorbox}
+
+\begin{table}[h]
+  \centering
+  \begin{tcolorbox}[colback=gray!5, colframe=gray!60, title={A 类条件}]
+    \footnotesize
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabularx}{\linewidth}{c|X}
+      \textbf{条件} & \textbf{描述} \\
+      \hline
+      $C^A_{0,1,s}$ & $1 \ge a_s$ \\
+      $C^A_{0,2,s}$ & $1 + a_2 + a_2^2 \ge a_s^2$ \\
+      $C^A_{0,3,s}$ & $1 + a_2 + a_2^2 - a_3 + a_2a_3 + a_3^2 \ge a_s^2$ \\
+      $C^A_{0,4,s}$ & $a_2^2 + a_3^2 + a_2(1 + a_3 - a_4) + a_3(-1 + a_4) + (-1 + a_4)^2 \ge a_s^2$ \\
+      $C^A_{0,5,s}$ & $1 + a_2^2 + a_3^2 - 2a_4 + a_4^2 + a_2(1 + a_3 - a_4 - 2a_5) + a_3(-1 + a_4 - a_5) - a_5 + a_4a_5 + a_5^2 \ge a_s^2$ \\
+      $C^A_{0,6,s}$ & $\begin{aligned} &1 + a_2^2 + a_3^2 - 2a_4 + a_4^2 - a_5 + a_4a_5 + a_5^2 + a_3(-1 + a_4 - a_5 - 2a_6) + a_2(1 + a_3 - a_4 - 2a_5 - a_6)\\& + a_6 - a_4a_6 + a_5a_6 + a_6^2 \ge a_s^2\end{aligned}$ \\
+      $C^A_{1,2,s}$ & $a_2 \ge a_s$ \\
+      $C^A_{1,3,s}$ & $a_2^2 + a_2a_3 + a_3^2 \ge a_s^2$ \\
+      $C^A_{1,4,s}$ & $a_2^2 + a_3^2 + a_2(a_3 - a_4) + a_3a_4 + a_4^2 \ge a_s^2$ \\
+      $C^A_{1,5,s}$ & $a_2^2 + a_3^2 + a_4^2 + a_2(a_3 - a_4 - 2a_5) + a_3(a_4 - a_5) + a_4a_5 + a_5^2 \ge a_s^2$ \\
+      $C^A_{1,6,s}$ & $a_2^2 + a_3^2 + a_4^2 + a_4a_5 + a_5^2 + a_3(a_4 - a_5 - 2a_6) + a_2(a_3 - a_4 - 2a_5 - a_6) - a_4a_6 + a_5a_6 + a_6^2 \ge a_s^2$ \\
+      $C^A_{2,3,s}$ & $a_3 \ge a_s$ \\
+      $C^A_{2,4,s}$ & $a_3^2 + a_3a_4 + a_4^2 \ge a_s^2$ \\
+      $C^A_{2,5,s}$ & $a_3^2 + a_4^2 + a_3(a_4 - a_5) + a_4a_5 + a_5^2 \ge a_s^2$ \\
+      $C^A_{2,6,s}$ & $a_3^2 + a_4^2 + a_5^2 + a_3(a_4 - a_5 - 2a_6) + a_4(a_5 - a_6) + a_5a_6 + a_6^2 \ge a_s^2$ \\
+      $C^A_{3,4,s}$ & $a_4 \ge a_s$ \\
+      $C^A_{3,5,s}$ & $a_4^2 + a_4a_5 + a_5^2 \ge a_s^2$ \\
+      $C^A_{3,6,s}$ & $a_4^2 + a_5^2 + a_4(a_5 - a_6) + a_5a_6 + a_6^2 \ge a_s^2$ \\
+      $C^A_{4,5,s}$ & $a_5 \ge a_s$ \\
+      $C^A_{4,6,s}$ & $a_5^2 + a_5a_6 + a_6^2 \ge a_s^2$ \\
+      $C^A_{5,6,s}$ & $a_6 \ge a_s$ \\
+    \end{tabularx}
+  \end{tcolorbox}
+  \label{c3:table:A_conditions}
+\end{table}
+
+本节中引理~\ref{c3:lem:type_a}（必要条件）与引理~\ref{c3:lem:type_b}（充分条件）的证明，为发现被困正则点引理奠定了形式化的几何基础。这些谓词构成了我们框架中系统构造新验证函数的两条主要路径之一。
+
+
+
+\subsection{第~\ref{c3:sec:system}~节中定理的证明}
+\label{c3:sec:appendix_proof_thms_sec_3}
+\begin{quote}
+\textbf{定理~\ref{c3:thm:vertex_max}}（重述）。
+设 $H \subset \mathcal{W}$ 为有界轴对齐超矩形，$f$ 为 $\mathcal{F}_{\text{ver}}$ 中任一函数。一个关键性质是：$f$ 在 $H$ 上的全局最大值在某个顶点处取得。因此，若
+\begin{align}
+\textstyle\max_{\vw \in \mathcal{V}(H)} f(\vw) \le 0,
+\end{align}
+则对所有 $\vw \in H$ 有 $f(\vw) \le 0$，这意味着其底层的分裂函数满足 $g(\vw) \le 0$。
+\end{quote}
+\begin{proof}
+由于顶点集 $\mathcal{V}(H)$ 有限，值 $M = \max_{\vv \in \mathcal{V}(H)} f(\vv)$ 是良定义的。
+考虑 $f$ 在水平 $M$ 处的下水平集：
+\[
+\mathcal{L}_M = \{ \vw \in H \mid f(\vw) \le M \}.
+\]
+由 $\mathcal{F}_{\text{ver}}$ 的定义，$\mathcal{L}_M$ 是正交凸集。由 $M$ 的定义，显然超矩形的所有顶点都包含在该集合中，即 $\mathcal{V}(H) \subseteq \mathcal{L}_M$。
+
+为证明对任意 $\vw_0 \in H$ 有 $f(\vw_0) \le M$，只需证明 $H \subseteq \mathcal{L}_M$。我们依赖如下几何引理：
+\begin{quote}
+\begin{lemma}
+设 $S \subseteq \mathbb{R}^n$ 为正交凸集，$H \subset \mathbb{R}^n$ 为有界轴对齐超矩形。若 $\mathcal{V}(H) \subseteq S$，则 $H \subseteq S$。
+\end{lemma}
+\end{quote}
+\begin{proof}[引理的证明]
+我们对维数 $n$ 作归纳。
+\begin{itemize}
+    \item \textbf{基础情形（$n=1$）：} $H$ 是区间 $[a, b]$。由于 $S$ 正交凸，它与包含 $H$ 的直线的交集是连通的区间。由于端点（顶点）$a, b \in S$，整个区间 $[a, b]$ 必包含于 $S$。
+    \item \textbf{归纳步：} 设命题对维数 $n-1$ 成立。令 $H = [a, b] \times H^\prime$，其中 $H^\prime$ 为 $(n-1)$ 维超矩形。$H$ 的顶点集是 $\{a\} \times \mathcal{V}(H^\prime)$ 与 $\{b\} \times \mathcal{V}(H^\prime)$ 的并。
+    
+    考虑 $S$ 在 $x_1 = a$ 处的切片，定义为 $S_a = \{ \vy \in \mathbb{R}^{n-1} \mid (a, \vy) \in S \}$。由于 $S$ 在 $\mathbb{R}^n$ 中正交凸，切片 $S_a$ 在 $\mathbb{R}^{n-1}$ 中正交凸。
+    
+    由于 $\{a\} \times \mathcal{V}(H^\prime) \subseteq \mathcal{V}(H) \subseteq S$，可得 $\mathcal{V}(H^\prime) \subseteq S_a$。由归纳假设，$H^\prime \subseteq S_a$。这意味着整个面 $\{a\} \times H^\prime$ 包含于 $S$。同理，面 $\{b\} \times H^\prime$ 也包含于 $S$。
+    
+    现在任取点 $\vw = (x_1, \vw^\prime) \in H$。考虑连接 $(a, \vw^\prime)$ 与 $(b, \vw^\prime)$ 的线段。该线段平行于第一坐标轴。由于两端点位于上述两个面中，它们都在 $S$ 中。由 $S$ 的正交凸性，整条线段都在 $S$ 中，从而 $\vw \in S$。
+\end{itemize}
+\end{proof}
+将引理应用于 $\mathcal{L}_M$，我们断定 $H \subseteq \mathcal{L}_M$。因此，对每个 $\vw_0 \in H$ 有 $f(\vw_0) \le M$。若 $M \le 0$，则立即得到在 $H$ 中处处有 $f(\vw_0) \le 0$。
+\end{proof}
+\begin{quote}
+\begin{theorem}\label{c3:thm:lemma_verification_function}
+    可以通过建立以下两类引理之一来导出一系列 $F \in \mathcal{F}_{\text{ver}}$：
+    \begin{enumerate}[topsep=0pt,leftmargin=10pt]\setlength{\itemsep}{3pt}
+  \item \textbf{被困正则点引理：} 断言当参数 $\vw$ 满足某些\textbf{线性}约束时，某个隐式正则点必位于一个特定的有界多边形区域内。
+
+  形式地，设 $v_0$ 表示引理中的被困正则点。则对每个分裂 $\tau = (V^*, S^-, S^+, t^*)$，只要 $t^*$ 以 $v_0$ 作为某条边的端点，便可由分裂函数 $F_\tau$ 导出验证函数 $\tilde{F}_\tau$。
+  
+  \item \textbf{有效四点 Steiner 树引理：} 断言当 $\vw$ 满足某些\textbf{正交凸}条件时，某个特定的四点 Steiner 树结构是有效的。
+
+  形式地，设 $X_1, X_2, X_3, X_4$ 表示引理中的 4 个点。则对每个分裂 $\tau = (V^*, S^-, S^+, t^*)$，只要 $S^+ = \text{SMT}(X_1, X_2, X_3, X_4)$，便可由分裂函数 $F_\tau$ 导出验证函数 $\tilde{F}_\tau$。
+\end{enumerate}
+\end{theorem}
+\end{quote}
+\begin{proof}
+我们的目标是说明如何由这两类引理导出一系列验证函数 $F \in \mathcal{F}_{\text{ver}}$。
+注意，线性约束与正交凸条件都将参数向量 $\vw$ 限制在一个正交凸集 $\Omega$ 中。
+
+因此，对第一类引理，设被困正则点为 $v_0$。我们可以考虑以 $v_0$ 作为某条边端点的集合 $t^*$ 及其相应的分裂函数：
+$$F_{\tau}(\vw, \rho) = \rho \cdot L_{t^*} + L_{S^+} - L_{S^-}.$$
+由于 $v_0$ 被限制在某个多边形区域内，通过估计与 $v_0$ 关联的各边的上界，可得到 $L_{t^*}$ 的上界 $\widetilde{L}_{t^*}$。
+接着，检查函数
+$$\widetilde{F_{\tau}}(\vw, \rho) = \rho \cdot \widetilde{L}_{t^*} + L_{S^+} - L_{S^-}$$
+是否满足验证函数的定义，其中底层的分裂函数为 $F_{\tau}(\vw, \rho)$。若满足，则我们已成功获得一个新的验证函数。
+
+对第二类引理，设四点 Steiner 树的顶点为 $X_1, X_2, X_3, X_4$。我们可以考虑包含该 Steiner 树的集合 $S^+$ 及其相应的分裂函数：
+$$F_{\tau}(\vw, \rho) = \rho \cdot L_{t^*} + L_{S^+} - L_{S^-}.$$
+与第一类引理的处理类似，当 $\vw \in \Omega$ 时，我们可以通过估计 $L_{S^+}$ 的上界 $\widetilde{L}_{S^+}$，再检查
+$$\widetilde{F_{\tau}}(\vw, \rho) = \rho \cdot L_{t^*} + \widetilde{L}_{S^+} - L_{S^-}$$
+是否满足验证函数的定义，来导出一个新的验证函数。由引理~\ref{c3:lem:length_four_pt_ST} 以及引理陈述中 $U$ 与 $V$ 的坐标都是 $\vw$ 的仿射函数这一事实，我们断定 $\widetilde{L}_{S^+}$ 是凸的。将该凸函数限制在正交凸集 $\Omega$ 上，便得到验证函数。
+\end{proof}
+\begin{quote}
+\textbf{定理~\ref{c3:thm:finding_regular_point}}（重述）。
+    设 $\{C^{A}_{i}\}_{i=1}^{k} \subseteq \gC^{A}$ 与 $\{C^{B}_{j}\}_{j=1}^{l} \subseteq \gC^{B}$ 为条件子集。假设关于 $\vw$ 的线性约束 $C$ 满足蕴涵：
+    $\textstyle C \land \left( \bigwedge_{i=1}^{k} C^{A}_{i} \right) \implies \bigvee_{j=1}^{l} C^{B}_{j}.$
+    则若 $\vw$ 满足 $C$，正则点 $A_n$ 就被困在相应的多边形区域内。
+\end{quote}
+\begin{proof}
+这直接由引理~\ref{c3:lem:type_a} 与引理~\ref{c3:lem:type_b} 的定义可得。
+\end{proof}
+
+本节证明我们理论框架的两个基石性组成部分：
+\begin{enumerate}
+    \item \textbf{定理~\ref{c3:thm:vertex_max}（顶点最大值性质）} 是我们整个验证策略的基础。它通过将连续参数域上的验证问题归约为对其离散顶点的检查，从根本上解决了计算可处理性方面的挑战\footnote{实现该顶点检查策略的算法见第~\ref{c3:sec:appendix_reward_model_alg_detail}~节。}。
+    \item \textbf{构造新验证函数的路径：} 定理~\ref{c3:thm:vertex_max} 的有效性依赖于足够丰富的验证函数集合，$\mathcal{F}_{\text{ver}}$。我们的框架通过建立两类引理来系统地扩充该集合：
+    \begin{itemize}
+        \item \textbf{被困正则点引理：} 定理~\ref{c3:thm:finding_regular_point} 形式化地建立了这条路径。它利用第~\ref{c3:sec:appendix_AB_condition}~节中的 A/B 谓词，将此类引理的搜索转化为形式逻辑演绎任务。
+        \item \textbf{有效四点 Steiner 树引理：} 第二条路径用于处理更复杂的四点分裂。它基于定理~\ref{c3:thm:4point_validity}，通过识别额外的几何约束，确保相应的复杂分裂函数满足定理~\ref{c3:thm:vertex_max} 所要求的形状约束。
+    \end{itemize}
+\end{enumerate}
+
+\subsection{分裂函数的凸性证明} \label{c3:sec:appendix_convex}
+
+本节证明：对任意满足分量 $S^+$ 连接至多 3 个端点的分裂（即 $|S^+| \le 3$），所得分裂函数 $F(\vw, \rho)$ 是几何参数 $\vw$ 的凸函数。
+
+回顾分裂函数的定义：
+\[
+    F(\vw, \rho) = \rho \cdot L_{t^*}(\vw) + L_{S^+}(\vw) - L_{S^-}(\vw).
+\]
+我们逐项分析各部分的凸性。由于直接以边长作为参数，局部子结构中点的坐标是参数向量 $\vw$ 的仿射函数。
+
+\subsubsection{$L_{S^-}$ 的线性}
+项 $L_{S^-}$ 表示从原 Steiner 树中删去的各边长度之和。在我们的局部参数化中，初始树 $S$ 的边长直接用作参数（或其线性组合）。因此，$L_{S^-}(\vw)$ 是 $\vw$ 的仿射函数，从而 $-L_{S^-}(\vw)$ 保持凸性。
+
+\subsubsection{$L_{t^*}$ 的凸性} \label{c3:sec:appendix_convex_Lt}
+项 $L_{t^*}$ 表示连接图 $t^*$ 的长度，该图由连接 $V$ 中特定点对的边组成。设 $\vu(\vw)$ 与 $\vv(\vw)$ 为其中两点的坐标。它们之间的欧几里得距离为：
+\[
+    d(\vu, \vv) = \| \vu(\vw) - \vv(\vw) \|_2.
+\]
+欧几里得范数 $\|\cdot\|_2$ 是凸函数，而 $\vu(\vw) - \vv(\vw)$ 关于 $\vw$ 是仿射的。凸函数与仿射映射的复合仍是凸函数。因此，任意两点间的距离关于 $\vw$ 是凸的。由于 $L_{t^*}$ 是此类距离之和（且 $\rho \ge 0$），$\rho \cdot L_{t^*}(\vw)$ 是凸的。
+
+\subsubsection{$|S^+| \le 3$ 时 $L_{S^+}$ 的凸性}
+项 $L_{S^+}$ 表示边界点集 $V^\prime \subset \mathbb{R}^2$ 的 Steiner 最小树长度。我们考虑 $|V^\prime| \le 3$ 的情形。
+
+\textbf{情形 1：$|V^\prime| \le 2$。}
+若 $|V^\prime| = 2$，$L_{S^+}$ 就是两点间的欧几里得距离。若 $|V^\prime| < 2$，长度为 $0$。两种情形下，凸性论证与第~\ref{c3:sec:appendix_convex_Lt}~节相同。
+
+\textbf{情形 2：$|V^\prime| = 3$。}
+令 $V^\prime = \{A, B, C\}$。Steiner 最小树的长度通过引入至多一个 Steiner 点 $q$ 得到。长度函数由如下极小化问题定义：
+\[
+    L_{S^+}(\vw) = \inf_{\vq \in \mathbb{R}^2} \left( \|A(\vw) - \vq\|_2 + \|B(\vw) - \vq\|_2 + \|C(\vw) - \vq\|_2 \right).
+\]
+令 $g(\vw, \vq) = \|A(\vw) - \vq\|_2 + \|B(\vw) - \vq\|_2 + \|C(\vw) - \vq\|_2$。
+注意项 $\|A(\vw) - \vq\|_2$ 是联合向量 $(\vw, \vq)$ 的仿射函数的欧几里得范数，因此它关于 $(\vw, \vq)$ 联合凸。由于凸函数之和为凸函数，$g(\vw, \vq)$ 关于 $\vw$ 与 $\vq$ 联合凸。
+
+我们引用凸分析中的标准结果：\textit{若 $g(x, y)$ 关于 $(x, y)$ 联合凸，且 $C$ 为凸集，则函数 $h(x) = \inf_{y \in C} g(x, y)$ 关于 $x$ 是凸的。}
+将其应用于我们的情形，$L_{S^+}(\vw) = \inf_{\vq} g(\vw, \vq)$ 是 $\vw$ 的凸函数。
+
+\subsubsection{结论}
+分裂函数 $F(\vw, \rho)$ 是一个凸项（$\rho L_{t^*}$）、一个凸项（$L_{S^+}$）与一个仿射项（$-L_{S^-}$）之和。由于凸函数之和为凸函数，$F(\vw, \rho)$ 关于 $\vw$ 是凸的。
+
+本节证明了一类基本分裂函数的凸性。由于这些函数天然满足定理~\ref{c3:thm:vertex_max} 所要求的约束，它们构成验证集 $\mathcal{F}_{\text{ver}}$ 的初始成员。此后，该集合由通过上一小节所述两条路径发现的新函数逐步扩充。
+
+
+
+\subsection{单调性检查的理论基础} \label{c3:sec:appendix_monotonicity}
+
+定理~\ref{c3:thm:vertex_max} 的顶点检查策略不能直接应用于无界参数区域。为处理这种情形，我们必须先验证函数沿任意无界维数的单调性，从而将问题归约到有界区域上。本节给出的引理（引理~\ref{c3:lemma:path_deriv}、\ref{c3:lemma:smt_deriv} 与 \ref{c3:lemma:smt_deriv_f}）为这一关键的单调性检查提供了必要的理论保证。
+
+
+我们首先描述针对不涉及隐式正则点且 $|S^+|\le 3$ 的分裂所设计的验证流程。
+
+\subsubsection{几何基础}
+设 $x$ 为代表树拓扑中特定边 $e$ 长度的参数。我们首先建立各长度分量关于 $x$ 的偏导数的上界。
+\begin{lemma}[路径长度的导数]
+\label{c3:lemma:path_deriv}
+设 $t^*$ 为连接 $V$ 中点的图，$L_{t^*}$ 为其总长度。则：
+\[
+    \textstyle\frac{\partial L_{t^*}}{\partial x} \le \sum_{(u, v) \in t^*} \mathbb{I}(e \in \text{path}(u, v)),
+\]
+其中 $\mathbb{I}(\cdot)$ 为指示函数，$\text{path}(u, v)$ 表示完整树结构中 $u$ 与 $v$ 之间的唯一路径。
+\end{lemma}
+\begin{proof}
+设 $(u, v)$ 为 $t^*$ 中的一条边，其长度为欧几里得距离 $\|u(\vw) - v(\vw)\|$。
+若边 $e$（对应参数 $x$）不在底层树中 $u$ 与 $v$ 之间的路径上，则 $u$ 与 $v$ 相对于 $e$ 属于同一个刚体分量。改变 $x$ 会使两点作相同平移，因此 $\|u - v\|$ 保持不变，导数为 $0$。
+
+若 $e$ 位于 $u$ 与 $v$ 之间的路径上，则增大 $x$ 会使一个端点（如 $v$）相对于另一个端点（$u$）平移向量 $\mathbf{d}$，其中 $\|\mathbf{d}\| = 1$（即边 $e$ 的单位方向）。其导数为：
+\[
+    \textstyle\frac{\partial \|u - v\|}{\partial x} = \left\langle \nabla_v \|u - v\|, \mathbf{d} \right\rangle = \left\langle \frac{v - u}{\|v - u\|}, \mathbf{d} \right\rangle = \cos \theta,
+\]
+其中 $\theta$ 为弦 $uv$ 与边 $e$ 之间的夹角。由于 $\cos \theta \le 1$，导数以 $1$ 为上界。对 $t^*$ 中所有边求和即得结论。
+\end{proof}
+\begin{quote}
+\begin{lemma}[SMT 长度的导数]
+\label{c3:lemma:smt_deriv}
+设 $S^+$ 为端点集 $V^\prime$ 的 Steiner 最小树，且 $|V^\prime| \le 3$。则：
+\[
+    \textstyle\frac{\partial L_{S^+}}{\partial x} \le 1.
+\]
+\end{lemma}
+\end{quote}
+\begin{proof}
+若 $|V^\prime| \le 2$，$L_{S^+}$ 是单个欧几里得距离（或 $0$），结论由引理~\ref{c3:lemma:path_deriv} 得到。
+
+考虑 $|V^\prime| = 3$ 的情形，设 $V^\prime=\{A, B, C\}$。SMT 由一个连接 $A, B, C$ 的 Steiner 点 $q$ 组成。其长度为 $L = \|A-q\| + \|B-q\| + \|C-q\|$。
+由包络定理，最优值函数关于参数的导数等于目标函数在最优解处的偏导数。因此，我们无需考虑 $q$ 的最优位置的变化。
+若边 $e$ 分隔端点（例如将 $A$ 与 $\{B, C\}$ 分开），则增大 $x$ 会使 $A$ 相对于系统其余部分平移单位向量 $\mathbf{d}$。其导数为：
+\[
+    \textstyle\frac{\partial L}{\partial x} = \frac{\partial \|A - q\|}{\partial x} = \left\langle \frac{A - q}{\|A - q\|}, \mathbf{d} \right\rangle = \cos \theta \le 1.
+\]
+若 $e$ 不分隔端点，则它们作为刚体一起运动，导数为 $0$。在所有情形下，上界均为 $1$。
+\end{proof}
+
+\subsubsection{关于 $f$ 单调性的专门分析}\label{c3:app:mono_check_f}
+
+我们将引理~\ref{c3:lemma:smt_deriv} 推广到 $S^+$ 连接多于 $3$ 个端点的情形。
+
+\begin{lemma}[SMT 长度关于 $f$ 的导数]\label{c3:lemma:smt_deriv_f}
+    设 $S^+$ 为端点集 $V^\prime$ 的 Steiner 最小树。则：
+\[
+    \textstyle\frac{\partial L_{S^+}}{\partial f} \le 1.
+\]
+\end{lemma}
+
+\begin{proof}
+    若 $Q\notin V^\prime$，则显然 $\frac{\partial L_{S^+}}{\partial f}=0$。下面聚焦于 $Q\in V^\prime$ 的情形。固定除 $f$ 外的所有变量的值。令 $h(x)$ 表示 $f=x$ 时 $L_{S^+}$ 的值。我们证明：对任意 $0\le x_1<x_2$，有 $h(x_2)-h(x_1)\le x_2-x_1$。
+
+    设 $Q_1$ 与 $Q_2$ 分别表示 $f=x_1$ 与 $f=x_2$ 时点 $Q$ 的位置。令 $V^{\prime\prime}$ 为 $V^\prime$ 中除 $Q$ 外的顶点集。由于 $SMT(V^{\prime\prime}\cup \{Q_1\})$ 与边 $Q_1Q_2$ 一起构成 $V^{\prime\prime}\cup\{Q_2\}$ 的 Steiner 树，有 $L_S(V^{\prime\prime}\cup\{Q_2\}) \le L_S(V^{\prime\prime}\cup \{Q_1\}) + |Q_1Q_2|$，由定义即得 $h(x_2)-h(x_1)\le x_2-x_1$。
+\end{proof}
+
+基于引理~\ref{c3:lemma:smt_deriv_f}，在验证关于变量 $f$ 的单调性时，我们可以对由 LLM 利用四点 Steiner 树引理生成的分裂应用单调性检查流程。这构成了第~\ref{c3:sec:appendix_problem_decomposition}~节 中针对无界 $f$ 的归约策略的关键基础。

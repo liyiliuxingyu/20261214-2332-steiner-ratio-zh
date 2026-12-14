@@ -1,0 +1,138 @@
+\chapter{术语表}
+\label{app:glossary}
+
+本表为全卷统一译名。正文首次出现时一般采用「中文（English）」的形式，此后只用中文。人名、定理名中的人名保留原文。表中「备注」给出本卷的处理方式或易混点。
+
+{\small
+\begin{longtable}{@{}p{0.27\linewidth}p{0.23\linewidth}p{0.42\linewidth}@{}}
+\caption{主要术语对照}\label{tab:glossary}\\
+\toprule
+English & 中文 & 备注 \\
+\midrule
+\endfirsthead
+\toprule
+English & 中文 & 备注 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{@{}l}{\textbf{Steiner 树与 Steiner 比}}\\
+Steiner minimal tree (SMT) & Steiner 最小树 & 连接给定点集的最短网络，允许添加 Steiner 点 \\
+minimum spanning tree (MST) & 最小生成树 & 顶点集为给定点集的生成树中长度最小者 \\
+Steiner tree (ST) & Steiner 树 & 满足叶、夹角、度三类条件的树 \\
+Steiner point & Steiner 点 & SMT 中不属于给定点集的顶点 \\
+regular point & 正则点 & 属于给定点集的顶点 \\
+terminal & 端点 & 与 regular point 同义时按上下文统一 \\
+full Steiner tree & 满 Steiner 树 & 恰有 $n-2$ 个 Steiner 点的 Steiner 树 \\
+full component & 满分量 & 边不相交的满 Steiner 子树 \\
+full topology & 满拓扑 & 满 Steiner 树的拓扑 \\
+Steiner topology & Steiner 拓扑 & 允许两个 Steiner 点重合的拓扑 \\
+Steiner ratio & Steiner 比 & $\inf_P L_s(P)/L_m(P)$ \\
+Gilbert--Pollak conjecture & Gilbert--Pollak 猜想 & 亦称 Gilbert--Pollak Steiner 比猜想 \\
+equilateral triangle & 等边三角形 & — \\
+triangular lattice / lattice of equilateral triangles & 三角形格／等边三角形格 & — \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{分裂与验证框架}}\\
+splitting & 分裂 & 四元组 $(V^*,S^-,S^+,t^*)$ \\
+splitting function & 分裂函数 & $F_\tau(w,\rho)$ \\
+cost & 代价 & 分裂在 $\rho$ 处的代价 \\
+cost bound & 代价界 & 对代价的显式上界 \\
+critical value & 临界值 & 代价界关于 $\rho$ 的零点 \\
+local configuration & 局部构型 & 叶附近的局部结构 \\
+parameter space & 参数空间 & $\mathcal W=[0,\infty)^n$ \\
+local parameter & 局部参数 & $w=(b,c,d,s,e,f,\dots)$ \\
+splitting table & 分裂表 & 有限个分裂的表 \\
+lemma set & 引理集 & 编号 $0$--$8$ 的一组几何界 \\
+verification function & 验证函数 & 用于证书的函数 \\
+verification set & 验证集 & $\mathcal F_{\rm ver}$ \\
+certificate & 证书 & 有限个箱与分裂／引理集的覆盖数据 \\
+box & 箱 & 参数空间中的轴对齐超矩形 \\
+record & 记录 & 证书中的一个叶子 \\
+family & 族 & 四类构型／参数域 \\
+domain & 定义域 & — \\
+orthant & 卦限 & 此处指 $[0,\infty)^n$ \\
+monotonicity & 单调性 & — \\
+convexity & 凸性 & — \\
+orthogonal convexity & 正交凸性 & 沿坐标轴方向为区间 \\
+axis-parallel segment closure & 轴平行线段闭性 & 沿坐标轴的线段上条件封闭 \\
+minimax & 极小极大 & 本文中为 $\max_w\min_F$ \\
+feasibility & 可行性 & — \\
+oracle & 预言机 & 可行性判别程序 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{隐藏端点与几何引理}}\\
+hidden terminal & 隐藏端点 & 局部构型之外的 $E,F$ 等端点 \\
+chain & 链 & Steiner 点构成的链 \\
+exchange & 交换 & 边交换 \\
+trapping & 捕获 & 点被围在多边形内 \\
+trapped regular point & 被困正则点 & 落在多边形内的正则点 \\
+trapped regular point lemma & 被困正则点引理 & — \\
+turning number & 转折数 & 旋转数／转向数 \\
+four-point Steiner tree & 四点 Steiner 树 & — \\
+four-point topology & 四点拓扑 & — \\
+valid four-point Steiner tree lemma & 有效四点 Steiner 树引理 & Valid 4-Point Steiner Tree Lemma \\
+geometric lemma & 几何引理 & — \\
+bottleneck & 瓶颈 & 瓶颈箱／瓶颈区域 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{证明与计算}}\\
+checker & 核查器 & 检查证书的程序 \\
+interval arithmetic & 区间算术 & — \\
+ball arithmetic & 球算术 & Arb 的 ball arithmetic \\
+arbitrary precision & 任意精度 & — \\
+rounding & 舍入 & 向外舍入：outward rounding \\
+dyadic rational & 二进有理数 & — \\
+symbolic verification & 符号验证 & — \\
+cylindrical algebraic decomposition (CAD) & 柱形代数分解（CAD） & — \\
+reflection & 反思 & 系统的 reflection process \\
+reward & 奖励 & — \\
+reward model & 奖励模型 & — \\
+verification procedure & 验证流程 & — \\
+split enumeration & 分裂枚举 & — \\
+floating point & 浮点 & — \\
+exact rational & 精确有理数 & — \\
+kernel & 内核 & Lean 内核 \\
+kernel-checked & 内核检验的 & — \\
+compiled code & 编译代码 & \texttt{native\_decide} 相关 \\
+trusted base & 可信基 & — \\
+axiom & 公理 & — \\
+hypothesis & 假设 & — \\
+ablation & 消融 & — \\
+prompt & 提示词 & 实验提示词 \\
+LLM agent & LLM 智能体 & — \\
+large language model (LLM) & 大语言模型（LLM） & — \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{第 1、2 章的历史术语}}\\
+characteristic area & 特征面积 & Du--Hwang 的特征面积 \\
+inner spanning tree & 内生成树 & 包含于特征区域内的生成树 \\
+minimal inner spanning tree & 最小内生成树 & — \\
+immersed polygon & 浸入多边形 & — \\
+deformation & 形变 & — \\
+boundary set & 边界点集 & 本文中即给定的有限点集 \\
+non-full Steiner tree & 非满 Steiner 树 & — \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{通用数学词}}\\
+infimum & 下确界 & — \\
+supremum & 上确界 & — \\
+proof & 证明 & — \\
+without loss of generality & 不失一般性 & — \\
+by induction & 由归纳法 & — \\
+base case & 基础情形 & — \\
+induction step & 归纳步 & — \\
+monotone & 单调 & — \\
+non-increasing & 非增 & — \\
+non-decreasing & 非减 & — \\
+lower/upper bound & 下界／上界 & — \\
+\bottomrule
+\end{longtable}
+}
+
+\section*{人名与专名}
+Gilbert、Pollak、Du、Hwang、Graham、Chung、Ivanov、Tuzhilin、Ke、Huang、Shu、He、Gai、Wang、Tomar、Zeng、Moore、Rubinstein、Thomas、Weng、Wu、Zhong、Savva、Tao、Weiszfeld、Johansson、Mathlib、Lean 4、Arb、FLINT、Zenodo、Hexagon。
+
+\section*{统一写法}
+\begin{itemize}[leftmargin=1.6em,itemsep=0.1em]
+\item 「Steiner」首字母大写，中文行文中写「Steiner 树」「Steiner 点」「Steiner 比」，不写「斯坦纳」。
+\item 「Gilbert--Pollak」「Du--Hwang」用短横线（en dash）；正文可写「Gilbert--Pollak 猜想」。
+\item 引理、定理、命题、推论、定义、注、例的编号由 LaTeX 自动生成；正文引用用「引理~\texttt{\textbackslash ref\{...\}}」「定理~\texttt{\textbackslash ref\{...\}}」。
+\item 英文缩写首次出现给全称：SMT（Steiner minimal tree）、MST（minimum spanning tree）、LLM（large language model）、CAD（cylindrical algebraic decomposition）。
+\item 数字范围、集合记号、公式不改；千分位逗号按源文保留。
+\end{itemize}

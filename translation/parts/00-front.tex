@@ -1,0 +1,24 @@
+\chapter*{前言}
+\addcontentsline{toc}{chapter}{前言}
+
+本卷收录五篇围绕 \textbf{Gilbert--Pollak Steiner 比猜想}的论文：从 1990 年 Du 与 Hwang 宣布证明的短文，到 2014 年 Ivanov 与 Tuzhilin 对其中「特征面积」缺口的批评，再到 2026 年 Ke 等人借助大语言模型给出的 $0.8559$ 下界、Tomar 的 $0.8564$ 下界及其 Lean 4 形式化，最后是 Zeng 提出的新证明方案。
+
+\medskip
+\noindent 译文力求逐句对应、公式不改；凡原文有疑点，照译并在章首「文献信息」中说明。读者应以原文为准。
+
+\medskip
+\noindent 各章内容如下：
+
+\begin{itemize}
+\item \textbf{第 1 章}：Du 与 Hwang 的原始短文。该文是此后三十余年争论的起点。
+\item \textbf{第 2 章}：Ivanov 与 Tuzhilin 指出「特征面积」在非满树情形下无法同时满足连续性与单调性，并给出两个反例示意图。
+\item \textbf{第 3 章}：Ke、Huang、Shu、He、Gai、Wang 提出验证函数与 LLM 生成几何引理的系统，得到下界 $0.8559$。本卷完整译出正文与全部附录；附录 G 的实验提示词按原文照录。
+\item \textbf{第 4 章}：Tomar 将下界提高到 $2141/2500=0.8564$，补全若干几何引理，并由 Lean 4 检查其计算证书。附录 A 给出该 Lean 工程的静态审计与声明对照。
+\item \textbf{第 5 章}：Zeng 提出一个声称证明猜想的方案。作者自述论证由 ChatGPT 发现，hexagon 页面注明「无任何部分经人类理解核对」；本卷照译，不作学术背书。
+\end{itemize}
+
+\medskip
+\noindent 本卷的 Lean 4 源代码来自 Tomar 论文的公开仓库 \texttt{tejasvi/steiner-ratio-bound}；完整工程随交付压缩包提供。第 3 章的配套代码（Python/C++/提示词）来自 \texttt{keyisi2006/Steiner-Ratio}，一并附上。我们未在本机重跑第 4 章的完整 Lean 证明（其原因见附录 A），因此附录 A 的结论是静态审计与声明对照，而不是独立重编译验证。
+
+\vfill
+\noindent\textit{2026 年 12 月 14 日}

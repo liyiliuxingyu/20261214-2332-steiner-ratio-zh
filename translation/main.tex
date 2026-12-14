@@ -1,0 +1,257 @@
+% !TEX program = xelatex
+\documentclass[UTF8,11pt,openany,oneside]{ctexbook}
+% ======================================================================
+%  Steiner 比猜想：五篇文献全译（附 Lean 4 形式化核查）
+%  编译：xelatex main.tex ×2
+% ======================================================================
+\usepackage[a4paper,top=2.4cm,bottom=2.4cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{paralist}
+\usepackage{nicefrac}
+\usepackage{float}
+\usepackage{booktabs,array,longtable,enumitem,makecell,multirow,tabularx,xltabular,hhline,colortbl,xspace}
+\usepackage{subcaption}
+\usepackage[section]{placeins}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage{wrapfig}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,arrows,positioning,calc,patterns,fit,decorations.pathreplacing,backgrounds,shapes,shapes.geometric,chains}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\setmonofont{DejaVu Sans Mono}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarksnumbered=true,
+  pdftitle={Steiner 比猜想：五篇文献全译（附 Lean 4 形式化核查）},
+  pdfauthor={DSH},
+  pdfsubject={Steiner 比、Gilbert--Pollak 猜想、组合优化、Lean 4 形式化},
+  pdfkeywords={Steiner ratio, Gilbert-Pollak conjecture, Steiner minimal tree, minimum spanning tree, Lean 4, Steiner 比, 精确算法}]{hyperref}
+\usepackage[nameinlink]{cleveref}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+% ---------- 版式 ----------
+\linespread{1.16}
+\setlength{\emergencystretch}{2.6em}
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+\pagestyle{plain}
+\allowdisplaybreaks[1]
+\numberwithin{equation}{chapter}
+\providecommand{\bibsection}{}
+\renewcommand{\bibsection}{\section*{参考文献}}
+\setlength{\heavyrulewidth}{0.6pt}
+\setlength{\lightrulewidth}{0.4pt}
+\renewcommand{\arraystretch}{1.08}
+
+% ---------- 定理环境（章内按章编号） ----------
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[chapter]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{claim}[theorem]{断言}
+\newtheorem{fact}[theorem]{事实}
+\newtheorem{conjecture}[theorem]{猜想}
+\newtheorem{observation}[theorem]{观察}
+\newtheorem{sublemma}[theorem]{子引理}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{hypothesis}[theorem]{假设}
+\newtheorem{assumption}[theorem]{假设}
+\newtheorem{example}[theorem]{例}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newtheorem{question}[theorem]{问题}
+\newtheorem*{mainthm}{主定理}
+\renewcommand{\proofname}{证明}
+\newenvironment{abstract}{%
+  \par\smallskip
+  \begin{center}\textbf{摘要}\end{center}
+  \begingroup\small
+}{%
+  \par\endgroup\smallskip
+}
+
+% ---------- cleveref 中文名 ----------
+\crefname{theorem}{定理}{定理}
+\crefname{lemma}{引理}{引理}
+\crefname{proposition}{命题}{命题}
+\crefname{corollary}{推论}{推论}
+\crefname{claim}{断言}{断言}
+\crefname{fact}{事实}{事实}
+\crefname{conjecture}{猜想}{猜想}
+\crefname{definition}{定义}{定义}
+\crefname{hypothesis}{假设}{假设}
+\crefname{assumption}{假设}{假设}
+\crefname{observation}{观察}{观察}
+\crefname{remark}{注}{注}
+\crefname{example}{例}{例}
+\crefname{question}{问题}{问题}
+\crefname{sublemma}{子引理}{子引理}
+\crefname{section}{节}{节}
+\crefname{subsection}{小节}{小节}
+\crefname{equation}{式}{式}
+\crefname{figure}{图}{图}
+\crefname{table}{表}{表}
+\crefname{algorithm}{算法}{算法}
+\crefname{appendix}{附录}{附录}
+\crefname{chapter}{章}{章}
+\creflabelformat{equation}{#2#1#3}
+\AtBeginDocument{%
+  \renewcommand{\crefpairconjunction}{与}%
+  \renewcommand{\creflastconjunction}{与}%
+  \renewcommand{\crefrangeconjunction}{至}%
+}
+
+% ---------- 算法环境 ----------
+\floatname{algorithm}{算法}
+\renewcommand{\algorithmicrequire}{\textbf{输入：}}
+\renewcommand{\algorithmicensure}{\textbf{输出：}}
+\renewcommand{\algorithmicreturn}{\textbf{返回：}}
+\renewcommand{\algorithmicif}{\textbf{若}}
+\renewcommand{\algorithmicthen}{\textbf{则}}
+\renewcommand{\algorithmicelse}{\textbf{否则}}
+\renewcommand{\algorithmicend}{\textbf{结束}}
+\renewcommand{\algorithmicfor}{\textbf{对}}
+\renewcommand{\algorithmicdo}{\textbf{执行}}
+\renewcommand{\algorithmicwhile}{\textbf{当}}
+\renewcommand{\algorithmicrepeat}{\textbf{重复}}
+\renewcommand{\algorithmicuntil}{\textbf{直到}}
+\renewcommand{\algorithmicloop}{\textbf{循环}}
+\renewcommand{\algorithmicforall}{\textbf{对所有}}
+
+% ---------- 论文内自定义宏：第 3 章 ----------
+\input{macros-ke}
+
+% ---------- 论文内自定义宏：第 4 章（Tomar） ----------
+\newcommand{\LS}{L_{\mathrm S}}
+\newcommand{\LM}{L_{\mathrm M}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\cl}{\mathrm{cl}}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\RHO}{\tfrac{2141}{2500}}
+\newcommand{\NREC}{555{,}102{,}905}
+\newcommand{\NOK}{427{,}276{,}647}
+\newcommand{\NCOMBO}{42{,}303}
+\newcommand{\CAPSTAR}{0.856}
+\newcommand{\CAPONE}{0.8572}
+\newcommand{\SUPPDOI}{10.5281/zenodo.23716011}
+\newcommand{\REPOURL}{https://github.com/tejasvi/steiner-ratio-bound/tree/v4}
+\newcommand{\NUNITS}{455{,}318}
+\newcommand{\KRECS}{1{,}200}
+\newcommand{\LEANVERSION}{v4.35.0-rc3}
+\newcommand{\MATHLIBCOMMIT}{c55e6e786f49}
+\newcommand{\NJOBS}{648{,}325}
+\newcommand{\NSHARDS}{482}
+\newcommand{\NAX}{496}
+\newcommand{\AUDITTEXT}{The repository describes an independent rebuild of this proof and replays of its exported proofs by three kernel checkers.}
+
+% ---------- 其它常用宏 ----------
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\transnote}[1]{\par\smallskip\noindent\textit{\small 译注：#1}\par}
+
+% ---------- 图表路径 ----------
+\graphicspath{{figs/}{figs/ke/}{figs/iv/}}
+
+% ---------- 盒子环境（第 3 章） ----------
+\newtcolorbox{responsebox}[2][]{breakable,enhanced,colback=cyan!4!white,colframe=cyan!45!blue,
+  coltitle=white,fonttitle=\bfseries,arc=1mm,left=2mm,right=2mm,top=1mm,bottom=1mm,
+  title={#2},#1}
+\newtcolorbox{constructionbox}[2][]{breakable,enhanced,colback=black!3!white,colframe=black!60,
+  coltitle=white,fonttitle=\bfseries,arc=1mm,left=1mm,right=1mm,top=1mm,bottom=1mm,
+  title={#2},#1}
+\newtcolorbox{simplealgobox}[1][]{breakable,enhanced,colback=green!6!white,colframe=black,
+  boxrule=0.2pt,arc=1mm,left=3mm,right=3mm,top=1mm,bottom=2mm,#1}
+
+% ---------- 列表与代码 ----------
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,
+  keepspaces=true,extendedchars=true,inputencoding=utf8,showstringspaces=false}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords=[1]{import,open,scoped,noncomputable,def,structure,where,theorem,lemma,by,let,if,then,else,fun,namespace,end,section,variable,universe,instance,class,abbrev,inductive,match,with,do,return,have,show,from,calc,rw,exact,apply,intro,refine,obtain,rcases,constructor,private,protected,partial,unsafe,axiom,constant,example,sorry,module,public},
+  morekeywords=[2]{Prop,Type,Sort},
+  morekeywords=[3]{sorry},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]",
+}
+\lstdefinestyle{leanstyle}{
+  language=Lean4,
+  basicstyle=\footnotesize\ttfamily,
+  keywordstyle=[1]\color{blue!60!black}\bfseries,
+  keywordstyle=[2]\color{blue!60!black},
+  keywordstyle=[3]\color{red!70!black}\bfseries,
+  commentstyle=\color{gray!80!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray!85!black},
+  numbersep=8pt,
+  frame=single,
+  framesep=4pt,
+  xleftmargin=18pt,
+  xrightmargin=4pt,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{gray!4},
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  extendedchars=true,
+  inputencoding=utf8,
+  mathescape=true,
+  upquote=true,
+  showstringspaces=false,
+}
+
+\begin{document}
+\sloppy
+
+% ====================== 封面 ======================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{2.2cm}
+{\Huge\bfseries Steiner 比猜想\par}
+\vspace{0.6cm}
+{\LARGE 五篇文献全译\par}
+\vspace{0.5cm}
+{\Large 附 Lean 4 形式化核查\par}
+\vspace{1.6cm}
+{\large
+Du--Hwang（1990）\quad Ivanov--Tuzhilin（2014）\par
+\vspace{0.3cm}
+Ke--Huang--Shu--He--Gai--Wang（2026）\par
+\vspace{0.3cm}
+Tomar（2026）\quad Zeng（2026）\par}
+\vfill
+{\large 2026 年 12 月 14 日\par}
+\vspace{0.4cm}
+{\footnotesize 译文仅供研究参考，一切以原文为准。\par}
+\end{titlepage}
+
+\frontmatter
+\tableofcontents
+\input{parts/00-front}
+
+\mainmatter
+
+\part{经典基础与批评}
+\input{parts/ch01-du-hwang}
+\input{parts/ch02-ivanov-tuzhilin}
+
+\part{2026 年的新进展}
+\input{parts/ch03-ke}
+\input{parts/ch04-tomar}
+\input{parts/ch05-zeng}
+
+\appendix
+\input{parts/appA-lean}
+\input{parts/appB-glossary}
+\input{parts/appC-sources}
+
+\end{document}

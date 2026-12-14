@@ -1,0 +1,174 @@
+\chapter{Lean 4 形式化核查}
+\label{app:lean}
+
+\section*{一、核查范围与方法}
+
+本附录核查第 4 章（Tomar，hexagon 2611.00379v2）所附的 Lean 4 工程。第 3 章（Ke 等）的配套仓库为 Python/C++ 代码，不含 Lean 工程，其说明见附录~\ref{app:sources}。第 1、2、5 章没有 Lean 形式化。
+
+核查分三项进行：
+\begin{enumerate}[leftmargin=2em,itemsep=0.2em]
+\item \textbf{来源核对}：记录仓库地址、标签、提交哈希、Lean 与 Mathlib 版本、文件数与代码行数。
+\item \textbf{静态审计}：剥离 Lean 的注释与字符串后，统计 \texttt{sorry}、\texttt{admit}、自定义 \texttt{axiom}、\texttt{native\_decide} 的出现次数；核对论文第 7 节所称的主定理声明是否存在于源码中。
+\item \textbf{声明对照}：把论文的定理、假设与 Lean 声明逐一对应，并区分“已证明的计算机证书”与“仍作为假设的几何引理层”。
+\end{enumerate}
+
+本附录的核查是\textbf{静态审计 + 声明对照 + 仓库证据核对}，\textbf{不是独立重编译验证}。原因见第六节：完整证明依赖约 94~GB（未压缩）的证书数据，作者报告在两台各 384 线程、708~GiB 内存的机器上完成构建；本次工作环境是手机级 aarch64 proot 容器，未安装 Mathlib 预编译缓存，也不具备上述资源。因此，本附录不把作者 README 或 \texttt{evidence/} 中的运行日志说成本卷独立复现的结果。
+
+\section*{二、工程与版本}
+\label{app:lean:repo}
+
+\begin{table}[htbp]
+\centering\small
+\caption{配套代码仓库（2026-12-14 下载核对）。}
+\label{tab:lean-repos}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+论文 & 仓库与版本 & 规模 \\
+\midrule
+第 4 章（2611.00379v2） & \url{https://github.com/tejasvi/steiner-ratio-bound}，标签 \texttt{v4}，提交 \texttt{99f1d73}；Lean \texttt{v4.35.0-rc3}，Mathlib \texttt{c55e6e7} & 605 个 \texttt{.lean} 文件 \\
+第 3 章（2601.22365） & \url{https://github.com/keyisi2006/Steiner-Ratio}，提交 \texttt{8f19604} & 2.9 MB（Python/C++） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+第 4 章仓库的 \texttt{lean/} 目录包含 545 个 Lean 文件、10{,}806 行；\texttt{lean\_kernel/} 目录包含 60 个 Lean 文件、15{,}912 行；合计 605 个文件、26{,}718 行。仓库固定：
+\begin{itemize}[leftmargin=1.6em,itemsep=0.1em]
+\item Lean 工具链：\texttt{leanprover/lean4:v4.35.0-rc3}；
+\item Mathlib：提交 \texttt{c55e6e786f49471c72fbddbec5415808896aec1e}（标签 \texttt{v4.35.0-rc3}）；
+\item 许可证：Apache-2.0；
+\item 论文所引 DOI：\texttt{10.5281/zenodo.23716011}；Lean README 还引用数据归档 DOI \texttt{10.5281/zenodo.23582438}。
+\end{itemize}
+
+\section*{三、论文声明与 Lean 声明对照}
+\label{app:lean:map}
+
+论文第 7 节给出两个 Lean 定理：主定理 \texttt{steiner\_ratio\_ge} 以 (H1)--(H3) 为假设；证书定理 \texttt{certificate} 不使用这些假设。三个假设在源码中对应 \texttt{S43.Stmt} 命名空间下的三个定义：
+\begin{itemize}[leftmargin=1.6em,itemsep=0.2em]
+\item \textbf{(H1) $\leftrightarrow$ \texttt{HTrap}}：若关系 $\mathcal R(w,E,F)$ 成立，则各引理集对隐藏端点距离的界在其条件成立时有效。
+\item \textbf{(H2) $\leftrightarrow$ \texttt{HDomain}}：若 $\mathcal R(w,E,F)$ 成立，则参数 $w$ 属于相应构型类型的定义域。
+\item \textbf{(H3) $\leftrightarrow$ \texttt{HDuHwang}}：若每个实现构型都有表中的某个分裂，使得 $t^*$ 在隐藏端点处的边均为表中项并按真实长度计价，且代价不超过 $0$，则对每个有限点集 $V$ 有 $\rho L_M(V)\le L_S(V)$。
+\end{itemize}
+三者合起来即结构体 \texttt{LemmaLayer Real}。主定理声明如下（源码见第五部分的代码选录）：
+\begin{quote}\small
+\texttt{theorem steiner\_ratio\_ge (Real : Realized) (H : LemmaLayer Real) :}\\
+\texttt{\quad $\forall$ P : Finset $\mathbb C$, (2141 / 2500 : $\mathbb R$) * mstLength P $\le$ steinerLength P}
+\end{quote}
+这里平面上的点用复数表示；\texttt{mstLength} 与 \texttt{steinerLength} 分别按“连接 $P$ 的有限线段集的总长度之下确界”定义，端点分别限制在 $P$ 中或允许任意端点。证书定理 \texttt{S43.Final.certificate} 不使用 (H1)--(H3)：
+\begin{quote}\small
+\texttt{theorem certificate (F : Fam) (w : Vars) (hw : domain F w) :}\\
+\texttt{\quad $\exists$ sp $\in$ splits F, $\exists$ L $\le$ 8, certifies F sp L (2141 / 2500) w}
+\end{quote}
+它断言：对两种构型类型的每个定义域内的参数 $w$，都存在分裂表中的一个分裂与一个引理集 $L\le 8$，使得 $t^*$ 在隐藏端点处的边按该引理集的界计价时满足 $\rho L(t^*)+L_S(S^+)-L(S^-)\le 0$。
+
+\begin{table}[htbp]
+\centering\small
+\caption{论文声明与 Lean 声明的对应。}
+\label{tab:lean-map}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+论文位置 & Lean 声明 \\
+\midrule
+论文定理 1.1（本卷定理 4.1） & \texttt{S43.Final.steiner\_ratio\_ge}；内核版 \texttt{S43K.Final.steiner\_ratio\_ge} \\
+第 7 节证书定理 & \texttt{S43.Final.certificate}；内核版 \texttt{S43K.Final.certificate} \\
+第 7 节 (H1) & \texttt{HTrap} \\
+第 7 节 (H2) & \texttt{HDomain} \\
+第 7 节 (H3) & \texttt{HDuHwang} \\
+第 7 节“三个假设” & \texttt{LemmaLayer} \\
+第 7 节“证明的几何部分作为假设” & \texttt{steiner\_ratio\_ge} 的参数 \texttt{H : LemmaLayer Real} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+必须强调：\texttt{steiner\_ratio\_ge} 的结论\textbf{以 \texttt{LemmaLayer Real} 为假设}。论文第 2--5 节中支撑主定理的几何引理、Du--Hwang 分裂框架以及 $n\le 4$ 的基础情形，并没有全部作为 Lean 定理进入证明链；它们中被主定理用到的部分以 (H1)--(H3) 的假设形式出现（第 6 节「已发表引理的局限」不参与主证明）。分裂表的正确性、表中每一项确为论文意义下的分裂以及表的数值转写也没有作为 Lean 定理进入证明链：表中的数值作为数据嵌入，Lean 只对表的若干有限性质（解析、\texttt{mono}、\texttt{size}、骨架等）作程序检查。真正不含 (H1)--(H3) 几何假设的是 \texttt{certificate}，即在有限个箱上对证书的检查；但它在 \texttt{lean/} 中仍依赖编译检查公理，在 \texttt{lean\_kernel/} 中只依赖三条标准公理。因此，本卷对第 4 章形式化范围的表述是：
+
+\begin{quote}
+Lean 证明了：\emph{如果}论文第 7 节的三条假设成立，那么 Steiner 比至少为 $2141/2500$；并且它验证了覆盖四个定义域的证书数据（不依赖 (H1)--(H3)；在 \texttt{lean/} 中依赖编译检查公理，在 \texttt{lean\_kernel/} 中只依赖三条标准公理）。
+\end{quote}
+
+这不是“整篇论文的每一步都已在 Lean 中从公理推出”。论文第 7 节本身也明确说明“其余论证作为假设进入形式证明”。
+
+\section*{四、静态审计}
+\label{app:lean:audit}
+
+静态审计先删除 \texttt{/- -/} 块注释、\texttt{--} 行注释与字符串字面量，再按词边界计数。结果见表~\ref{tab:lean-audit}。
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{两个 Lean 目录的静态审计。}
+\label{tab:lean-audit}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+目录 & \texttt{.lean} 文件 & 行数 & \texttt{sorry} & \texttt{native\_decide} \\
+\midrule
+\texttt{lean/}（编译检查版） & 545 & 10{,}806 & 2 & 524 \\
+\quad 其中 \texttt{S43/} & 19 & 3{,}928 & 2 & 0 \\
+\quad 其中 \texttt{S43Core/} & 8 & 1{,}005 & 0 & 0 \\
+\quad 其中 \texttt{S43Data/} & 491 & 5{,}495 & 0 & 494 \\
+\quad 其中 \texttt{S43Pilot/} & 24 & 328 & 0 & 28 \\
+\quad 其中根目录与 \texttt{evidence/} & 3 & 50 & 0 & 2 \\
+\texttt{lean\_kernel/}（内核检查版） & 60 & 15{,}912 & 2 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+说明如下。
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.25em]
+\item \texttt{lean/} 中的两个 \texttt{sorry} 都在 \texttt{S43/Statements.lean}：第 191 行附近的 \texttt{Cert.certificate} 与第 247 行附近的 \texttt{Main.steiner\_ratio\_ge}。它们只是声明文件中的占位证明，以便给出类型；\texttt{S43Final.lean} 另外证明了同样类型的定理，并用两行 \texttt{example ... := rfl} 核对类型一致。作者在 \texttt{lean/README.md} 与 \texttt{evidence/axioms.txt} 中称最终定理不依赖 \texttt{sorryAx}。本卷未重编译，故这一点只能作为作者声明记录。
+\item \texttt{lean\_kernel/} 中的两个 \texttt{sorry} 来自 \texttt{chain/n2m/S43/Statements.lean}，即 \texttt{lean/} 声明文件的模块化副本（只加了模块头）；它们同样只是占位声明。该目录的最终文件 \texttt{S43KFinal.lean} 从四个族的内核检查链推出主定理，不调用占位证明。作者称该证明不使用 \texttt{native\_decide}，且只依赖 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}。
+\item \texttt{lean/} 中的 524 处 \texttt{native\_decide} 分布在 \texttt{S43Data/}（494）、\texttt{S43Pilot/}（28）与 \texttt{S43Final.lean}（2）。它们用于检查约 5.55 亿条记录、表格的单调性与规模、以及四族的骨架。论文第 7 节与附录说明：这些检查以编译代码运行，因此可信基包括 Lean 编译器、其编译代码解释器、C 编译器、Lean 运行时以及被调用的核心库函数。据 \texttt{evidence/axioms.txt}（作者运行输出，本卷未复现），\texttt{lean/} 的 \texttt{steiner\_ratio\_ge} 依赖 496 条 \texttt{native\_decide} 公理与三条标准公理，\texttt{certificate} 依赖 494 条 \texttt{native\_decide} 公理与三条标准公理；源码中的 524 处 \texttt{native\_decide} 是出现次数，并非最终公理条数。\texttt{lean\_kernel/} 用 \texttt{decide +kernel} 与偏置自然数区间算术替代编译检查，可信基收缩为 Lean 内核及其自然数算术。
+\item 两个目录中都没有发现自定义 \texttt{axiom} 声明；\texttt{admit} 为 0。\texttt{S43Core/} 有一个 \texttt{partial} 定义（命令行工具 \texttt{TreeMain.lean} 中的 \texttt{walkCount}），不属于主定理的证明链。\texttt{S43Data/Loader.lean} 使用 \texttt{hints := .opaque} 构造字符串字面量，这是 Lean 元编程选项，不是 \texttt{opaque} 声明。
+\item 静态审计只说明源码层面的“没有用未完成证明充数”之类的事实；它不能替代构建。尤其是 \texttt{lean/} 的 524 处 \texttt{native\_decide} 是否全部通过、以及 \texttt{lean\_kernel/} 的内核检查是否在作者机器上通过，取决于证书数据与运行结果，本卷未独立验证。
+\end{enumerate}
+
+\section*{五、代码选录}
+\label{app:lean:code}
+
+以下选录取自仓库原文，未改动；完整源码见随交付的 Lean 压缩包。
+
+\subsection*{1. 编译检查版的最终文件 \texttt{S43Final.lean}}
+\lstinputlisting[style=leanstyle]{lean-excerpts/S43Final.lean}
+
+\subsection*{2. 内核检查版的最终文件 \texttt{S43KFinal.lean}}
+\lstinputlisting[style=leanstyle]{lean-excerpts/S43KFinal.lean}
+
+\subsection*{3. 主定理与证书定理的声明（\texttt{S43/Statements.lean} 节选）}
+\lstinputlisting[style=leanstyle,firstline=188,lastline=250]{lean-excerpts/S43Statements.lean}
+
+\section*{六、构建状态与局限}
+\label{app:lean:build}
+
+本附录的核查是\textbf{静态审计 + 声明对照}，不是独立重编译验证。具体限制如下：
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.25em]
+\item 证书数据（四个族的记录与树）未压缩时约 94{,}104{,}688{,}256 字节，压缩后由论文的数据可用性声明存放在 Zenodo（DOI \texttt{10.5281/zenodo.23716011}）；本次只下载了代码仓库，未下载这些数据。
+\item 作者报告完整构建在两台各 384 线程、708~GiB 内存的机器上完成：一台构建 C1--C3 与 C4 的 0--194 号分片，用时 16{,}114 秒；另一台构建 C4 的 195--436 号分片，用时 14{,}924 秒。本机为手机级 aarch64 proot 容器，不具备该资源。
+\item 因此本卷没有运行 \texttt{lake build S43Final}、\texttt{lake env lean evidence/Axioms.lean} 或 \texttt{lean4checker}，也没有运行 \texttt{lean\_kernel/} 的构建链。作者在 \texttt{lean/evidence/axioms.txt} 与 \texttt{lean\_kernel/README.md} 中给出的公理清单、构建日志与内核检查结果，本卷未复现。
+\item 仓库提供了可单独构建的小型试点 \texttt{S43Pilot.P80.Case}（$\rho=4/5$、\texttt{d\_regular}、$f\ge d$、427 条记录）以及三个必须失败的对照（\texttt{CtlRho}、\texttt{CtlTamper}、\texttt{CtlDrop}）。即使只构建试点，也需要 Mathlib 预编译缓存；本卷未尝试。
+\item 第 3 章配套仓库 \texttt{Steiner-Ratio} 是 Python/C++ 的证书生成与检查代码，不是 Lean 工程；其“Reproducible codes and the final proof”不应当作 Lean 形式化。
+\end{itemize}
+
+由此，本卷能作出的结论仅限于：
+
+\begin{quote}
+Tomar 仓库在标签 \texttt{v4}（提交 \texttt{99f1d73}）下包含两个 Lean 证明：一个以编译代码检查证书，一个以内核检查证书。源码中存在与论文主定理、证书定理相对应的声明；除声明文件中的两个占位 \texttt{sorry} 外，未发现其他 \texttt{sorry}/\texttt{admit} 或自定义公理声明。两个目录使用同一 Lean \texttt{v4.35.0-rc3} 与 Mathlib \texttt{c55e6e7}（\texttt{lean\_kernel/} 沿用 \texttt{lean/} 的版本固定，无独立版本文件）。但本卷未重编译，因此“构建通过”“公理恰为三条”“内核检查通过”等仍属于作者报告，而不是本卷独立验证的结论。更重要的是，主定理在 Lean 中以 \texttt{LemmaLayer} 为假设，论文的几何论证与分裂框架并未全部形式化。
+\end{quote}
+
+\section*{七、复核指引}
+\label{app:lean:recheck}
+
+读者若要在自己的机器上复核，建议按以下顺序进行（以第 4 章为例）：
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.2em]
+\item 安装 elan，进入 \texttt{lean/}，运行 \texttt{lake exe cache get} 获取 Mathlib 预编译缓存。
+\item 按 \texttt{lean/README.md} 的说明，从 Zenodo 下载 \texttt{data\_C1.tar.xz} 至 \texttt{data\_C4.tar.xz}，解压到 \texttt{data/C1} 至 \texttt{data/C4}。
+\item 先构建小试点：\texttt{lake build S43Pilot.P80.Case}，确认对照实验按 README 所述失败。
+\item 再构建完整证明：\texttt{lake build S43Final}，然后运行 \texttt{lake env lean evidence/Axioms.lean} 查看两条最终定理的公理依赖。
+\item 复核内核版：进入 \texttt{lean\_kernel/}，按 \texttt{README.md} 与 \texttt{assembly/README.md} 的步骤重建链与最终模块，并用 \texttt{\#print axioms} 核对 \texttt{S43K.Final.steiner\_ratio\_ge}。
+\item 若只需检查论文的数学内容，可先读第~\ref{c4:sec:lean}~节与第~\ref{c4:app:lean}~节「形式化证明的核查程序」，再对照本附录的声明表；不要把 \texttt{steiner\_ratio\_ge} 的参数 \texttt{H : LemmaLayer Real} 误读为已证定理。
+\end{enumerate}
+
+\section*{八、第 3 章配套计算代码}
+\label{app:lean:ke}
+
+第 3 章仓库 \url{https://github.com/keyisi2006/Steiner-Ratio}（提交 \texttt{8f19604}）包含 \texttt{certificate/} 与 \texttt{pipeline/}：前者是下界证书与验证脚本，后者是 LLM 生成/筛选几何引理的实验管线（Python、C++、LLM 调用脚本）。它不是 Lean 工程。论文第 3 章所述下界 $0.8559$ 的计算机验证由这些代码完成；本卷未重新运行该仓库的完整管线。第 4 章作者指出 Ke 等人的两处几何证明存在缺口，并在自己的论文中补全了相关引理；第 4 章还证明，仅凭已发表的估计无法达到 0.856。两章应合起来读。

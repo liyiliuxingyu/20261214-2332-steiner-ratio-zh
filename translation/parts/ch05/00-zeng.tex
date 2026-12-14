@@ -1,0 +1,652 @@
+\begin{abstract}
+设 $P$ 为欧几里得平面中的一个有限点集，$L_s(P)$ 与 $L_m(P)$ 分别表示 $P$ 上 Steiner 最小树（Steiner minimum tree，SMT）与最小生成树（minimum spanning tree，MST）的长度。
+1968 年，Gilbert 与 Pollak 猜想 $L_s(P)\geq (\sqrt{3}/2)L_m(P)$。
+本文报告该猜想的一个证明方案。
+该论证由 ChatGPT 发现。
+\end{abstract}
+
+\section{引言}
+
+设 $P$ 是欧几里得平面中的 $n$ 个点构成的集合。包含 $P$ 的连通网络的最小长度是多少？
+若只允许用直线段连接 $P$ 中的点对，则显然我们求的正是 $P$ 上\emph{最小生成树}的长度。
+然而，若允许引入其他点，则有时可以得到更短的长度。
+例如，设 $P$ 为单位等边三角形的三个顶点。
+$P$ 上的一棵最小生成树长度为 $2$，而将三个顶点都连接到三角形中心所得的树长度为 $\sqrt{3}$。
+
+仿照 Du 与 Hwang~\cite{c5:DH}，在允许引入其他点的条件下，我们把连接 $P$ 的最短树称为 $P$ 上的\emph{Steiner 最小树}。
+我们把 $P$ 中的点称为\emph{正则点}（regular point），
+把树中额外产生的顶点称为\emph{Steiner 点}（Steiner point）。
+我们用 $\mathrm{SMT}(P)$ 与 $\mathrm{MST}(P)$ 分别表示 $P$ 上的 Steiner 最小树与最小生成树，用 $l(T)$ 表示树 $T$ 的长度。
+令 $L_s(P)=l(\mathrm{SMT}(P))$，$L_m(P)=l(\mathrm{MST}(P))$。
+欧几里得平面的\emph{Steiner 比}（Steiner ratio）定义为
+\begin{equation*}
+    \rho=\inf_P\frac{L_s(P)}{L_m(P)},
+\end{equation*}
+其中下确界取遍平面中所有至少含两个点的有限集 $P$。
+
+上例表明 $\rho\leq \sqrt{3}/2$。
+1968 年，Gilbert 与 Pollak~\cite{c5:GP} 猜想 $\rho=\sqrt{3}/2$。
+Chung 与 Graham~\cite{c5:CG} 证明了 $\rho\geq 0.824$。
+1990 年，Du 与 Hwang~\cite{c5:DH} 宣布了该猜想的一个证明。
+然而，Ivanov 与 Tuzhilin~\cite{c5:IT,c5:IT2} 指出了他们证明中的缺口。
+最近，Ke、Huang、Shu、He、Gai 与 Wang~\cite{c5:Ke} 报告了下界 $0.8559$，而 Tomar~\cite{c5:Tomar} 报告了下界 $0.8564$。
+
+本文的主要结果为下述定理。
+\begin{theorem}\label{c5:main}
+    对欧几里得平面中每个有限非空点集 $P$，有
+    \begin{equation*}
+        L_s(P)\geq \frac{\sqrt{3}}{2}L_m(P).
+    \end{equation*}
+\end{theorem}
+
+结合等边三角形的例子，定理~\ref{c5:main} 给出 $\rho=\sqrt{3}/2$。
+
+我们简要说明定理~\ref{c5:main} 的证明思路。
+设 $T$ 是一棵 $\mathrm{SMT}(P)$，且所有正则点都是 $T$ 的叶。
+我们希望把 $T$ 的边替换为连接正则点对的线段。
+为此，我们把 $T$ 放入一个圆盘，使正则点位于其边界上，并构造一个局部凸的分段线性函数，使其图沿 $T$ 的边弯折。
+在保持边界值不变的前提下，我们取最大的局部凸函数。
+结果表明，这个函数的图只沿连接正则点对的线段弯折。
+
+如何从这些线段中选出一棵生成树？
+我们把新函数在每个面上的梯度舍入到三角形格中的一个点。
+若一条线段两侧的梯度在舍入后变得不同，我们就保留这条线段。
+我们证明，所保留线段的总长度的期望至多为 $(2/\sqrt{3})l(T)$。
+主要困难在于证明这些线段连接了所有正则点。
+事实上，由 $T$ 确定的两个不同区域甚至在舍入之前就可能具有相同的梯度（见图~\ref{c5:same}）。
+为克服这一困难，我们考虑这两个函数在两个不同方向的直线上的限制。
+
+\section{满 Steiner 树}\label{c5:full}
+
+若 $n=1$，则 $L_s(P)=L_m(P)=0$。因此可设 $n\geq 2$。
+我们回顾 $\mathrm{SMT}(P)$ 的一些熟知性质（例如见~\cite{c5:GP,c5:DH}）。
+可以假设其边都是直线段，且任意两条边只在公共端点处相交。
+每个叶都是正则点，与同一顶点相接的任意两条边所成的角至少为 $120^\circ$，且每个 Steiner 点的度均为三。
+事实上，若两条边在顶点 $v$ 处成角 $\theta<120^\circ$，则可在该角的角平分线上取距 $v$ 为 $\epsilon$ 的点，将其与 $v$ 相连，并把 $v$ 处这两条边的端点移到该点。
+当 $\epsilon>0$ 充分小时，长度的变化为 $(1-2\cos(\theta/2))\epsilon+o(\epsilon)<0$。
+这也排除了交叉，因为可以先把交叉点变为一个顶点。
+显然，可以删去度为 1 的 Steiner 点，并消去度为 2 的 Steiner 点。
+
+删去并消去这类顶点后，对 $n\geq 2$，由度数计数可知一棵树至多有 $n-2$ 个 Steiner 点。
+因此，可能的树拓扑只有有限多个。
+对每一种拓扑，我们可以在所有 Steiner 点都位于 $P$ 的凸包内的条件下最小化边长之和，因为到凸包的投影不增加距离。
+由紧性，最小值可以取到，并且可以把长度为零的边收缩。
+这也说明了 $\mathrm{SMT}(P)$ 的存在性。
+
+如~\cite{c5:DH} 中那样，连接 $P$ 且满足上述度数条件与角度条件的树称为\emph{Steiner 树}（Steiner tree，ST）。
+若一棵 ST 恰有 $n-2$ 个 Steiner 点，等价地，若其所有正则点都是叶，则称它是\emph{满}的（full）。
+在度数至少为 2 的正则点处切开 $\mathrm{SMT}(P)$，我们得到边不相交的满 ST $T_1,\dots,T_k$。
+令 $P_i$ 为 $T_i$ 的正则点集。
+由于各 $\mathrm{MST}(P_i)$ 的并连通 $P$，我们有
+\begin{equation}\label{c5:split}
+    L_s(P)=\sum_{i=1}^k l(T_i) \qquad\text{且}\qquad
+    L_m(P)\leq \sum_{i=1}^k L_m(P_i).
+\end{equation}
+因此，只需证明：对 $P$ 上每棵平面满 ST $T$，
+\begin{equation}\label{c5:target}
+    L_m(P)\leq \frac{2}{\sqrt{3}}l(T).
+\end{equation}
+这里，若平面中画出的树的边只在公共端点处相交，则称该树是\emph{平面的}（plane）。
+$n=2$ 的情形是平凡的。以下设 $T$ 是 $n\geq 3$ 个正则点上的平面满 ST。
+
+如~\cite{c5:DH} 中那样，若两个正则点在 $T$ 的充分小邻域的边界上相继，则称它们是\emph{相邻}的（adjacent）。
+更确切地说，我们逆时针绕 $T$ 行走，每条边经过两次，每个方向各一次。
+按遇到正则点的顺序将其标记为 $p_1,p_2,\dots,p_n$，其中下标按模 $n$ 计算。
+人们或许想对每个 $i$ 用直线段连接 $p_i$ 与 $p_{i+1}$。
+注意这样的线段可能与 $T$ 的一条边相交（见图~\ref{c5:adjacent}）。
+我们改用如下构造。
+
+\begin{lemma}\label{c5:disk}
+    存在包含 $T$ 的闭拓扑圆盘 $D$，使得 $T$ 恰与 $\partial D$ 交于 $p_1,\dots,p_n$，且交点依此顺序排列。
+    存在连续映射 $p:D\to\mathbb R^2$，它在 $T$ 上与给定的画法一致，并且在 $D$ 的内部是保向局部等距。
+    $D$ 的边界由有限多条直线段组成，每条线段的端点都映到正则点。
+\end{lemma}
+
+我们在 $D$ 上使用内蕴度量（intrinsic metric）。
+边界点的邻域是一个欧几里得扇形，$p$ 将其按极坐标映到平面。
+我们允许这种扇形的角大于 $2\pi$。
+特别地，$p$ 不必是单射。
+下文说到 $D$ 中的直线段时，指的是在这些局部坐标中为直线的线段。
+
+\begin{proof}[引理~\ref{c5:disk} 的证明]
+    沿 $T$ 剪开平面，使每条边的两侧彼此分离。
+    更确切地说，取 $\mathbb R^2\setminus T$ 关于其内蕴度量的完备化。
+    边的每个内点产生两个角为 $180^\circ$ 的边界点。
+    每个 Steiner 点产生三个角为 $120^\circ$ 的边界点，每个正则点产生一个角为 $360^\circ$ 的边界点。
+    所得曲面同胚于平面中一个开圆盘的补集。
+    事实上，取由顶点周围的圆盘与沿边的细长条带组成的 $T$ 的充分小闭邻域，它是一个圆盘，这可从每次添入一个叶看出。
+    沿 $T$ 将其剪开得到一个圆环，其内边界恰为上述行走。
+
+    考虑这个曲面的万有覆盖（universal cover），它同胚于一个闭半平面。
+    其边界是绕 $T$ 的行走的双向无穷重复。
+    在此边界上取两个相继出现的正则点 $a$ 与 $b$，它们分别对应 $p_i$ 与 $p_{i+1}$。
+    令 $I$ 为 $a$ 与 $b$ 之间的边界区间，$\gamma$ 为覆盖中从 $a$ 到 $b$ 的最短路径。
+    由长度空间的 Hopf--Rinow 定理，这样的路径存在（例如见~\cite{c5:Lang} 中的定理~2.4）。
+    事实上，剪开后的曲面是完备的且局部紧的，赋予诱导长度度量的覆盖也是如此。
+    为看出覆盖的完备性，把 Cauchy 序列投影到剪开后的曲面，并取一个均匀覆盖邻域，使其包含以极限点为中心的一个球。
+    任意两个充分靠后的项都可用一条足够短的路径连接，使该路径的投影停留在该球内。
+    因此该序列最终停留在这个邻域的某个提升中并收敛。
+
+    路径 $\gamma$ 是简单的。它不能经过角为 $120^\circ$ 的边界点，否则可在该点附近将其缩短。
+    若 $\gamma$ 与边界某条边的内部相交，则由于半圆盘中的直线性，它必须沿这条边延伸到其两端。
+    这也是不可能的，因为两端中至少有一端对应 Steiner 点。
+    因此，$\gamma$ 只能在正则点的出现处与边界相交。
+    由紧性，它只与有限多个这样的点相交，且在任意两个相继的点之间是直的。
+
+    特别地，$\gamma$ 与 $I$ 只在 $a$ 与 $b$ 处相交。
+    由 Jordan--Schoenflies 定理，它们在半平面中围成一个闭圆盘 $D_i$。
+    即使 $\gamma$ 在 $I$ 之外与半平面的边界相交，该圆盘的内部也与该边界不相交。
+    区间 $I$ 对应 $T$ 中的一条简单路径，因为该行走除在正则点处外从不立即折返一条边。
+
+    对每个 $i$，取 $D_i$ 的一份独立副本，并把其区间 $I$ 与 $T$ 中相应的路径等同起来。
+    我们不作其他等同。
+    特别地，若 $\gamma$ 经过第三个正则点，我们把这一出现与 $T$ 中的该点分开保留。
+    见图~\ref{c5:adjacent}。
+    沿 $T$ 的每条边的内部，我们粘合了两个半圆盘；在每个 Steiner 点处，我们粘合了三个角为 $120^\circ$ 的扇形。
+    在正则点处，来自两个相邻圆盘的两个扇形沿 $T$ 中与此点相接的边连接起来。
+    于是我们得到一个紧的可定向曲面，其边界恰有一个分支。
+    每个 $D_i$ 都在 $I$ 上逐点不动地形变收缩到 $I$，这可通过把这对空间映到一个正方形及其底边看出。
+    因此该曲面形变收缩到 $T$，并且其 Euler 示性数为一，故它是一个圆盘。
+    到平面的投影在等同的路径上一致，从而给出所需的映射 $p$。
+\end{proof}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[x=0.210cm,y=0.36373cm,line join=round,line cap=round]
+        \coordinate (z) at (0,0);
+        \coordinate (A) at (20,0);
+        \coordinate (B) at (-10,10);
+        \coordinate (C) at (3,3);
+        \coordinate (p) at (-2,-2);
+        \coordinate (q) at (0,-4);
+        \coordinate (r) at (30,-4);
+        \coordinate (s) at (35,1);
+        \coordinate (t) at (33,3);
+        \fill[cyan!12] (z)--(A)--(C)--(B)--cycle;
+        \draw[dashed] (A)--(B);
+        \draw[cyan!65!black,thick] (A)--(C)--(B);
+        \draw[semithick] (A)--(z)--(B) (z)--(p)--(q)--(r)--(s)--(t)--(C);
+        \foreach \v/\xx/\yy in {p/-3/-2,q/-1/-5,r/31/-5,s/36/1,t/34/4}{
+            \draw[semithick] (\v)--(\xx,\yy);
+            \fill (\xx,\yy) circle (1.45pt);
+            \fill[white] (\v) circle (1.4pt);
+            \draw (\v) circle (1.4pt);
+        }
+        \filldraw[fill=white] (z) circle (1.5pt) node[below right] {$v$};
+        \fill (A) circle (1.6pt) node[below] {$A$}
+              (B) circle (1.6pt) node[above] {$B$}
+              (C) circle (1.6pt) node[above right] {$C$};
+        \draw (11,3) circle (3.3pt);
+    \end{tikzpicture}
+    \caption{正则点 $A$ 与 $B$ 相邻。线段 $AB$ 与 $C$ 的关联边相交。阴影区域表示 $T$ 中路径 $A,v,B$ 所对应的 $D_i$。}
+    \label{c5:adjacent}
+\end{figure}
+
+\begin{remark}\label{c5:coordinates}
+    在图~\ref{c5:adjacent} 中，我们用 $(s,t)$ 表示点 $(s,\sqrt{3}t)$。
+    令 $v=(0,0)$，$A=(20,0)$，$B=(-10,10)$，$C=(3,3)$。
+    从 $v$ 到 $C$ 的路径上除 $v$ 外的 Steiner 点为
+    \begin{equation*}
+        (-2,-2),\quad (0,-4),\quad (30,-4),\quad (35,1),\quad (33,3).
+    \end{equation*}
+    它们其余的邻点分别为 $(-3,-2),(-1,-5),(31,-5),(36,1)$ 与 $(34,4)$。
+    线段 $AB$ 与路径的最后一条边相交于 $(11,3)$。
+    另一方面，四边形 $vACB$ 的内部与 $T$ 不相交，因此路径 $A,C,B$ 可在覆盖中闭合路径 $A,v,B$。
+    其长度为 $2\sqrt{316}$。
+    对除 $A,B,C$ 外的每个正则点 $E$，直接计算可得 $d(A,E)+d(E,B)>2\sqrt{316}$。
+    由于最短路径只能在正则点处转向，它必须经过 $C$。
+\end{remark}
+
+令 $D_1,\dots,D_n$ 为引理~\ref{c5:disk} 证明中的闭圆盘，$\gamma_i$ 为 $D_i$ 中 $\partial D$ 上从 $p_i$ 到 $p_{i+1}$ 的弧。
+注意 $D_i$ 恰含 $T$ 的两个正则点，即 $p_i$ 与 $p_{i+1}$。
+在不引起混淆时，我们对正则点与其在平面中的位置使用同一个字母。
+
+对每个 $1\leq i\leq n$，令 $q_i$ 为从 $p_i$ 的邻点指向 $p_i$ 的单位向量。
+令 $R$ 为绕原点逆时针旋转 $90^\circ$。
+我们有
+\begin{equation}\label{c5:identities}
+    \sum_{i=1}^n q_i=0,\qquad
+    \sum_{i=1}^n p_i\cdot Rq_i=0,\qquad
+    \sum_{i=1}^n p_i\cdot q_i=l(T).
+\end{equation}
+事实上，对 $T$ 的每条边 $AB$，把从 $A$ 指向 $B$ 的单位向量 $e$ 赋予端点 $B$，把 $-e$ 赋予 $A$。
+赋予每个 Steiner 点的三个向量之和为零。
+现在，三个等式分别由 $e+(-e)=0$、$(B-A)\cdot Re=0$ 与 $(B-A)\cdot e=d(A,B)$ 推出。
+
+令 $y_0=0$，$h_0=0$。对 $1\leq i\leq n$，定义
+\begin{equation}\label{c5:increments}
+    y_i=y_{i-1}+Rq_i \qquad\text{且}\qquad h_i=h_{i-1}+p_i\cdot Rq_i.
+\end{equation}
+由~\eqref{c5:identities}，$y_n=y_0$，$h_n=h_0$。
+对 $X\in\mathbb R^2$，令 $b_i(X)=y_i\cdot X-h_i$。
+对每个 $x\in D_i$，我们定义
+\begin{equation*}
+    u_0(x)=b_i(p(x)).
+\end{equation*}
+
+\begin{lemma}\label{c5:initial}
+    函数 $u_0$ 是良定义的、连续的，且在 $D$ 的内部局部凸。
+    对 $T$ 的每条定向边，若其单位方向向量为 $e$，则 $u_0$ 在其左侧的梯度减去其右侧的梯度为 $Re$。
+\end{lemma}
+
+\begin{proof}
+    设 $AB$ 为从 $A$ 定向到 $B$ 的边，$D_i$ 与 $D_j$ 分别为位于其右侧与左侧的两个圆盘。
+    删去 $AB$ 后，含 $B$ 的分量中的正则点恰为按循环顺序排列的 $p_{i+1},\dots,p_j$。
+    对该分量中各顶点所赋的向量按~\eqref{c5:identities} 的方式求和，得到
+    \begin{equation*}
+        y_j-y_i=R\sum_{k=i+1}^j q_k=Re \qquad\text{且}\qquad
+        h_j-h_i=\sum_{k=i+1}^j p_k\cdot Rq_k=B\cdot Re.
+    \end{equation*}
+    因此 $b_j(X)-b_i(X)=(X-B)\cdot Re$，它在 $AB$ 上为零，在其左侧为正。
+    这证明了前两个断言以及每条边的每个内点处的局部凸性。
+    Steiner 点处的局部凸性可通过考虑避开该点的附近平行线段并取极限得到。
+\end{proof}
+
+我们还需要关于向量 $y_i$ 的如下观察。
+对 $T$ 的每个 Steiner 点，画一个抽象三角形，使其三个顶点按逆时针顺序分别对应包含该点的三个圆盘 $D_i$。
+这个三角形的每条边对应与此 Steiner 点相接的三条边之一。
+每当两个 Steiner 点由一条边相连时，就沿对应于这条边的边把相应的三角形粘合，并使标号匹配。
+由于各 Steiner 点在 $T$ 中诱导出一棵树，我们得到一个圆盘的三角剖分（triangulation）$\Delta$，其所有顶点都在边界上。
+$D_i$ 的所有出现产生 $\Delta$ 的同一个顶点，因为 $D_i$ 中的 Steiner 点构成一条路径。
+我们用 $i$ 标记这个顶点。
+
+把 $\Delta$ 的每个顶点 $i$ 映到 $y_i$，并在每个三角形上线性延拓该映射。
+由引理~\ref{c5:initial}，一个三角形的像的三条相继边为 $Re_1,Re_2,Re_3$，其中 $e_1,e_2,e_3$ 是按逆时针顺序从相应 Steiner 点指向外的单位向量。
+因此，每个三角形都被映到具有相同定向的单位等边三角形。
+特别地，对 $\Delta$ 中每个在圆盘内逆时针定向的简单圈 $i_1,i_2,\dots,i_k,i_{k+1}=i_1$，有
+\begin{equation}\label{c5:area}
+    \frac12\sum_{j=1}^k\det(y_{i_j},y_{i_{j+1}})>0.
+\end{equation}
+事实上，左端是该圈所围各三角形的像的有向面积之和，因为内部边上的贡献相消。
+注意 $\Delta$ 的不同顶点的像可以重合。
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[x=1.65cm,y=1.65cm,line join=round,line cap=round]
+    \begin{scope}[xshift=-3cm]
+        \foreach \a [count=\k from 0] in {120,180,240,300,360,420}{
+            \coordinate (z\k) at (\a:1);
+            \coordinate (t\k) at (\a:1.28);
+        }
+        \coordinate (r) at (.25,.8660254);
+        \coordinate (l) at (-.25,.8660254);
+        \fill[cyan!12] (z0)--(z1)--(z2)--(z3)--(z4)--(z5)--cycle;
+        \draw[densely dashed] (t0)--(t1)--(t2)--(t3)--(t4)--(t5)--(r)--(l)--cycle;
+        \draw[semithick] (l)--(z0)--(z1)--(z2)--(z3)--(z4)--(z5)--(r);
+        \foreach \k in {0,...,5}{
+            \draw[semithick] (z\k)--(t\k);
+            \filldraw[fill=white] (z\k) circle (1.4pt);
+            \fill (t\k) circle (1.5pt);
+        }
+        \fill (r) circle (1.5pt) (l) circle (1.5pt);
+        \node at (0,0) {$D_h$};
+        \node at (-.33,1.34) {$D_i$};
+        \node at (.33,1.34) {$D_j$};
+        \draw[thin] (-.33,1.20)--(-.465,.943) (.33,1.20)--(.465,.943);
+    \end{scope}
+    \begin{scope}[xshift=3cm]
+        \foreach \a [count=\k from 0] in {90,150,210,270,330,390}{
+            \coordinate (f\k) at (\a:1);
+        }
+        \draw[semithick] (f0)--(f1)--(f2)--(f3)--(f4)--(f5)--cycle;
+        \foreach \k in {1,...,5}{
+            \draw (0,0)--(f\k);
+            \fill (f\k) circle (1.5pt);
+        }
+        \draw[cyan!65!black,very thick] (0,0)--(f0);
+        \fill (0,0) circle (1.55pt) (f0) circle (1.55pt);
+        \node at (0,1.24) {$y_i=y_j$};
+        \node at (.34,.005) {$y_h$};
+    \end{scope}
+    \end{tikzpicture}
+    \caption{一个满 ST 以及 $\Delta$ 中各三角形相应的像。虚线表示 $\partial D$。$\Delta$ 的两条边 $hi$ 与 $hj$ 被映到同一条线段上。}
+    \label{c5:same}
+\end{figure}
+
+例如，考虑正六边形的五条连续边。
+在每个顶点处添一条背离中心向外的短边，并在路径的两个端点处各沿缺失的边添一条短边，如图~\ref{c5:same} 所示。
+缺失边上的两个正则点是相继的，且沿各自相接边指向它们的两个单位向量方向相反。
+因此，对图中标出的两个不同指标 $i,j$，有 $y_i=y_j$。
+
+\section{圆盘的剖分}\label{c5:subdivision}
+
+令 $v_1,\dots,v_m$ 为 $\partial D$ 上的顶点，其中包括 $n$ 个正则点以及路径 $\gamma_i$ 上所有中间出现的正则点。
+我们对它们编号，使 $v_i=p_i$ 对 $1\leq i\leq n$ 成立。从此以后，这些顶点的下标不按模 $n$ 计算。
+对 $n<i\leq m$，令 $p_i=p(v_i)$，$q_i=0$。
+特别地，对某个 $j\leq n$，$p_i$ 可能等于 $p_j$，但 $v_i$ 与 $v_j$ 是 $D$ 的不同顶点。
+$D$ 的\emph{弦}（chord）是连接两个边界顶点的直线段，其相对内部包含于 $D$ 的内部。
+
+\begin{lemma}\label{c5:envelope}
+    在 $D$ 上所有在 $D$ 内局部凸且在 $\partial D$ 上与 $u_0$ 一致的连续函数中，存在最大者 $u$。
+    $D$ 的内部中 $u$ 不是局部仿射的点构成有限多条弦的相对内部之并，其中任意两条弦在 $D$ 的内部不相交。
+\end{lemma}
+\begin{proof}
+    首先注意，过 $D$ 任意内点的直线段都可以向两侧延拓，直到碰到 $\partial D$。
+    事实上，它在 $p$ 下的像是直的，且 $p(D)$ 有界，因此其长度有界。
+    由紧性，该线段有极限端点；若其中任一端点是内点，便可进一步延拓该线段。
+
+    令 $u$ 为引理陈述中所有函数的逐点上确界。
+    由于每个这样的函数在如上每条线段上凸，它被 $u_0$ 在 $\partial D$ 上的最大值 $M$ 从上方界住。
+    又由引理~\ref{c5:initial}，$u\geq u_0$。
+    因此 $u$ 在 $D$ 的内部有限且局部凸，从而连续。
+    在点 $a\in\partial D$ 处，取以 $a$ 为中心、半径 $r$ 充分小的扇形。
+    由沿每条半径的凸性，对该扇形中距 $a$ 为 $t$ 的每一点 $x$，有
+    \begin{equation*}
+        u_0(x)\leq u(x)\leq u_0(a)+\frac{t}{r}(M-u_0(a)).
+    \end{equation*}
+    这蕴含在 $a$ 处的连续性。因此 $u$ 本身满足所需的条件。
+
+    接下来证明：若 $u$ 在内点 $x$ 处不是局部仿射的，则 $x$ 位于由这类点组成的整条线段上。
+    以下我们用 $p$ 作为局部坐标，并用 $b$ 表示这些坐标的一个仿射函数。
+    令 $F_b$ 为满足 $u(z)=b(z)$ 且在 $z$ 的某邻域内 $u\geq b$ 的内点 $z$ 的集合。
+    在任何与 $F_b$ 相交的开凸坐标邻域中，由于凸函数的局部极小值是极小值，我们在整个邻域内有 $u\geq b$。
+    特别地，在此邻域中 $F_b$ 是凸的且相对闭的。
+
+    我们断言：若 $z\in F_b$，且以 $z$ 为中心的闭圆盘 $B$ 包含在这样的邻域中，则
+    \begin{equation}\label{c5:contact}
+        z\in\mathrm{conv}(F_b\cap\partial B).
+    \end{equation}
+    否则存在仿射函数 $a$，它在 $z$ 处为正，且在 $F_b\cap\partial B$ 上严格为负。
+    若该交集为空，只需取 $a=1$。
+    当 $\epsilon>0$ 充分小时，由紧性，在 $\partial B$ 上有 $b+\epsilon a<u$。
+    将 $B$ 内的 $u$ 替换为 $\max\{u,b+\epsilon a\}$，得到的函数在 $\partial B$ 的某邻域内与 $u$ 一致，且在 $z$ 处严格更大。
+    这与 $u$ 的选取矛盾，从而证明了~\eqref{c5:contact}。
+
+    现在设 $x$ 是 $u$ 在其处不是局部仿射的内点。
+    在小凸邻域中取 $u$ 的图在 $x$ 处的支撑平面，它由仿射函数 $b$ 给出。
+    则 $x$ 是该邻域中 $F_b$ 的边界点。
+    过 $x$ 取 $F_b$ 的支撑直线。
+    由~\eqref{c5:contact}，以 $x$ 为中心的小圆盘沿该直线的直径的两个端点都属于 $F_b$。
+    事实上，圆周上属于 $F_b$ 的所有点都位于同一闭半平面内，因此只有这两个端点可用于把 $x$ 表示为凸组合。
+    因此整条直径都位于 $F_b$ 的边界上。
+    在这条直径的每一点处，$u$ 都不是局部仿射的；否则 $u-b$ 将是仿射的并在该点取局部极小值，从而在某个邻域内为零。
+
+    我们可以沿同一直线向两个方向延拓这条直径，直到到达 $\partial D$。
+    为说明这一点，设沿 $F_b$ 边界的延拓在内点 $w$ 处停止。
+    取以 $w$ 为中心、半径 $2r$ 的圆形坐标邻域，并在已得到的线段上取一点 $z$，它沿该线段到 $w$ 的距离小于 $r/2$。
+    在该邻域中，$F_b$ 在 $z$ 处的支撑直线必须包含 $z$ 附近的线段，因为 $F_b$ 含有该线段上位于 $z$ 两侧的点。
+    对以 $z$ 为中心、半径 $r$ 的圆盘应用~\eqref{c5:contact}，便把线段延拓过了 $w$，矛盾。
+
+    设所得线段的某个端点位于 $\partial D$ 某条边的相对内部。
+    在此端点周围的小半圆盘中 $u\geq b$，且由连续性在端点处取等号。
+    由于 $u=u_0$ 在该边上仿射，我们在该半圆盘的整条直径上取等号。
+    由凸性，我们在该直径与线段上一个附近的内部点所张成的三角形上取等号。
+    于是 $u$ 在线段的某些内点处局部仿射，矛盾。
+    因此该线段是一条弦。
+
+    若两条这样的弦相交，则在其交点处的支撑平面在交点附近沿两条弦都与 $u$ 一致，因为 $u$ 沿每条弦仿射。
+    由凸性，它在这两个小线段的凸包上与 $u$ 一致，再次矛盾。
+    由直线延拓的唯一性，共享一条开线段的两条弦重合。
+    最后，具有相同端点的两条不同弦将围成一个圆盘。
+    垂直于它们公共像直线的坐标在该圆盘的边界上将为常数，这是不可能的，因为该坐标在内部没有局部极值。
+    同样的论证适用于具有相同端点的一条弦与一条边界边。
+    由于边界顶点的配对只有有限多对，这就完成了证明。
+\end{proof}
+
+令 $G$ 为画在 $D$ 中的图，它由引理~\ref{c5:envelope} 中所有的弦以及 $\partial D$ 的所有边组成。
+每条弦把一个面切成两个。因此 $D$ 内的所有面都是由简单圈围成的圆盘。
+在 $G$ 的每个开面 $F$ 上，$u$ 在由 $p$ 给出的坐标中仿射，因为它是局部仿射的且 $F$ 连通。
+令 $y_F$ 为其梯度。
+对包含在 $\gamma_i$ 中的每条边界边，在其外侧我们使用 $b_i$ 作为仿射函数，$y_i$ 作为其梯度。
+
+\begin{lemma}\label{c5:weights}
+    对 $G$ 的每条边 $v_jv_k$，若其从 $v_j$ 定向到 $v_k$，则其左侧与右侧的梯度之差为
+    \begin{equation}\label{c5:jump}
+        y_{\mathrm{left}}-y_{\mathrm{right}}=c_{jk}R(p_k-p_j)
+    \end{equation}
+    对某个 $c_{jk}=c_{kj}\geq 0$ 成立。
+    此外，记 $d_{jk}=d(p_j,p_k)$，有
+    \begin{equation}\label{c5:force}
+        \sum_{k:\,v_jv_k\in E(G)}c_{jk}(p_j-p_k)=q_j
+        \qquad\text{且}\qquad
+        \sum_{v_jv_k\in E(G)}c_{jk}d_{jk}^2=l(T).
+    \end{equation}
+\end{lemma}
+\begin{proof}
+    对弦而言，~\eqref{c5:jump} 由 $u$ 的连续性与局部凸性推出。
+    对 $\gamma_i$ 上的边，注意到紧邻该边内侧有 $u\geq u_0=b_i$，而在该边上 $u=b_i$，便得到同样的结论，且 $c_{jk}\geq 0$。
+
+    把所有与 $v_j$ 相接的边定向为背离 $v_j$，并按穿过 $v_j$ 处 $D$ 的内角的逆时针顺序排列它们。
+    对这些边求和~\eqref{c5:jump}，左端相消为 $y_{j-1}-y_j=-Rq_j$（若 $j\leq n$），否则为 $0=-Rq_j$。
+    即使 $v_j$ 处的角大于 $2\pi$，这也成立，因为我们遍历整个扇形。
+    作用 $R$ 即得~\eqref{c5:force} 中的第一个等式。
+    与 $p_j$ 作内积并对 $j$ 求和，得到
+    \begin{equation*}
+        \sum_{v_jv_k\in E(G)}c_{jk}d_{jk}^2
+        =\sum_{j=1}^m p_j\cdot q_j=l(T),
+    \end{equation*}
+    其中最后一个等式由~\eqref{c5:identities} 推出。
+\end{proof}
+
+\section{定理~\ref{c5:main} 的证明}\label{c5:rounding}
+
+令 $\mathcal{E}$ 为 $T$ 的边的单位方向向量集，每条边的两个定向都计入。
+由于每个 Steiner 点处的三条边两两成 $120^\circ$ 角，$\mathcal{E}$ 由单位圆上等距分布的六个向量组成。
+令 $\Lambda$ 为由 $R\mathcal{E}$ 生成的三角形格（triangular lattice）。
+由~\eqref{c5:increments}，对每个 $1\leq i\leq n$，$y_i\in\Lambda$。
+
+令 $\alpha=\sqrt{3}/2$，并令 $\|\cdot\|$ 是以顶点集为 $R\mathcal{E}$ 的正六边形为单位球的范数。
+我们用 $|\,\cdot\,|$ 表示欧几里得范数。
+由于该六边形的内切圆半径为 $\alpha$，且其各边垂直于 $\mathcal{E}$ 中的向量，我们有
+\begin{equation}\label{c5:hexagon}
+    \|y\|=\frac{1}{\alpha}\max_{e\in\mathcal{E}}|y\cdot e|,
+    \qquad |y|\leq\|y\|\leq\frac{1}{\alpha}|y|.
+\end{equation}
+
+考虑第~\ref{c5:subdivision}~节中 $D$ 的剖分的对偶图（dual graph）。
+更确切地说，在 $D$ 内 $G$ 的每个面中放一个顶点，若两个相应的面共享一条弦，则连接这两个顶点。
+对 $\partial D$ 的每条边，添加一个新的叶；该边关联一个面，新叶与该面所对应的顶点相邻。
+把所得的图记为 $T^*$。
+注意 $T^*$ 是一棵树，因为每条弦把一个面切成两个。
+对 $T^*$ 的每个顶点 $F$，我们已经定义了一个向量 $y_F$，其中若 $F$ 是对应于 $\gamma_i$ 上一条边的叶，则 $y_F=y_i$。
+
+下述引理受到 de Wet~\cite{c5:deWet} 关于三角形格上点集的证明的启发。
+\begin{lemma}\label{c5:round}
+    我们可以把向量 $y_F$ 同时舍入为随机向量 $z_F\in\Lambda$，使得
+    \begin{enumerate}
+        \item 对每个 $F$ 有 $\|y_F-z_F\|<1$，且当 $y_F\in\Lambda$ 时 $z_F=y_F$；
+        \item 对 $T^*$ 的每条边 $FF'$，有
+        \begin{equation*}
+            \Pr(z_F\neq z_{F'})\leq\|y_F-y_{F'}\|.
+        \end{equation*}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    取六边形的三个相间顶点 $a_1,a_2,a_3$，并令 $\pi:\mathbb R^3\to\mathbb R^2$ 为把三个标准基向量分别映到 $a_1,a_2,a_3$ 的线性映射。
+    令 $\mathbf{1}=(1,1,1)$。
+    由于 $a_1+a_2+a_3=0$，有 $\ker\pi=\mathbb R\mathbf{1}$。
+    此外，$\pi(\mathbb Z^3)=\Lambda$，且 $\ell_1$ 范数单位球的像恰为该六边形。
+    因此对 $x=(x_1,x_2,x_3)$，有
+    \begin{equation}\label{c5:median}
+        \|\pi(x)\|=\min_{t\in\mathbb R}\sum_{i=1}^3|x_i-t|
+        =\max_i x_i-\min_i x_i,
+    \end{equation}
+    其中当 $t$ 为 $x_1,x_2,x_3$ 的中位数时取到最小值。
+
+    对 $T^*$ 的每个顶点 $F$，选取 $x_F\in\mathbb R^3$，使得 $\pi(x_F)=y_F$，且对 $T^*$ 的每条边 $FF'$，
+    \begin{equation*}
+        \|x_F-x_{F'}\|_1=\|y_F-y_{F'}\|.
+    \end{equation*}
+    事实上，可先在根处任取一个，然后利用~\eqref{c5:median} 逐个选取其余向量，因为 $T^*$ 是一棵树。
+
+    从 $[0,1)$ 中均匀随机取一个实数 $t$，并对所有 $F$ 令
+    \begin{equation*}
+        z_F=\pi\big(\lfloor x_F+t\mathbf{1}\rfloor\big),
+    \end{equation*}
+    其中向下取整按坐标进行。
+    由~\eqref{c5:median}，$\|y_F-z_F\|$ 是 $x_F+t\mathbf{1}$ 的三个坐标的小数部分中的最大值与最小值之差，它严格小于一。
+    若 $y_F\in\Lambda$，三个小数部分相等，故 $z_F=y_F$。
+
+    对任意两个实数 $a,b$，有
+    \begin{equation*}
+        \Pr(\lfloor a+t\rfloor\neq\lfloor b+t\rfloor)\leq |a-b|.
+    \end{equation*}
+    事实上，由对称性可设 $a\leq b$。若 $b-a\geq 1$，结论已成立。否则，两个整数不同恰在 $a+t$ 的小数部分至少为 $1-(b-a)$ 时发生，其概率为 $b-a$。
+    现在若 $z_F\neq z_{F'}$，则 $z_F$ 与 $z_{F'}$ 定义中的两个整数三元组至少在一个坐标上不同。
+    对三个坐标求和上述界，得到
+    \begin{equation*}
+        \Pr(z_F\neq z_{F'})\leq\|x_F-x_{F'}\|_1=\|y_F-y_{F'}\|.\qedhere
+    \end{equation*}
+\end{proof}
+
+对 $t$ 的一个固定选取，令 $G'$ 为 $G$ 的生成子图（spanning subgraph），它由这样的边组成：其在 $T^*$ 中的对应边 $FF'$ 满足 $z_F\neq z_{F'}$。
+我们希望证明 $v_1,\dots,v_n$ 位于 $G'$ 的同一个连通分量中。
+注意，若向量 $y_1,\dots,y_n$ 两两不同，则显然 $T^*$ 中 $z_F$ 取常值的路径不能连接对应于不同弧 $\gamma_i$ 与 $\gamma_j$ 上边的两个叶。
+我们将证明，即使 $y_i=y_j$，同样成立。
+
+固定 $y_*\in\{y_1,\dots,y_n\}$ 与 $e\in\mathcal{E}$。
+对 $1\leq i\leq n$，令
+\begin{equation*}
+    k_i=\frac{(y_i-y_*)\cdot e}{\alpha},\qquad
+    K_e=\bigcup_{i:\,k_i=0}D_i.
+\end{equation*}
+由于对每个 $e'\in\mathcal{E}$ 有 $Re'\cdot e\in\{0,\alpha,-\alpha\}$，所有 $k_i$ 都是整数。
+此外，若 $D_i$ 与 $D_j$ 有一条公共边，则由引理~\ref{c5:initial} 得 $|k_i-k_j|\leq 1$。
+特别地，在每个 Steiner 点处，这三个整数两两之差至多为一。
+
+\begin{lemma}\label{c5:parallel}
+    设 $y_i=y_j=y_*$。
+    假设在 $D$ 的内部存在一条从 $D_i$ 的内点到 $D_j$ 的内点的路径，使得
+    \begin{equation}\label{c5:small}
+        |(y_F-y_*)\cdot e|<\alpha
+    \end{equation}
+    对 $G$ 的每个闭包与路径相交的面 $F$ 成立。
+    则 $D_i$ 与 $D_j$ 位于 $K_e$ 的同一连通分量中。
+\end{lemma}
+\begin{proof}
+    设 $x$ 为路径上的任意一点。
+    考虑 $D$ 内部过 $x$ 沿方向 $e$ 的极大直线段。
+    以弧长参数化该线段，使其端点为 $\partial D$ 上的 $a,b$，并仍用 $x$ 表示相应的参数。
+    在此线段上考虑函数
+    \begin{equation*}
+        w_0=\frac{u_0-y_*\cdot p}{\alpha}
+        \qquad\text{且}\qquad
+        w=\frac{u-y_*\cdot p}{\alpha}.
+    \end{equation*}
+    这两个函数都是凸的且分段线性。
+    事实上，由作用 $p$ 可见，该线段与 $T$ 或 $G$ 的每条不平行边至多相交一次。
+    若该线段与某条边重叠，则由直线延拓的唯一性，它们一直重合到其中之一的端点。
+
+    我们有 $w\geq w_0$，且在 $a$ 与 $b$ 处取等号。
+    又由~\eqref{c5:small}，$w$ 在 $x$ 处的两个单侧导数都严格介于 $-1$ 与 $1$ 之间。
+    因此，
+    \begin{equation*}
+        w'_{0,+}(a)\leq w'_+(a)\leq w'_-(x)<1,\qquad
+        w'_{0,-}(b)\geq w'_-(b)\geq w'_+(x)>-1.
+    \end{equation*}
+    另一方面，在线段位于 $D_i$ 的每一部分上，$w_0$ 的斜率为整数 $k_i$。
+    这些斜率非减，且每次变化时斜率至多增加一，即使线段经过 Steiner 点也是如此。
+    若线段沿 $T$ 的一条边行进，则其两侧的这两个整数相等。
+    由此推出第一个斜率至多为零，最后一个斜率至少为零，且 $w_0$ 在一段长度为正的区间上斜率为零。
+    见图~\ref{c5:slopes}。
+
+    由凸性，所有斜率为零的区间构成一个单一区间，它位于 $K_e$ 的某个连通分量中。
+    把这个分量与 $x$ 关联。
+    注意我们可以在这个区间的内部选取一点 $x'$，使其整个邻域都包含在该分量中。
+    事实上，我们可以避开有限多个 Steiner 点以及与 $T$ 的边的横截交点。
+    若 $x'$ 位于一条平行于 $e$ 的边上，则与该边相接的两个圆盘都属于 $K_e$。
+
+    我们断言，与 $x$ 关联的分量沿路径局部常值。
+    从 $x$ 到 $x'$ 的闭子线段位于 $D$ 的内部。
+    可把它分成有限多个子线段，每个都包含在一个开坐标圆盘中，且相邻圆盘在公共端点处重叠。
+    把各子线段在平面中平移同一个充分小的向量，便能把它们重新提升到相同的坐标圆盘中，且公共端点仍位于重叠部分中。
+    于是对路径上充分接近 $x$ 的每一点，过该点的平行线段都与上述 $x'$ 的邻域相交。
+    在该处的一个开子区间上，$w_0$ 的斜率再次为零，从而证明了断言。
+    注意我们不需要 $\partial D$ 上的两个端点连续变化。
+
+    因此路径的所有点都关联到同一个分量。
+    在路径的两个端点处该分量分别包含 $D_i$ 与 $D_j$，从而完成证明。
+\end{proof}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[x=1.42cm,y=.83cm,line join=round,line cap=round]
+        \draw[thin,->] (-.25,-.32)--(6.32,-.32);
+        \draw[gray,densely dashed] (0,-.32)--(0,3) (6,-.32)--(6,3) (1.3,-.32)--(1.3,2.35);
+        \draw[cyan!65!black,thick] (0,3)--(3,1.5)--(6,3);
+        \draw[semithick] (0,3)--(1,1)--(2,0)--(4,0)--(5,1)--(6,3);
+        \fill[cyan!65!black] (1.3,2.35) circle (1.65pt);
+        \node[above] at (4.38,2.23) {$w$};
+        \node[below right] at (5.55,2.06) {$w_0$};
+        \node[below] at (0,-.32) {$a$};
+        \node[below] at (1.3,-.32) {$x$};
+        \node[below] at (6,-.32) {$b$};
+        \node[above] at (3,.04) {$0$};
+        \node at (.27,1.78) {$-2$};
+        \node at (1.79,.89) {$-1$};
+        \node at (4.31,.86) {$1$};
+        \node at (5.28,2.04) {$2$};
+    \end{tikzpicture}
+    \caption{引理~\ref{c5:parallel} 证明的示意。各整数表示 $w_0$ 的斜率。此处 $w'(x)=-1/2$，且 $w_0$ 斜率为零的区间不含 $x$。}
+    \label{c5:slopes}
+\end{figure}
+
+\begin{lemma}\label{c5:different}
+    设 $i\neq j$ 且 $y_i=y_j=y_*$。
+    则对任意两个不平行的向量 $e_1,e_2\in\mathcal{E}$，存在 $e\in\{e_1,e_2\}$，使得 $D_i$ 与 $D_j$ 位于 $K_e$ 的不同连通分量中。
+\end{lemma}
+\begin{proof}
+    回顾第~\ref{c5:full}~节中的三角剖分 $\Delta$。
+    若 $D_i$ 与 $D_j$ 位于 $K_e$ 的同一连通分量中，则可以从 $D_i$ 到 $D_j$ 经过 $K_e$ 中一列圆盘，使相继的圆盘相交。
+    事实上，否则因圆盘只有有限多个，该分量可以分成两个不相交的非空闭集。
+    在 $T$ 的一个顶点处相交的任意两个不同圆盘也共享 $T$ 的一条边。
+    于是我们得到 $\Delta$ 中从 $i$ 到 $j$ 的一条路径，使其所有顶点的像都位于直线
+    \begin{equation*}
+        (y-y_*)\cdot e=0.
+    \end{equation*}
+
+    假设对 $e_1$ 与 $e_2$ 都有这样的路径。
+    这两条路径边不相交，因为两条直线只交于一点，且每条边都被映到长度为 1 的线段。
+    因此它们的并包含一个简单圈。
+    把原点平移到 $y_*$。
+    对此圈的每条边，其像的两个端点都与原点共线。
+    从而此圈的像的有向面积为零，与~\eqref{c5:area} 矛盾。
+\end{proof}
+
+我们指出，在图~\ref{c5:same} 中，若 $e$ 平行于缺失的边且 $y_*=y_i=y_j$，则 $D_i,D_h,D_j$ 都位于 $K_e$ 的同一连通分量中。
+这解释了为何我们考虑两个不同的方向。
+
+\begin{proof}[定理~\ref{c5:main} 的证明]
+    我们首先证明：若 $T^*$ 中连接对应于 $\gamma_i$ 与 $\gamma_j$ 上边的两个叶的路径上各向量 $z_F$ 相同，则 $i=j$。
+    事实上，由引理~\ref{c5:round}，这个公共向量必为 $y_i=y_j$，记作 $y_*$。
+    沿此路径的每个面 $F$ 满足 $\|y_F-y_*\|<1$。
+    由~\eqref{c5:hexagon}，对每个 $e\in\mathcal{E}$，~\eqref{c5:small} 成立。
+    在 $D$ 的内部，我们可以依次经过这些面，在内部点处穿过公共弦，并在其间停留于开面内部。
+    我们可以使起点与终点充分接近两条边界边的内部，从而使两个端点分别位于 $D_i$ 与 $D_j$ 的内部。
+    对 $\mathcal{E}$ 中两个不平行的向量应用引理~\ref{c5:parallel}，再由引理~\ref{c5:different} 得 $i=j$。
+
+    设 $v_1,\dots,v_n$ 不在 $G'$ 的同一连通分量中。
+    把 $G'$ 中含 $v_1$ 的分量中的顶点染成黑色，其余所有顶点染成白色。
+    考虑 $T^*$ 的子图，它由对应于 $G$ 中端点异色的边的那些边组成。
+    沿每条这样的对偶边 $FF'$，有 $z_F=z_{F'}$。
+    此外，每个对应于面的顶点在该子图中的度为偶数，因为沿一个圈的颜色变化次数为偶数。
+    因此，由度数计数，该子图的每个非平凡分量都包含偶数个 $T^*$ 的叶。
+
+    另一方面，存在某个 $1\leq i<n$ 使 $v_i$ 与 $v_{i+1}$ 颜色不同。
+    因此沿 $\gamma_i$ 的颜色变化次数为奇数。
+    该子图的某个分量包含奇数个对应于这些变化的叶，因而还包含一个对应于某个 $\gamma_j$（$j\neq i$）上边的叶。
+    这与前面的论证矛盾。
+
+    因此 $v_1,\dots,v_n$ 位于 $G'$ 的同一连通分量中。
+    把映到同一点的那些顶点等同起来，我们得到 $P$ 上的连通图，再删去边便得到 $P$ 上的一棵生成树。
+
+    对 $G$ 的每条边 $v_jv_k$，令 $FF'$ 为 $T^*$ 中相应的边。
+    由引理~\ref{c5:round}、~\eqref{c5:hexagon} 与~\eqref{c5:jump}，有
+    \begin{equation*}
+        \Pr(v_jv_k\in E(G'))=\Pr(z_F\neq z_{F'})
+        \leq\|y_F-y_{F'}\|\leq\frac{1}{\alpha}c_{jk}d_{jk}.
+    \end{equation*}
+    因此，由~\eqref{c5:force}，
+    \begin{align*}
+        L_m(P)&\leq\mathbb E\sum_{v_jv_k\in E(G')}d_{jk}
+        =\sum_{v_jv_k\in E(G)}d_{jk}\Pr(v_jv_k\in E(G'))\\
+        &\leq\frac{1}{\alpha}\sum_{v_jv_k\in E(G)}c_{jk}d_{jk}^2
+        =\frac{2}{\sqrt{3}}l(T).
+    \end{align*}
+    这证明了~\eqref{c5:target}。把它应用于~\eqref{c5:split} 中的每棵满 ST，得到
+    \begin{equation*}
+        L_m(P)\leq\sum_{i=1}^k L_m(P_i)\leq
+        \frac{2}{\sqrt{3}}\sum_{i=1}^k l(T_i)=\frac{2}{\sqrt{3}}L_s(P),
+    \end{equation*}
+    从而完成证明。
+\end{proof}

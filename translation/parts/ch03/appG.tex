@@ -1,0 +1,420 @@
+\section{LLM 智能体与提示词}
+\label{c3:sec:appendix_prompt}
+\lstset{
+  literate={∠}{{$\angle$}}1
+           {°}{{$^\circ$}}1
+}
+
+\subsection{搜索被困正则点引理的提示词}
+
+以下提示词按原文照录，以免改变实验语义。
+
+\begin{responsebox}{搜索被困正则点引理的提示词}
+\textbf{PROMPT START}
+
+\textbf{Role:} \textit{You are an expert in Computational Geometry and Symbolic Logic.}
+
+\textbf{Task:} You need to derive a linear condition on three variables ($a_2, a_3, a_4$) that guarantees a polygonal chain is ``trapped'' within a bounded region, assuming the chain satisfies Minimum Steiner Tree properties.
+
+\textbf{Tools:} You have access to a \texttt{Mathematica} execution environment.
+
+You must follow the \textbf{6 Phases} below strictly.
+
+\medskip
+
+\textbf{PHASE 1: Geometric Definitions}
+
+Construct the coordinates of a polygonal chain $A_0, A_1, \dots, A_n$ and a point $D$ based on lengths $a_i$.
+
+\begin{enumerate}
+  \item \textbf{Coordinate System:}
+    \begin{itemize}
+      \item $A_0 = (0,0)$
+      \item $A_1 = (1,0)$ (Since $a_1=1$)
+    \end{itemize}
+  \item \textbf{Recursive Definition:} For $k\ge 2$, point $A_k$ is derived from $A_{k-1}$ by moving distance $a_k$ at an inclination angle of $-60\times (k-1)$ degrees.
+    \begin{itemize}
+      \item $A_2 = A_1 + a_2(\cos(-60^\circ),\sin(-60^\circ))$
+      \item $A_3 = A_2 + a_3(\cos(-120^\circ),\sin(-120^\circ))$
+      \item $\dots$ and so on.
+    \end{itemize}
+  \item \textbf{Point D:} $D$ is connected to $A_2$ with length $d$ at angle $0^\circ$.
+    \begin{itemize}
+      \item $D = A_2 + (d,0)$
+    \end{itemize}
+\end{enumerate}
+
+\medskip
+
+\textbf{PHASE 2: The Logical Implication Problem}
+
+You are working with two types of geometric properties.
+
+\textbf{1. Properties (A) - Steiner Minimality:}
+\begin{itemize}
+  \item \textbf{Definition:} For any $0\le u < s \le v \le n$, the Euclidean distance satisfies $|A_uA_v| \ge a_s$.
+  \item \textbf{Meaning:} These are the constraints that the sequence $a_i$ always satisfies.
+\end{itemize}
+
+\textbf{2. Properties (B) - The Polygon Trap:}
+\begin{itemize}
+  \item \textbf{Definition:} For $0\le u < s \le v < n$, let $H$ be the foot of the perpendicular from $A_u$ to the line containing $A_vA_{v+1}$.
+  \item \textbf{The Trap:} \textit{IF} $H$ lies on the ray $A_vA_{v+1}$ \textit{AND} the distance $|A_uH| < a_s$, \textit{THEN} the entire tail of the chain ($A_n$) is trapped inside the polygon defined by vertices $A_u, A_{u+1},\dots,A_v,H$.
+  \item \textbf{Meaning:} These are your goals. Proving one of these allows you to bound the distance to $A_n$.
+\end{itemize}
+
+\textbf{CRITICAL INDEX CONSTRAINT:}
+
+For both property types $A(u,v)$ and $B(u,v)$, the index $s$ (associated with the threshold length $a_s$) \textbf{MUST} satisfy the condition
+
+\[ u < s \le v. \]
+
+\begin{itemize}
+  \item \textit{Example:} For a condition involving $A_3$ and $A_4$ (i.e., $u=3,v=4$), the \textbf{only} valid $s$ is $4$. You cannot use $a_5$.
+\end{itemize}
+
+\textbf{The Logical Goal:}
+
+Find a condition $C(a_2,a_3,a_4)$ such that:
+
+\[
+  \forall a_5,a_6,\dots (>0):\ \ [\text{Selected A-props are True}] \implies [\text{At least one Selected B-prop is True}].
+\]
+
+\medskip
+
+\textbf{PHASE 3: Condition Selection Strategy (Look-Up Only)}
+
+\textbf{CRITICAL INSTRUCTION:} Do NOT attempt to derive the algebraic expressions for conditions $A(u,v,s)$ or $B(u,v,s)$ yourself. Use the exact algebraic forms provided in the list below.
+
+\begin{enumerate}
+  \item \textbf{Analyze the Box:} Check the provided Box values against the $B$ conditions in the list. Identify which ones are likely to hold (i.e., where the inequality is satisfied or close to satisfied).
+  \item \textbf{Select Constraints:} Select a small subset (e.g., 1 $B$ property and 0--3 $A$ properties) that seem most relevant to the Box.
+  \item \textbf{Formulate Logic:} You want to prove that the $A$ constraints prevent $a_5,a_6$ from violating the $B$ goal. It is OK that $B$ goals do not involve $a_5,a_6$, in which case you may not need $A$ properties.
+\end{enumerate}
+
+\textbf{IMPORTANT Tip:} You should first check $B$ properties with $v\le 4$ and identify if there are any that already hold. In these cases, you do not need to derive upper bound for $a_5$.
+
+\textbf{Tips:} In order to pose upper bound on $a_5$, you can typically use $A(0,5,5)$.
+
+\textbf{Variable Instantiation (WARNING):}
+\begin{itemize}
+  \item The conditions in the list below contain the variable \texttt{a\_s}. When you select a condition $A(u,v)$ or $B(u,v)$, you must replace \texttt{a\_s} with a specific $a_k$.
+  \item \textbf{CONSTRAINT:} You must ensure $u < k \le v$.
+  \item \textbf{ERROR TRAP:} \textbf{Do NOT} use $B(3,4)$ with $a_5$. Since $u=3,v=4$, the condition $s\le v$ requires $s\le 4$. Using $s=5$ is geometrically invalid.
+\end{itemize}
+
+\textbf{The Provided List (Algebraic Forms):}
+
+\begin{lstlisting}[breaklines=true,basicstyle=\ttfamily\small]
+Example: A(u, v, s) represents the (A) condition for points |A_u A_v| >= a_s
+A(0, 1): 1 >= a_s
+A(0, 2): 1 + a2 + a2^2 >= a_s^2
+A(0, 3): 1 + a2 + a2^2 - a3 + a2*a3 + a3^2 >= a_s^2
+A(0, 4): a2^2 + a3^2 + a2*(1 + a3 - a4) + a3*(-1 + a4) + (-1 + a4)^2 >= a_s^2
+A(0, 5): 1 + a2^2 + a3^2 - 2*a4 + a4^2 + a2*(1 + a3 - a4 - 2*a5) + a3*(-1 + a4 - a5) - a5 + a4*a5 + a5^2 >= a_s^2
+A(0, 6): 1 + a2^2 + a3^2 - 2*a4 + a4^2 - a5 + a4*a5 + a5^2 + a3*(-1 + a4 - a5 - 2*a6) + a2*(1 + a3 - a4 - 2*a5 - a6) + a6 - a4*a6 + a5*a6 + a6^2 >= a_s^2
+A(1, 2): a2 >= a_s
+A(1, 3): a2^2 + a2*a3 + a3^2 >= a_s^2
+A(1, 4): a2^2 + a3^2 + a2*(a3 - a4) + a3*a4 + a4^2 >= a_s^2
+A(1, 5): a2^2 + a3^2 + a4^2 + a2*(a3 - a4 - 2*a5) + a3*(a4 - a5) + a4*a5 + a5^2 >= a_s^2
+A(1, 6): a2^2 + a3^2 + a4^2 + a4*a5 + a5^2 + a3*(a4 - a5 - 2*a6) + a2*(a3 - a4 - 2*a5 - a6) - a4*a6 + a5*a6 + a6^2 >= a_s^2
+A(2, 3): a3 >= a_s
+A(2, 4): a3^2 + a3*a4 + a4^2 >= a_s^2
+A(2, 5): a3^2 + a4^2 + a3*(a4 - a5) + a4*a5 + a5^2 >= a_s^2
+A(2, 6): a3^2 + a4^2 + a5^2 + a3*(a4 - a5 - 2*a6) + a4*(a5 - a6) + a5*a6 + a6^2 >= a_s^2
+A(3, 4): a4 >= a_s
+A(3, 5): a4^2 + a4*a5 + a5^2 >= a_s^2
+A(3, 6): a4^2 + a5^2 + a4*(a5 - a6) + a5*a6 + a6^2 >= a_s^2
+A(4, 5): a5 >= a_s
+A(4, 6): a5^2 + a5*a6 + a6^2 >= a_s^2
+A(5, 6): a6 >= a_s
+
+B(0, 1): False
+B(0, 2): (1 - a2)/2 >= 0 && ((Sqrt[3]*(1 + a2))/2 <= a_s)
+B(0, 3): (2 + a2 - a3)/2 >= 0 && ((Sqrt[3]*(a2 + a3))/2 <= a_s)
+B(0, 4): (1 + 2*a2 + a3 - a4)/2 >= 0 && ((Sqrt[3]*(-1 + a3 + a4))/2 <= a_s)
+B(0, 5): (-1 + a2 + 2*a3 + a4 - a5)/2 >= 0 && ((Sqrt[3]*(-1 - a2 + a4 + a5))/2 <= a_s)
+B(1, 2): False
+B(1, 3): (a2 - a3)/2 >= 0 && ((Sqrt[3]*(a2 + a3))/2 <= a_s)
+B(1, 4): (2*a2 + a3 - a4)/2 >= 0 && ((Sqrt[3]*(a3 + a4))/2 <= a_s)
+B(1, 5): (a2 + 2*a3 + a4 - a5)/2 >= 0 && ((Sqrt[3]*(-a2 + a4 + a5))/2 <= a_s)
+B(2, 3): False
+B(2, 4): (a3 - a4)/2 >= 0 && ((Sqrt[3]*(a3 + a4))/2 <= a_s)
+B(2, 5): (2*a3 + a4 - a5)/2 >= 0 && ((Sqrt[3]*(a4 + a5))/2 <= a_s)
+B(3, 4): False
+B(3, 5): (a4 - a5)/2 >= 0 && ((Sqrt[3]*(a4 + a5))/2 <= a_s)
+B(4, 5): False
+
+\end{lstlisting}
+
+\medskip
+
+\textbf{The Required Box:}
+
+Your condition must cover this region:
+
+\{Bottleneck\}
+
+\medskip
+
+\textbf{PHASE 4: Mathematica Derivation}
+
+Use the tool to solve the implication.
+
+\textbf{Step 4.1: Attempt Derivation}
+
+Run the following logic in Mathematica using the expressions copied from the list:
+
+\begin{lstlisting}[breaklines=true,basicstyle=\ttfamily\small]
+(* Define the logic: ForAll tail_vars, (Steiner_Constraints) implies (Trap_Goal) *)
+Reduce[
+  ForAll[{a5, a6}, 
+    a5 > 0 && a6 > 0 && <Selected_A_Props>, 
+    <Selected_B_Props>
+  ] && a2 > 0 && a3 > 0 && a4 > 0, 
+  {a2, a3, a4}
+]
+\end{lstlisting}
+
+\textit{Tip:} If the result is non-linear, relax it to a linear inequality that still covers the Box.
+
+\textbf{Step 4.2: Verification}
+
+Verify your derived condition \texttt{<Cond>}:
+
+\begin{lstlisting}[breaklines=true,basicstyle=\ttfamily\small]
+Reduce[
+  !ForAll[{a5, a6}, a5>0 && a6>0 && <Selected_A_Props>, <Selected_B_Props>] 
+  && a2 > 0 && a3 > 0 && a4 > 0 
+  && <Cond>, 
+  {a2, a3, a4}
+]
+\end{lstlisting}
+
+The output \textbf{MUST} be \texttt{False}.
+
+\textbf{Important:} You MUST verify the implication in the \textbf{ENTIRE} domain, not in the Test Box.
+
+\medskip
+
+\textbf{PHASE 5: Upper Bound Calculation}
+
+If the logic in Phase 4 holds, the point $A_n$ is trapped in the polygon $A_u\dots A_v H A_u$ defined by your selected $B$ property. You must now calculate the specific coordinates of these vertices to determine the maximum distance.
+
+\begin{enumerate}
+  \item \textbf{Identify and Fix Vertices ($A_u\dots A_v$):}
+    \begin{itemize}
+      \item \textbf{Case $v<5$:} The points $A_1,\dots,A_4$ are fully determined by the input parameters $a_2,a_3,a_4$. Use their standard coordinates.
+      \item \textbf{Case $v=5$:} The point $A_5$ depends on the variable $a_5$. To fix this:
+        \begin{itemize}
+          \item In Phase 4, you should have ensured the condition implies a bound on $a_5$. Specifically, you may \textbf{ADD another goal} to your derivation: $a_5 \le a_2 + a_3$.
+          \item For the Upper Bound calculation here, assume the ``worst case'' where $a_5$ reaches this limit: set $a_5 = a_2 + a_3$.
+          \item Calculate the coordinates of $A_5$ using this substituted value.
+        \end{itemize}
+    \end{itemize}
+  \item \textbf{Calculate Vertex H:}
+    \begin{itemize}
+      \item $H$ is the foot of the perpendicular from $A_u$ to the line defined by $A_v$ and direction $-60v^\circ$.
+      \item Since $A_u$ and $A_v$ are now fixed (based on steps above), explicitly calculate the $(x,y)$ coordinates of $H$.
+    \end{itemize}
+  \item \textbf{Affine Constraint (CRITICAL):}
+    \begin{itemize}
+      \item You \textbf{MUST} ensure that the coordinates $(x,y)$ of \textbf{every} vertex in the trap polygon ($A_u,\dots,A_v,H$) are expressed as \textbf{Affine Functions} of $a_2,a_3,a_4$.
+      \item \textit{Format:} $x = C_0 + C_1 a_2 + C_2 a_3 + C_3 a_4$.
+      \item This ensures the upper bound function remains simple and robust.
+    \end{itemize}
+  \item \textbf{Compute Upper Bounds:}
+    \begin{itemize}
+      \item $MaxDist_A = \max( |A_0 P| )$ for all $P \in \{A_u,\dots,A_v,H\}$.
+      \item $MaxDist_D = \max( |D P| )$ for all $P \in \{A_u,\dots,A_v,H\}$.
+    \end{itemize}
+\end{enumerate}
+
+\medskip
+
+\textbf{PHASE 6: Implementation \& Output Requirements}
+
+\textbf{Detailed Derivation:} Show how you choose the $A$ / $B$ properties and how you derived the final condition.
+
+\textbf{Upper Bound:} If $A_5$ is involved in the trapping polygon, \textbf{EXPLICITLY} state the upper bound of $a_5$.
+
+\textbf{Mathematica Output:} Paste the code and the output confirming the \texttt{False} result for the implication checks.
+
+\textbf{Constraints:}
+\begin{enumerate}
+  \item \textbf{Linearity:} The final condition on $a_2,a_3,a_4$ must be linear.
+  \item \textbf{Generality:} Do not hardcode the box values. The condition must be algebraic.
+  \item \textbf{Safety:} You DO NOT need to include inequalities like $a_2 > 0$ at 0.
+\end{enumerate}
+
+\textbf{Final Output:}
+Provide a C++ code block containing these exact functions:
+
+\begin{lstlisting}[breaklines=true,basicstyle=\ttfamily\small]
+// Returns true if a2, a3, a4 satisfy the derived linear condition.
+bool X_cond(double a2, double a3, double a4) {
+  // Your linear inequality here
+}
+
+// Returns the upper bound of dist(A0, An) based on the trap polygon vertices.
+double AX_upper_bound(double a2, double a3, double a4) {
+  // Return max distance to polygon vertices
+}
+
+// Returns the upper bound of dist(D, An).
+double DX_upper_bound(double a2, double a3, double a4, double d) {
+  // Return max distance from D to polygon vertices
+}
+\end{lstlisting}
+
+\textbf{If you fail to find a valid condition after rigorous attempts, return \texttt{false} and \texttt{0.0}.}
+
+\textbf{CRITICAL WARNING:} Do NOT attempt to do anything that violates the above rules. Feel free if you indeed fail to find a valid condition.
+
+\medskip
+
+\textbf{--- END OF PROMPT ---}
+\end{responsebox}
+
+\subsection{搜索有效四点 Steiner 树引理的提示词}
+
+以下提示词按原文照录，以免改变实验语义。
+
+\begin{responsebox}{搜索有效四点 Steiner 树引理的提示词}
+\textbf{PROMPT START}
+
+\textbf{Role:} \textit{You are an expert Computational Geometer and Mathematician.}
+
+\textbf{Objective:} Derive a \textbf{simplified, robust condition} $P(b, c, d, s, e)$ that guarantees the existence of a specific Steiner Tree.
+
+\textbf{Constraint:} The condition you find must be ``Axis-Parallel Segment Closed'' (APSC).
+
+\textbf{Tools:} You have access to a \texttt{Mathematica} execution environment and a \texttt{Python} execution environment.
+
+\medskip
+
+\textbf{PHASE 1: Geometric Definitions}
+
+Construct the following points in the 2D plane based on these vector instructions.
+\begin{itemize}
+  \item \textbf{A}: $(0,0)$
+  \item \textbf{X}: From A, move length $1$ at angle $0^\circ$.
+  \item \textbf{Y}: From X, move length $s$ at angle $-60^\circ$.
+  \item \textbf{B}: From X, move length $b$ at angle $60^\circ$.
+  \item \textbf{D}: From Y, move length $d$ at angle $0^\circ$.
+  \item \textbf{P}: From Y, move length $c$ at angle $-120^\circ$.
+  \item \textbf{Q}: From P, move length $d$ at angle $-60^\circ$.
+  \item \textbf{R}: From P, move length $e$ at angle $180^\circ$.
+\end{itemize}
+
+The domain of the variables is $b\ge 0\;\&\&\; c\ge 0\;\&\&\; d\ge 0\;\&\&\; s\ge 0\;\&\&\; e\ge 0$.
+
+\textit{Note: Although Points X, Y, P are used for construction, your final task focuses on the Steiner Tree for points \textbf{\{A\}, \{B\}, \{C\}, \{D\}}.}
+
+\medskip
+
+\textbf{PHASE 2: The Existence Logic (Type \{A\}\{B\}-\{C\}\{D\})}
+
+You are investigating the existence of an \textbf{(\{A\}\{B\})-(\{C\}\{D\})} type Steiner Tree.
+For this specific type, define the auxiliary points $U$ and $V$ as follows:
+\begin{enumerate}
+  \item \textbf{Point U}: Rotate point \textbf{\{B\}} $60^\circ$ counter-clockwise around \textbf{\{A\}}.
+  \item \textbf{Point V}: Rotate point \textbf{\{D\}} $60^\circ$ counter-clockwise around \textbf{\{C\}}.
+\end{enumerate}
+
+\textbf{The Exact Existence Conditions ($E_{exact}$) are:}
+\begin{enumerate}
+  \item \textbf{Convexity:} The quadrilateral formed by \{A, B, C, D\} must be convex.
+  \item \textbf{Internal Angles:} The angles $\angle U C D$, $\angle U D C$, $\angle V A B$, and $\angle V B A$ must all be $\le 120^\circ$.
+  \item \textbf{Crossing Angle:} Let $\theta$ be the angle between diagonal vectors $\vec{AC}$ and $\vec{BD}$. The condition is $\theta \le 120^\circ$.
+    \begin{itemize}
+      \item \textit{Relaxation Hint:} You may relax this third condition to $\theta \le 90^\circ$ (which is $\vec{AC}\cdot\vec{BD} \ge 0$) if it helps simplify the math.
+    \end{itemize}
+\end{enumerate}
+
+The condition for ``convex quadrilateral'' can be formulated as follows: For any three adjacent points x, y, z (in clockwise order), the cross product of vectors xy and yz is less than or equal to zero.
+
+The condition that the angle between vectors u and v is less than or equal to $120$ degrees can be expressed using the cosine rule or the dot product of vectors, namely: vectors u and v form an angle $\le 120^\circ$ iff
+\[ 2\,\mathrm{dot}(u,v) + (|u|\,|v|) \ge 0. \]
+You may relax it to $\mathrm{dot}(u,v) \ge 0$ if possible.
+
+\medskip
+
+\textbf{PHASE 3: Deriving the Relaxed Condition P}
+
+The exact conditions above are too complex. You must find a \textbf{sufficient condition} $P(b,c,d,s,e)$ such that $P \implies E_{exact}$.
+
+\textbf{Requirements for Condition P (APSC Property):}
+
+\textbf{Definition:} A condition $P$ satisfies APSC if, for any line parallel to one of the coordinate axes, the set of points within the domain (variables $\ge 0$) that satisfy the condition forms a single connected interval.
+
+\textbf{To satisfy APSC, $P$ must be the conjunction of inequalities from the following allowed categories only:}
+\begin{enumerate}
+  \item \textbf{Linear or Multilinear:} Inequalities that are linear in each variable separately.
+  \item \textbf{Quadratic:} Inequalities in the form $Ax^2 + Bx + C \ge 0$ (or $\le 0$), subject to monotonicity rules explained in the prompt.
+  \item \textbf{Functional Boundaries:} Inequalities in the form $e > f(b,c,s,d)$ or $e < f(b,c,s,d)$, where monotonicity of $f$ must be verified.
+\end{enumerate}
+
+\textbf{Coverage Requirement:}
+
+Your condition $P$ must be general (not hardcoded numbers), but it must strictly cover the following ``Test Box'':
+\{Bottleneck\}
+
+\textbf{Important:} You MUST verify the APSC Property in the \textbf{ENTIRE} domain, not in the Test Box.
+
+\medskip
+
+\textbf{PHASE 4: Verification Protocol}
+
+You must verify your work using Mathematica logic.
+
+\textbf{Step A:} Write Mathematica code to compute the exact expressions for the 6 existence inequalities (Convexity + Angles).
+
+\textbf{Step B:} Define your relaxed condition \texttt{condP}.
+
+\textbf{Step C:} Verify Implication. You must run a command equivalent to this logic (check each inequality separately):
+
+\begin{lstlisting}[breaklines=true,basicstyle=\ttfamily\small]
+Reduce[ !<ExactCondition_i> && condP && b>=0 && c>=0 && d>=0 && s>=0 && e>=0, {vars} ]
+\end{lstlisting}
+
+If this returns \texttt{False}, your condition is valid. If it returns \texttt{True} or an expression, your condition is invalid.
+
+\textit{Tips:} Reformulate $2\,\mathrm{dot}(u,v) + (|u|\,|v|) \ge 0$ into $\mathrm{dot}(u,v) \ge 0 \;||\; 4\,\mathrm{dot}(u,v)^2 \le |u|^2 |v|^2$ for faster speed when verifying.
+
+\textit{Constraint:} Do not put all checks in one \texttt{Reduce} call. It will time out. Check each inequality individually against $P$.
+
+\textbf{Important:} You MUST verify the implication in the \textbf{ENTIRE} domain, not in the Test Box.
+
+\medskip
+
+\textbf{PHASE 5: Output Requirements}
+
+\begin{enumerate}
+  \item \textbf{Detailed Derivation:} Show how you calculated coordinates and how you derived the relaxed inequalities.
+  \item \textbf{APSC Proof:} Provide a logical argument explaining why your condition $P$ satisfies the APSC property, specifically addressing the Linearity/Monotonicity requirements for each part of your condition.
+  \item \textbf{Mathematica Output:} Paste the code and the output confirming the \texttt{False} result for the implication checks.
+  \item \textbf{C++ Implementation:}
+\end{enumerate}
+
+Provide a C++ code block containing these exact functions:
+
+\begin{lstlisting}[breaklines=true,basicstyle=\ttfamily\small]
+// Returns true if your condition $P$ is met.
+bool steiner_cond(double b, double c, double d, double s, double e) {
+    // Your condition here
+}
+
+// Returns the total length of the ({A}{B}-{C}{D}) type Steiner tree, which is exactly |UV|, the distance between U and V.
+double steiner_length(double b, double c, double d, double s, double e) {
+    // Return the distance between U and V
+}
+\end{lstlisting}
+
+\textbf{Important:} Do NOT use the Test Box values inside the C++ code. The code must be a general algebraic formula.
+
+\textbf{If you fail to find a valid condition after rigorous attempts, return \texttt{false} and \texttt{0.0}.}
+
+\textbf{--- END OF PROMPT ---}
+\end{responsebox}

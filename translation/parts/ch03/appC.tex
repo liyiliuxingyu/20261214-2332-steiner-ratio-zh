@@ -1,0 +1,93 @@
+\section{实验设置} \label{c3:app:experiment_settings}
+\subsection{基线验证函数} \label{c3:app:baseline}
+
+基线验证函数的构造依赖于 Du 与 Hwang~\cite{c3:du1983new} 得到的一个经典几何结果。该结果是我们的 LLM 智能体旨在推广的「被困正则点（Trapped Regular Point）」引理的一个具体且经手工证明的实例。
+
+\begin{figure}[h]
+    \centering
+    \vspace{-20pt}
+    \includegraphics[scale=0.6]{figs/ke/regular.pdf}
+    \vspace{-20pt}
+    \caption{子树示例：$D$ 为正则点}
+    \label{c3:fig:subtree_restated}
+\end{figure}
+
+回忆图~\ref{c3:fig:subtree_restated} 所示的 Steiner 最小树（Steiner minimal tree）的子树。设 $H$ 为 $A$ 在直线 $ZR$ 上的正交投影。设区域 $AX^\prime Y^\prime Z^\prime H$ 为区域 $AXYZH$ 关于 $AH$ 的镜像反射。
+\begin{tcolorbox}[breakable, colback=gray!5, colframe=gray!60, title={Du 与 Hwang~\cite{c3:du1983new} 的引理 2}]
+\begin{lemma}[Du 与 Hwang~\cite{c3:du1983new} 的引理 2] \label{c3:lem:du_hwang_manual}
+    若 $c\le 1$，则在区域 $AXYZHZ^\prime Y^\prime X^\prime$ 中必存在一个通过 $Z$ 与 $A$ 相连的正则点 $E$。
+\end{lemma}
+\end{tcolorbox}
+\begin{corollary} \label{c3:cor:trapped_e}
+    若 $c\le 1$，则必存在一个隐式正则点（implicit regular point）$E$，使得 $|AE|\le \max\{|AY|, |AZ|\}$。
+\end{corollary}
+
+\textit{注}：需要指出的是，引理~\ref{c3:lem:du_hwang_manual} 的证明并不依赖于点 $A$ 的拓扑类型。因此，无论起始结点是正则点还是 Steiner 点，这一捕获性质都普遍适用于任何此类链。由此可将同样的论证对称地应用于结点 $D$，即使 $D$ 是连接 $U$ 与 $V$ 的 Steiner 点。
+
+由于 Steiner 结构的对称性，从 $D$ 起始的链也适用类似的规则。
+\begin{tcolorbox}[breakable, colback=gray!5, colframe=gray!60]
+\begin{corollary} \label{c3:cor:trapped_f}
+    若 $f\le d$，则必存在一个隐式正则点 $F$，使得它到端点的距离有界。该界取决于 $D$ 是正则点还是 Steiner 点：
+    \begin{itemize}
+        \item 若 $D$ 为正则点，则 $|DF|\le \max\{|DZ|, |DQ|\}$。
+        \item 若 $D$ 为 Steiner 点，则 $|VF|\le \max\{|VY|, |VZ|, |VQ|\}$。
+    \end{itemize}
+\end{corollary}
+\end{tcolorbox}
+基于上述推论，基线集合 $\gF^{(0)}_{\text{ver}}$ 由满足以下准则的所有分裂 $\tau=(V^*, S^-, S^+, t^*)$ 所产生的验证函数组成：
+\begin{enumerate}
+    \item 分量 $S^+$ 满足 $|S^+|\le 3$。
+    \item $t^*$ 中容许边的集合被扩充，以包含隐式连接 $(A, E)$ 与 $(D, F)$（或 $(V, F)$）。这些边的长度函数是条件性的：
+    \begin{itemize}
+        \item 边 $(A, E)$：
+        \[
+        L(A,E) = \begin{cases}\max\{|AY|,|AZ|\} & c\le 1\\+\infty & c > 1\end{cases}
+        \]
+        \item 边 $(D, F)$（当 $D$ 为正则点时）：
+        \[
+        L(D,F) = \begin{cases}\max\{|DZ|,|DQ|\} & f\le d\\+\infty & f > d\end{cases}
+        \]
+        \item 边 $(V, F)$（当 $D$ 为 Steiner 点时）：
+        \[
+        L(V,F) = \begin{cases}\max\{|VY|,|VZ|, |VQ|\} & f\le d\\+\infty & f > d\end{cases}
+        \]
+    \end{itemize}
+\end{enumerate}
+
+\textbf{对单调性的影响。}当分裂使用隐式边 $(A,E)$、$(D,F)$ 或 $(V,F)$ 时，其长度界依赖于局部几何参数。为这些变量建立所需的非增性质并非易事。因此，我们的系统仅对隐式边长度关于其保持常值的变量执行单调性检查（详见第~\ref{c3:sec:appendix_mono_check_detail}~节）。
+
+\textbf{基线设置下 Steiner 比大于 $0.824$ 的解释。}尽管我们作为基线仅引用了 Du 与 Hwang~\cite{c3:du1983new} 的技术引理，而该工作只声称证明了 Steiner 比的下界 $\rho=0.8$，但我们初始得到的比值即达到 $0.8282$，甚至超过了此前由 Chung 与 Graham~\cite{c3:chung1985new} 给出的最佳已知下界 $0.824$。这一改进源于：(1) 先前工作考虑的是更小的拓扑结构。我们的基线设置直接考虑了最大链长为 $4$ 的拓扑，如图~\ref{c3:fig:subtree} 所示，而此前的人类专家受计算能力限制，只考虑了最大链长为 $3$ 的拓扑。由此我们能够更准确地覆盖参数空间，从而得到更高的下界；(2) 先前工作依赖手工证明，所考虑的验证函数集合相对有限，而我们借助计算数学穷举了所有可能的分裂；(3) 先前工作采用较松的放缩技巧，而我们使用了更精确的计算算法，消除了由算术技巧造成的间隙。
+
+\subsection{问题分解与搜索空间缩减}
+\label{c3:sec:appendix_problem_decomposition}
+
+在迭代改进阶段，LLM 智能体仅专注于改进隐式点 $E$（与从 $A$ 起始的链相关联）的存在性条件。对称的隐式点 $F$（与从 $D$ 起始的链相关联）的条件保持固定，仍为基线准则（$f \le d$）。
+
+因此，根据 $D$ 的拓扑类型与参数 $f$ 的定义域，全局验证问题被划分为四个不同的子问题：
+\begin{enumerate}
+    \item \textbf{情形 1：}$D$ 为正则点，且 $f \in [0, d]$（$F$ 存在）。
+    \item \textbf{情形 2：}$D$ 为正则点，且 $f \in (d, +\infty)$（$F$ 不存在）。
+    \item \textbf{情形 3：}$D$ 为 Steiner 点，且 $f \in [0, d]$（$F$ 存在）。
+    \item \textbf{情形 4：}$D$ 为 Steiner 点，且 $f \in (d, +\infty)$（$F$ 不存在）。
+\end{enumerate}
+
+\noindent\textbf{无界 $f$ 的归约策略。}
+对于情形 2 与情形 4，其中 $f > d$，隐式连接 $(D, F)$（或 $(U,F)$ 与 $(V,F)$）无效，因而被排除在连接图 $t^*$ 之外。在这些情形下，我们采取严格的筛选策略：只接受其分裂函数关于 $f$ \textbf{单调非增}的分裂。
+
+因此，在区域 $f\ge d$ 中，只需验证边界 $f=d$ 即可。对每个函数 $F$，定义 $F^{\partial}$ 为由 $F$ 将 $f=d$ 代入并从输入变量中删去 $f$ 后所得的约化函数。于是验证目标约化为
+\[
+\max_{\vw\in\mathcal{W}^{\partial}}
+\min_{F\in\mathcal{F}} F^{\partial}(\vw)\le 0,
+\]
+其中 $\mathcal{W}^{\partial}$ 表示从 $\mathcal{W}$ 中删去 $f$ 坐标后所得的约化参数空间，于是 $\mathcal{W}^{\partial}=[0,+\infty)^{n-1}$。
+
+注意，$F^{\partial}$ 同时保持 $F$ 的凸性与逐坐标非增性。特别地，它关于 $d$ 的非增性源于如下事实：增大 $d$ 会同时增大原来的 $d$ 分量与代入的 $f$ 分量，而 $F$ 关于这两个变量均非增。
+
+\noindent\textbf{评估的代表性情形。}
+尽管我们的系统严格验证全部四种情形以建立全局下界，正文中的详细可视化与分析仅限\textbf{情形 2}（$D$ 为正则点，$f \ge d$）。这一决定基于关于优化景观的两点经验观察：
+\begin{enumerate}
+    \item \textbf{边界支配性：}验证瓶颈（即 $\rho$ 的可行取值取到最小值的区域）主要集中于边界 $f=d$。
+    \item \textbf{拓扑退化性：}在 $D$ 为 Steiner 点的情形中，最关键的约束通常出现在端点边（$|DU|$ 与 $|DV|$）长度趋于零时。在此极限下，该结构在拓扑上退化为 $D$ 为正则点的情形。
+\end{enumerate}
+
+因此，情形 2 代表了参数空间中最具挑战性、也最具代表性的切片。聚焦这一情形使我们能够在不产生冗余的情况下，展示系统在问题「最难」实例上的有效性。

@@ -1,0 +1,6 @@
+files=25 labels=198 refs=439 cites=147 bibitems=86
+duplicate labels: []
+duplicate bibitems: []
+undefined refs: []
+undefined cites: []
+unused labels: ['app:glossary', 'app:lean:audit', 'app:lean:build', 'app:lean:code', 'app:lean:ke', 'app:lean:map', 'app:lean:recheck', 'app:lean:repo', 'c1:ch', 'c1:lem10', 'c1:lem11', 'c1:lem7', 'c1:sec:critical', 'c1:sec:inner', 'c1:sec:main', 'c1:sec:maximin', 'c2:ch', 'c3:app:baseline', 'c3:app:mono_check_f', 'c3:ch', 'c3:eq:vertices_box_condition', 'c3:fig:MST_SMT', 'c3:fig:core_lemma', 'c3:sec:impact_of_implicit_point', 'c3:sec:iterative_construction_verification_set', 'c3:sec:logical_criteria_geometric_lemmas', 'c3:table:A_conditions', 'c3:table:B_conditions', 'c3:table:results', 'c4:app:compiled', 'c4:ch', 'c4:sec:leank', 'c5:ch', 'c5:coordinates', 'c5:rounding', 'c5:weights', 'tab:code', 'tab:glossary', 'tab:lean-map', 'tab:lean-repos', 'tab:sources'] 

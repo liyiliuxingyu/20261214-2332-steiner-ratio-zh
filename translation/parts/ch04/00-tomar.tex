@@ -1,0 +1,488 @@
+% 第 4 章：Tomar, The Steiner ratio is at least 0.8564（hexagon 2611.00379v2）
+% 源文：src/hex/2611.00379v2/main.tex
+
+\begin{abstract}
+Steiner 比（Steiner ratio）是欧几里得平面中有限点集上 Steiner 最小树（Steiner minimal tree，SMT）长度与最小生成树（minimum spanning tree）长度之比的下确界。Gilbert 与 Pollak 于 1968 年猜想该值等于 $\sqrt3/2\approx0.8660$，该猜想至今仍未解决。我们证明该值至少为 $2141/2500=0.8564$，改进了 Ke、Huang、Shu、He、Gai 与 Wang 的界 $0.8559$。他们的方法将 Du 与 Hwang 1983 年证明界 $0.8$ 的归纳步，归约到 Steiner 最小树的局部构型空间中的箱上的有限多条不等式，这些不等式由计算机核查。这些不等式使用了对局部构型之外的端点位置的估计。我们证明了证书（certificate）所用的全部几何引理，补全了 Ke 等人两处证明中的缺口，并新增两条这样的估计，其成立的参数值范围比已发表的估计更广。在这一方法内，某种新的估计是必要的：使用已发表的估计时，无论箱如何选取，此类证书都达不到 $\CAPSTAR$。计算机辅助部分也在 Lean~4 中得到验证，其证明中的所有核查都在 Lean 的内核（kernel）中运行；论证的其余部分作为假设进入形式化证明。
+\end{abstract}
+
+\bigskip
+\noindent\textbf{关键词：}Steiner 比／Gilbert--Pollak 猜想／Steiner 最小树／最小生成树／计算机辅助证明／区间算术／形式化验证／Lean 4。
+
+\section{引言}\label{c4:sec:intro}
+
+对欧几里得平面中的有限点集 $V$，令 $\LS(V)$ 为 $V$ 的 Steiner 最小树（SMT）的长度，即连接 $V$ 中各点且允许使用其他顶点的最短网络的长度；令 $\LM(V)$ 为 $V$ 的最小生成树（minimum spanning tree）的长度。\emph{Steiner 比}（Steiner ratio）为
+\[
+\rho_S=\inf\Bigl\{\frac{\LS(V)}{\LM(V)}:V\subset\mathbb R^2,\ 2\le|V|<\infty\Bigr\}.
+\]
+Gilbert 与 Pollak 猜想 $\rho_S=\sqrt3/2=0.8660\ldots$，即等边三角形顶点的取值 \cite{c4:GP68}。随后是一系列下界：$\frac12$，在 \cite{c4:GP68} 中归功于 Moore；1976 年 Graham 与 Hwang 的 $1/\sqrt3=0.577\ldots$ \cite{c4:GH76}；1978 年 Chung 与 Hwang 的 $0.743$ \cite{c4:CH78}；1983 年 Du 与 Hwang 的 $0.8$ \cite{c4:DH83}；以及 1985 年 Chung 与 Graham 的 $0.824$ \cite{c4:CG85}。该猜想对至多四个点的集合 \cite{c4:Pol78,c4:DYH82}、五个点的集合 \cite{c4:DHY85} 和六个点的集合 \cite{c4:RT91} 已知成立。Du 与 Hwang 宣布了该猜想的一个证明 \cite{c4:DH90,c4:DH92}；Ivanov 与 Tuzhilin 说明了该论证为何不能证明该猜想 \cite{c4:IT12}。2026 年，Ke、Huang、Shu、He、Gai 与 Wang 给出了 $\rho_S\ge0.8559$ 的计算机辅助证明 \cite{c4:KHSHGW}。
+
+\begin{theorem}\label{c4:thm:main}
+对平面中每个有限点集 $V$，$\LS(V)\ge\RHO\,\LM(V)$。因此 $\rho_S\ge2141/2500=0.8564$。
+\end{theorem}
+
+证明遵循 \cite{c4:KHSHGW} 的方法，该方法以 Du 与 Hwang 的归纳法 \cite{c4:DH83} 为基础。为对所有 $V$ 和常数 $\rho$ 证明 $\LS(V)\ge\rho\LM(V)$，需在 Steiner 最小树的一个叶附近删去几条边，用线段将分离出的端点连接到其余端点，并用一个新网络重新连通树的其余部分；这些线段连同其余端点的最小生成树一起，连接所有端点。若删去的长度至少为新增的长度加上 $\rho$ 倍的连接线段长度，即若该\emph{分裂}（splitting）的\emph{代价}（cost）至多为 $0$，则点数更少的集合上的不等式便给出整个集合上的不等式（引理~\ref{c4:lem:dh}）。在适当的叶附近，每个至少有五个端点的满 Steiner 最小树都包含两种类型之一的局部构型（local configuration）；在相似变换意义下，该构型由六条或八条边长除以叶处那条边的长度所确定（引理~\ref{c4:lem:local} 与~\ref{c4:lem:coords}，图~\ref{c4:fig:conf}）。对每种类型，\cite{c4:KHSHGW} 固定一个有限的分裂列表，并用这些参数的一个显式函数界定每个分裂的代价。参数空间（parameter space）被箱（box）覆盖，每个箱对应一个分裂，其代价界（cost bound）在箱的顶点处至多为 $0$；这就足够了，因为沿每一条平行于坐标轴的直线，代价界先不增、后不减（引理~\ref{c4:lem:vertex}）。有些分裂连接到位于构型之外、处在一条 Steiner 点链末端的端点。每个构型都有两个这样的\emph{隐藏端点}（hidden terminal），即 $E$ 与 $F$（第~\ref{c4:sec:chains}~节）；\cite{c4:KHSHGW} 与 \cite{c4:DH83} 的几何引理在参数满足一定条件时界定它们的位置。
+
+我们使用这一方法、\cite{c4:KHSHGW} 的分裂表（splitting table）以及 \cite{c4:KHSHGW} 的箱生成器的一个修改版本。我们的证明与 \cite{c4:KHSHGW} 的证明有四处不同。第一，我们证明归约到两种构型的步骤，以及证书所用到的关于隐藏端点的每一条界；证明只依赖关于 Steiner 最小树的标准事实，以及猜想对至多四点已知的情形。我们对已发表各界的证明基于一个交换不等式和一个转折数（turning number）论证（引理~\ref{c4:lem:exch} 与~\ref{c4:lem:trapprinciple}）。\cite{c4:KHSHGW} 中有两处证明存在缺口（注~\ref{c4:rem:pku}）；我们对所用到的陈述给出完整证明。
+
+第二，我们新增两条界。已发表的 $F$ 的界要求 $f\le d$，其中 $d$ 与 $f$ 是边 $YD$ 与 $ZQ$ 的长度（图~\ref{c4:fig:conf}）；而已发表的 $E$ 的界中有一条要求参数满足一个线性条件。这些限制使 \cite{c4:KHSHGW} 的方法无法奏效：由命题~\ref{c4:prop:cap}，建立在 \cite{c4:KHSHGW} 引理之上的此类证书都达不到 $\CAPSTAR$，因为在构型 $w_*$ 附近、$f$ 略大于 $d$ 的构型处，\cite{c4:KHSHGW} 所用形式的每个分裂——不只是其表中的那些——要么需要这些引理未能给出的 $F$ 的界，要么在这些引理下具有正的代价界。引理~\ref{c4:lem:y2} 在长度之间满足一个显式不等式的条件下，对 $f>d$ 的该类型也给出已发表的 $F$ 的界；引理~\ref{c4:lem:x2} 则用一个限制更弱、结论相同的条件替代 $E$ 的线性条件。二者均在 $w_*$ 处以一定余量成立，因而在其附近也成立。它们的证明将 Steiner 树（Steiner tree）与同时替换其数条边的网络作比较，而不仅仅与通过交换一条边得到的网络作比较。
+
+第三，当一个分裂重连四个点时，我们用带两个 Steiner 点的显式网络的长度来界定新网络的长度，而不是使用 \cite{c4:KHSHGW} 关于满 Steiner 树（full Steiner tree）长度的闭式公式；该公式仅在存在这样的树时才是上界，因此 \cite{c4:KHSHGW} 为它的存在性附加了条件。第四，我们的证书由 $\NREC$ 个箱组成。一个与生成器不共享任何代码的核查器（checker）以球算术（ball arithmetic）验证每个与所在族（family）的定义域（domain）相交的箱上的不等式；第二个程序验证每一族的箱铺满其坐标的卦限（orthant）$[0,\infty)^n$。
+
+\cite{c4:S26} 的条件界 $0.860$ 被收录在 Tao 的优化常数仓库 \cite{c4:Tao} 中，该界使用了 \cite{c4:KHSHGW} 的生成器与引理；注~\ref{c4:rem:S26} 说明了命题~\ref{c4:prop:cap} 与它的关系。
+
+我们还在 Lean~4 证明助手 \cite{c4:Lean4} 与 Mathlib 库 \cite{c4:Mathlib} 中验证了计算机辅助部分。一个用 Lean 编写的核查程序核查全部四个族的箱，包括定义域的覆盖；一个 Lean 证明表明，只要该程序接受，第~\ref{c4:sec:ver}~节的不等式就在每一族的整个定义域上成立。由此，Lean 在把论证其余部分作为假设的前提下导出定理~\ref{c4:thm:main}，其中 $\LS$ 与 $\LM$ 在 Lean 中定义。在第一个形式化证明中，核查作为编译代码（compiled code）运行；同一陈述的第二个证明用一个整数算术程序核查相同的箱，其运行由 Lean 的内核求值，因此它依赖内核而非 Lean 编译器生成的代码。
+
+第~\ref{c4:sec:red}~节建立归纳框架和两种构型，第~\ref{c4:sec:trap}~节证明隐藏端点的界。第~\ref{c4:sec:ver}~节与第~\ref{c4:sec:cert}~节描述在箱上核查的函数以及证书，并完成定理~\ref{c4:thm:main} 的证明。第~\ref{c4:sec:cap}~节证明命题~\ref{c4:prop:cap}；第~\ref{c4:sec:lean}~节陈述形式化定理及其假设；第~\ref{c4:app:lean}~节 描述形式化证明的核查程序。
+
+\section{分裂与局部构型}\label{c4:sec:red}
+
+\subsection{Steiner 最小树}
+我们使用如下事实 \cite{c4:GP68}。每个满足 $|V|\ge2$ 的有限集 $V$ 都有 Steiner 最小树（SMT）。它是一棵树，其顶点为 $V$ 中的点（称为\emph{端点}（terminal））以及可能还有的其他点（称为\emph{Steiner 点}（Steiner point））；其边是线段，且两条边只在公共端点处相交。每个 Steiner 点的度为三，其三条边两两成 $120^\circ$ 角。Steiner 点至多有 $|V|-2$ 个。恰有 $|V|-2$ 个 Steiner 点的 SMT 称为\emph{满}（full）；此时每个端点都是叶。反之，若每个端点都是叶，则数度数可知恰有 $|V|-2$ 个 Steiner 点。我们把有限个线段的连通并集称为\emph{网络}（network）；任何包含 $V$ 的网络都不比 $V$ 的 SMT 短。
+
+\subsection{分裂}
+对树 $S$ 及其边集 $S^-$，$S\setminus S^-$ 表示 $S$ 中不属于 $S^-$ 的边的并集。对有限线段集 $N$，$L(N)$ 是其中各线段长度之和；由这些线段构成的网络长度至多为 $L(N)$。
+
+\begin{definition}\label{c4:def:split}
+设 $S$ 是 $V$ 的 SMT。$S$ 的\emph{分裂}（splitting）是四元组 $(V^*,S^-,S^+,t^*)$，满足
+\begin{enumerate}[label=(\alph*)]
+\item $V^*$ 是 $V$ 的非空真子集；
+\item $S^-$ 是 $S$ 的一个边集；
+\item $S^+$ 是一个有限线段集，使得 $V\setminus V^*$ 位于 $(S\setminus S^-)\cup S^+$ 的同一个连通分量中；
+\item $t^*$ 是一个线段端点均在 $V$ 中的有限线段集，使得 $V^*$ 中的每一点都可通过 $t^*$ 中的一条路连接到 $V\setminus V^*$ 中的某一点。
+\end{enumerate}
+它在 $\rho$ 处的\emph{代价}（cost）为 $\rho L(t^*)+L(S^+)-L(S^-)$。
+\end{definition}
+
+这比 \cite[定义~13]{c4:KHSHGW} 更弱；后者还要求没有任何 $V^*$ 中的点与 $S\setminus S^-$ 中的边关联，$(S\setminus S^-)\cup S^+$ 是 Steiner 树，且 $t^*$ 中没有路连接 $V\setminus V^*$ 中的两点；引理~\ref{c4:lem:dh} 在没有这些条件时仍成立。下述引理在 \cite[引理~14]{c4:KHSHGW} 中给出，那里将其归功于 \cite[引理~3]{c4:DH83}。我们针对较弱的定义给出一个证明。
+
+\begin{lemma}\label{c4:lem:dh}
+设 $\rho>0$ 且 $n\ge2$，并假设对每个满足 $2\le|W|<n$ 的集合 $W$ 都有 $\LS(W)\ge\rho\LM(W)$。设 $S$ 是 $n$ 点集 $V$ 的 SMT。若 $S$ 在 $\rho$ 处有一个代价至多为 $0$ 的分裂，则 $\LS(V)\ge\rho\LM(V)$。
+\end{lemma}
+
+\begin{proof}
+设 $(V^*,S^-,S^+,t^*)$ 为该分裂，$V'=V\setminus V^*$，则 $1\le|V'|<n$。由 (c)，$(S\setminus S^-)\cup S^+$ 的一个连通分量是包含 $V'$ 的网络；因此 $\LS(V')\le L(S)-L(S^-)+L(S^+)$。若 $|V'|\ge2$，假设给出 $\rho\LM(V')\le\LS(V')$；若 $|V'|=1$，两边均为 $0$。由 (d)，$V'$ 的一棵最小生成树的边连同 $t^*$ 的线段构成 $V$ 上的连通图，其边均为 $V$ 中点之间的线段；故 $\LM(V)\le\LM(V')+L(t^*)$。于是
+\[
+\rho\LM(V)\le\LS(V')+\rho L(t^*)\le L(S)-\bigl(L(S^-)-L(S^+)-\rho L(t^*)\bigr)\le L(S)=\LS(V).\qedhere
+\]
+\end{proof}
+
+\subsection{归约到满树}
+
+\begin{lemma}\label{c4:lem:nonfull}
+设 $\rho>0$、$n\ge3$，并假设对每个满足 $2\le|W|<n$ 的集合 $W$ 都有 $\LS(W)\ge\rho\LM(W)$。若 $n$ 点集 $V$ 有一棵 SMT $S$，其中某个端点的度至少为二，则 $\LS(V)\ge\rho\LM(V)$。
+\end{lemma}
+
+\begin{proof}
+设 $x$ 是这样的端点，$S_1,\dots,S_k$（$k\ge2$）是 $S\setminus\{x\}$ 的各个分量的闭包，$V_i=V\cap S_i$。每个 $S_i$ 包含 $x$ 以及 $S$ 的一个叶，而该叶是端点，所以 $|V_i|\ge2$；又 $V_i$ 不包含 $S$ 在其他分支中的叶，故 $|V_i|<n$。每个 $S_i$ 都是 $V_i$ 的 SMT，因为若有更短的 $V_i$ 的网络便可将其替换。$V_i$ 的最小生成树都包含 $x$，因此它们的并是 $V$ 上的连通图，且 $\LM(V)\le\sum_i\LM(V_i)\le\sum_iL(S_i)/\rho=\LS(V)/\rho$。
+\end{proof}
+
+\subsection{局部构型}
+
+\begin{lemma}\label{c4:lem:local}
+设 $S$ 是含 $n\ge5$ 个端点的集合的满 SMT。则 $S$ 有 Steiner 点 $X$、$Y$、$Z$ 及端点 $A$、$B$，使得：$X$ 的邻点为 $A$、$B$、$Y$；$Y$ 的邻点为 $X$、$Z$ 以及一个顶点 $D$，它或是端点，或是另两个邻点 $U$、$V$ 均为端点的 Steiner 点；$Z$ 除 $Y$ 外还有两个邻点 $R$、$Q$。若 $n=5$，则 $D$、$R$、$Q$ 都是端点。
+\end{lemma}
+
+\begin{proof}
+Steiner 点张成一棵有 $n-2\ge3$ 个顶点的子树，其中含有一条有两条边的路。该子树中的一条最长路终止于它的两个叶，每个叶都与两个端点相邻；因此 $S$ 有一条连接两个叶、至少含四条边的路。设 $v_0,v_1,\dots,v_k$ 是这样一条最长路，于是 $k\ge4$，并令 $A=v_0$、$X=v_1$、$Y=v_2$、$Z=v_3$。$X$ 的第三个邻点 $B$ 是端点：否则它还有一个邻点，而从 $B$ 后方的一个叶出发、经过 $B,X,Y,\dots,v_k$ 的路将至少有 $k+1$ 条边。设 $D$ 是 $Y$ 的第三个邻点。若 $D$ 除 $Y$ 之外的某个邻点是 Steiner 点，则其后方的一个叶会给出至少 $k+1$ 条边、终止于 $v_k$ 的路；所以 $D$ 是端点，或是一个其余两个邻点均为端点的 Steiner 点。由于 $k\ge4$，$Z=v_3$ 不是该路的端点，因而是 Steiner 点；设 $R$、$Q$ 为它的另两个邻点。若 $n=5$，则仅有的 Steiner 点为 $X$、$Y$、$Z$，故 $D$、$R$、$Q$ 都是端点。
+\end{proof}
+
+仿照 \cite{c4:KHSHGW}，若 $D$ 是端点，则称该构型为 \emph{d\_regular}，否则称为 \emph{d\_steiner}。用 $T_R$ 与 $T_Q$ 表示 $S\setminus[Z,R]$ 与 $S\setminus[Z,Q]$ 中分别包含 $R$ 与 $Q$ 的分量的闭包；除 $A$、$B$、$D$（或 $U$、$V$）以外的每个端点都位于 $T_R\cup T_Q$ 中。
+
+我们把平面等同于 $\mathbb C$，并令 $\omega=e^{i\pi/3}$，于是 $\omega$ 与 $\bar\omega$ 是方向角分别为 $60^\circ$ 与 $-60^\circ$ 的单位向量。
+
+\begin{lemma}\label{c4:lem:coords}
+在引理~\ref{c4:lem:local} 中，至多交换 $A,B$ 的名称、$R,Q$ 的名称与 $U,V$ 的名称，并施加平面的一个相似变换（可以反转定向）之后，有
+\begin{equation}\label{c4:eq:coords}
+\begin{gathered}
+A=0,\quad X=1,\quad B=1+b\omega,\quad Y=1+s\bar\omega,\quad D=Y+d,\quad Z=Y-c\omega,\\
+R=Z-e,\quad Q=Z+f\bar\omega,\qquad\text{而在 d\_steiner 中}\quad U=D+u\omega,\quad V=D+v\bar\omega,
+\end{gathered}
+\end{equation}
+其中 $b,s,c,d,e,f$（以及 $u,v$）为正数，它们是边 $XB$、$XY$、$YZ$、$YD$、$ZR$、$ZQ$（以及 $DU$、$DV$）的长度除以 $|AX|$。在 d\_steiner 中还可以进一步假设 $\max(u,v)\le\max(b,1)$。
+\end{lemma}
+
+\begin{proof}
+沿 $X\to Y$ 行进时，边 $YD$ 与 $YZ$ 中一条向左转 $60^\circ$，另一条向右转。必要时反射平面，使 $YD$ 向左转。$X$ 处的两个叶中恰有一个使得 $A\to X\to Y$ 向右转；我们称它为 $A$，另一个称为 $B$，这是允许的，因为二者都是与 $X$ 相邻的端点。经过平移、旋转以及按 $1/|AX|$ 缩放，得到 $A=0$ 与 $X=1$。由于每个 Steiner 点处的边两两成 $120^\circ$ 角，边 $XY$ 的方向为 $-60^\circ$，$XB$ 的方向为 $60^\circ$；$YD$ 的方向为 $0^\circ$，$YZ$ 的方向为 $-120^\circ$。在 $Z$ 处，我们把方向 $180^\circ$ 上的邻点称为 $R$，把方向 $-60^\circ$ 上的邻点称为 $Q$；在 d\_steiner 中，我们把 $D$ 在方向 $60^\circ$ 与 $-60^\circ$ 上的邻点分别称为 $U$ 与 $V$。这就得到 \eqref{c4:eq:coords}。
+
+在 d\_steiner 中，假设 $\max(u,v)>\max(b,1)$。顶点 $D$ 连同其叶 $U$、$V$，以及顶点 $X$ 连同其叶 $A$、$B$，都附着在 $Y$ 上；因此交换它们的角色便得到另一个标号，满足引理~\ref{c4:lem:local} 且 $D$ 为 Steiner 点。按上述方式归一化后，新的单位长度为 $|DU|$ 或 $|DV|$，新的 $\max(b,1)$ 是旧的 $\max(u,v)$ 除以该长度，新的 $\max(u,v)$ 是旧的 $\max(b,1)$ 除以该长度。因此新参数满足 $\max(u,v)<\max(b,1)$。
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.25,every node/.style={font=\small},dot/.style={circle,fill,inner sep=1.2pt},sp/.style={circle,draw,fill=white,inner sep=1.2pt}]
+\begin{scope}
+\coordinate (A) at (0,0); \coordinate (X) at (1,0); \coordinate (B) at (1.550,0.953);
+\coordinate (Y) at (1.500,-0.866); \coordinate (D) at (2.400,-0.866); \coordinate (Z) at (1.000,-1.732);
+\coordinate (R) at (0.400,-1.732); \coordinate (Q) at (1.350,-2.338);
+\draw (A)--(X) node[midway,above]{$1$}; \draw (X)--(B) node[midway,left]{$b$}; \draw (X)--(Y) node[midway,right]{$s$};
+\draw (Y)--(D) node[midway,above]{$d$}; \draw (Y)--(Z) node[midway,right]{$c$}; \draw (Z)--(R) node[midway,above]{$e$};
+\draw (Z)--(Q) node[midway,right]{$f$};
+\draw[dashed] (R)--++(-0.25,0.433); \draw[dashed] (R)--++(-0.25,-0.433);
+\draw[dashed] (Q)--++(0.5,0); \draw[dashed] (Q)--++(-0.25,-0.433);
+\node[dot,label=left:$A$] at (A) {}; \node[sp,label=above:$X$] at (X) {}; \node[dot,label=right:$B$] at (B) {};
+\node[sp,label=right:$Y$] at (Y) {}; \node[dot,label=right:$D$] at (D) {}; \node[sp,label=left:$Z$] at (Z) {};
+\node[sp,label=below:$R$] at (R) {}; \node[sp,label=left:$Q$] at (Q) {};
+\node at (1.2,-2.9) {d\_regular};
+\end{scope}
+\begin{scope}[xshift=4.2cm]
+\coordinate (A) at (0,0); \coordinate (X) at (1,0); \coordinate (B) at (1.550,0.953);
+\coordinate (Y) at (1.500,-0.866); \coordinate (D) at (2.400,-0.866); \coordinate (Z) at (1.000,-1.732);
+\coordinate (R) at (0.400,-1.732); \coordinate (Q) at (1.350,-2.338); \coordinate (U) at (2.650,-0.433); \coordinate (V) at (2.675,-1.342);
+\draw (A)--(X); \draw (X)--(B); \draw (X)--(Y); \draw (Y)--(D); \draw (Y)--(Z); \draw (Z)--(R); \draw (Z)--(Q);
+\draw (D)--(U) node[midway,left]{$u$}; \draw (D)--(V) node[midway,left]{$v$};
+\draw[dashed] (R)--++(-0.25,0.433); \draw[dashed] (R)--++(-0.25,-0.433);
+\draw[dashed] (Q)--++(0.5,0); \draw[dashed] (Q)--++(-0.25,-0.433);
+\node[dot,label=left:$A$] at (A) {}; \node[sp,label=above:$X$] at (X) {}; \node[dot,label=right:$B$] at (B) {};
+\node[sp,label=above:$Y$] at (Y) {}; \node[sp,label=above:$D$] at (D) {}; \node[sp,label=left:$Z$] at (Z) {};
+\node[sp,label=below:$R$] at (R) {}; \node[sp,label=left:$Q$] at (Q) {};
+\node[dot,label=right:$U$] at (U) {}; \node[dot,label=right:$V$] at (V) {};
+\node at (1.2,-2.9) {d\_steiner};
+\end{scope}
+\end{tikzpicture}
+\caption{引理~\ref{c4:lem:local} 中的两种局部构型，采用坐标~\eqref{c4:eq:coords}。实心点为端点，空心点为 Steiner 点，或（在 $R$ 与 $Q$ 处）可能属于任一类型的顶点；虚线边延伸入 $T_R$ 与 $T_Q$。}\label{c4:fig:conf}
+\end{figure}
+
+\subsection{子情形}
+每个构型都有 $f\le d$ 或 $f\ge d$。证书处理四个族：d\_regular 的 $f\le d$ 情形与 $f\ge d$ 情形，以及 d\_steiner 的 $f\le d$ 情形与 $f\ge d$ 情形。在一个族的参数空间中，d\_regular 的坐标为 $(b,c,d,s,e,f)$，d\_steiner 的坐标为 $(b,c,d,s,u,v,e,f)$；对于 $f\ge d$ 的 d\_steiner，我们使用 $(b,c,d,s,u,v,e)$ 以及值 $f=d$，参见引理~\ref{c4:lem:ext}。
+
+\subsection{小规模点集}\label{c4:sec:small}
+当 $|V|=2$ 时，比值为 $1$。对边长为 $a\le b'\le c'$ 的三个点，设 $\gamma$ 是 $c'$ 所对的角，则 $\gamma\ge60^\circ$，且 $\LM=a+b'$。若 $\gamma\ge120^\circ$，则 SMT 就是最小生成树。否则
+\[
+\LS^2=\tfrac12\bigl(a^2+b'^2+c'^2\bigr)+2\sqrt3\,\mathrm{area}=a^2+b'^2+2ab'\sin(\gamma-30^\circ)\ge a^2+ab'+b'^2\ge\tfrac34(a+b')^2.
+\]
+对四个点，该猜想已由 Pollak 证明 \cite{c4:Pol78}；\cite{c4:DYH82} 中有一个更短的证明。因此，只要 $2\le|V|\le4$，就有 $\LS(V)\ge\frac{\sqrt3}2\LM(V)>\RHO\LM(V)$。
+
+\section{隐藏端点}\label{c4:sec:trap}
+
+本节始终假设 $S$ 是处于引理~\ref{c4:lem:coords} 所述位置、且至少有五个端点的满 SMT。对点 $p$ 与线段 $\sigma$，$\dist(p,\sigma)$ 表示二者之间的距离；$B(p,r)$ 表示以 $p$ 为圆心、半径为 $r$ 的开圆盘。
+
+\subsection{链}\label{c4:sec:chains}
+令 $A_0=A$、$A_1=X$、$A_2=Y$、$A_3=Z$、$A_4=R$。若 $A_k$（$k\ge4$）是 Steiner 点，令 $A_{k+1}$ 为其向右转 $60^\circ$ 所到达的邻点。该行走永不折返；因此它沿树的一条路行进，终止于一个叶 $A_N$（$N\ge4$），该叶是端点；我们称它为 $E$。记 $\sigma_k=[A_{k-1},A_k]$、$a_k=|\sigma_k|$，于是 $a_1=1$、$a_2=s$、$a_3=c$、$a_4=e$，且 $\sigma_k$ 的方向为 $\bar\omega^{\,k-1}$。类似地，行走 $D\to Y\to Z\to Q$ 在 $Y$ 与 $Z$ 处各向左转 $60^\circ$；在 Steiner 点处继续左转，它终止于端点 $F$。在 d\_steiner 中，行走 $V\to D\to Y\to Z\to Q\to\cdots$ 也在每个顶点处左转，并终止于同一个 $F$。
+
+端点 $E$ 位于 $T_R$ 中，$F$ 位于 $T_Q$ 中。这两棵树不相交，且都不包含 $A$、$B$、$D$、$U$、$V$。特别地，$E\ne F$，且二者都是 $V\setminus\{A,B,D,U,V\}$ 中的端点。
+
+\subsection{交换与捕获}
+
+\begin{lemma}\label{c4:lem:exch}
+设 $p,q$ 是 $S$ 上的点，$\tau$ 是同时包含在 $S$ 的一条边与 $S$ 中从 $p$ 到 $q$ 的路中的线段。则 $|pq|\ge|\tau|$。特别地，对 $0\le u\le k-2$，
+\begin{equation}\label{c4:eq:E1}
+\dist(A_u,\sigma_k)\ge\max(a_{u+1},\dots,a_{k-1}),
+\end{equation}
+且对 $u<t\le v$ 有 $|A_uA_v|\ge a_t$。
+\end{lemma}
+
+\begin{proof}
+删去 $\tau$ 的相对内部将 $S$ 分为两部分，一部分包含 $p$，另一部分包含 $q$；没有端点被删去。加上 $[p,q]$ 得到一个包含所有端点的网络，其长度为 $L(S)-|\tau|+|pq|$，它至少为 $L(S)$。对于 \eqref{c4:eq:E1}，从 $A_u$ 到 $\sigma_k$ 上一点的路包含 $\sigma_{u+1},\dots,\sigma_{k-1}$。
+\end{proof}
+
+对于过 $p_0$、单位方向为 $\delta$ 的有向直线 $\ell$，若 $\operatorname{Im}((p-p_0)\bar\delta)<0$，则称点 $p$ 位于其\emph{右侧}。下文用 $\lambda_\ell(p)=\operatorname{Im}((p-p_0)\bar\delta)$ 表示到 $\ell$ 左侧的有向距离。
+
+\begin{lemma}[捕获原理]\label{c4:lem:trapprinciple}
+设 $1\le m\le N$，$\ell$ 是过 $A_{m-1}$ 与 $A_m$ 的直线，以 $\sigma_m$ 为定向。设 $P$ 是 $\ell$ 右侧闭半平面中的一个简单多边形，其边界由边 $\sigma_1,\dots,\sigma_m$ 的片段、线段 $J=[A_m,z_0]\subset\ell$（其中 $z_0$ 在 $A_m$ 之外），以及若干称为门（door）的线段组成，并使得 $A_m$ 位于 $P$ 的包含 $J$ 的那条边的相对内部。若尾部 $A_mA_{m+1}\cdots A_N$ 除 $A_m$ 外没有点落在 $J$ 之外的门上，则尾部位于 $P$ 中；从而 $E\in P$。
+\end{lemma}
+
+\begin{proof}
+若 $m=N$，则 $E=A_m\in P$。设 $m<N$。在 $A_m$ 附近，该多边形与 $\ell$ 右侧的半圆盘重合，且 $\sigma_{m+1}$ 向右转 $60^\circ$，故尾部进入 $P$ 的内部。假设尾部离开 $P$，设 $z$ 是尾部中在 $A_m$ 之后第一个落在 $\partial P$ 上的点。尾部只在 $A_m$ 处与边 $\sigma_1,\dots,\sigma_m$ 相交，因为 $S$ 是各边仅在公共端点处相交的树；它也不与 $J$ 之外的门相交，因此 $z\in J\setminus\{A_m\}$。从 $A_m$ 到 $z$ 的尾部再接上 $[z,A_m]$，是 $\ell$ 右侧闭半平面中的一个简单闭多边形。它在 $A_m$ 处的角为 $60^\circ$；因此它按逆时针方向行进，其转角之和为 $360^\circ$。这些转角在 $A_m$ 处为 $120^\circ$，在尾部中 $z$ 之前的每个顶点处为 $-60^\circ$，在 $z$ 处为 $180^\circ-\varphi$（其中 $\varphi\in(0^\circ,180^\circ)$），因为到达 $z$ 的那条边不在 $\ell$ 上（否则其更早的点将落在 $\partial P$ 上）。它们的和小于 $300^\circ$，矛盾。
+\end{proof}
+
+\begin{lemma}\label{c4:lem:T}
+设 $0\le u<t\le v<N$，$\ell$ 是过 $A_v$ 与 $A_{v+1}$ 的直线，以 $\sigma_{v+1}$ 为定向，$H$ 是从 $A_u$ 向 $\ell$ 所作垂线的垂足。假设
+\begin{enumerate}[label=\textup{(T\arabic*)}]
+\item $H$ 位于从 $A_v$ 经过 $A_{v+1}$ 的射线上；
+\item $|A_uH|<a_t$；
+\item $A_u,\dots,A_v$ 位于 $\ell$ 右侧的闭半平面中，而 $A_{u+1},\dots,A_{v-1}$ 位于右侧的开半平面中；
+\item $[A_u,H]$ 只在 $A_u$ 处与边 $\sigma_{u+1},\dots,\sigma_t$ 相交。
+\end{enumerate}
+则 $H$ 位于 $A_{v+1}$ 之外，多边形 $P=A_uA_{u+1}\cdots A_vH$ 是简单的，且 $E\in P$。
+\end{lemma}
+
+引理~\ref{c4:lem:T} 是 \cite[引理~8]{c4:KHSHGW} 的一个形式，附加了假设 (T3) 与 (T4)；参见注~\ref{c4:rem:pku}。
+
+\begin{proof}
+由 (T2)，门 $[A_u,H]$ 位于 $B(A_u,a_t)$ 中；由 \eqref{c4:eq:E1}，满足 $k\ge t+1$ 的边 $\sigma_k$ 避开该圆盘。特别地，$H\notin\sigma_{v+1}$，故由 (T1)，$H$ 位于 $A_{v+1}$ 之外。由 (T3)，边 $\sigma_{u+1},\dots,\sigma_v$ 只在 $A_v$ 处与 $\ell$ 相交；若 $A_u\in\ell$，则也在 $A_u$ 处相交，此时 $H=A_u$。门垂直于 $\ell$，因此它只在 $H$ 处与 $[A_v,H]$ 相交；由 (T4) 及圆盘，它只在 $A_u$ 处与 $\sigma_{u+1},\dots,\sigma_v$ 相交。因此 $P$ 是简单的，且位于 $\ell$ 的右侧闭半平面中。对 $m=v+1$、$J=[A_{v+1},H]$ 以及门 $[H,A_u]$ 应用引理~\ref{c4:lem:trapprinciple} 即可，因为尾部由满足 $k\ge v+2\ge t+2$ 的边 $\sigma_k$ 组成。
+\end{proof}
+
+\subsection{\texorpdfstring{由已发表引理得到的 $E$ 的界}{由已发表引理得到的 E 的界}}
+以下引理是 \cite{c4:KHSHGW} 的引理~27、29、30、33 与~36；其中第一条归功于 Du 与 Hwang \cite[引理~2]{c4:DH83}。设 $\ell_5$ 是过 $A_4=R$、方向为 $\omega^2=e^{2\pi i/3}$ 的直线；当 $N\ge5$ 时它包含 $\sigma_5$。设其与实轴的交点为 $W=1-c-e$；则 $|RW|=s+c$。五边形 $\Pi=WA_1A_2A_3A_4$ 是凸的，按顺时针方向行进，且位于以 $\omega^2$ 定向的 $\ell_5$ 的右侧。
+
+\begin{lemma}[{\cite[引理~2]{c4:DH83}, \cite[引理~27]{c4:KHSHGW}}]\label{c4:lem:L0}
+若 $c\le1$，则 $E\in\Pi$，且 $|AE|\le\max(|AY|,|AZ|)$。
+\end{lemma}
+
+\begin{proof}
+若 $N=4$，则 $E=R$。设 $N\ge5$。我们先证 $a_5<s+c$，即 $A_5$ 严格位于 $R$ 与 $W$ 之间。若 $c+e\le1$，则 $W\in\sigma_1$，而 $a_5\ge s+c$ 会把 $W$ 置于 $\sigma_5$ 上，但由引理~\ref{c4:lem:exch}，$\dist(\sigma_1,\sigma_5)\ge a_2>0$。若 $c+e>1$ 且 $c<1$，则 $|AW|=c+e-1<e=a_4$，故 $W\in B(A,a_4)$，而由 \eqref{c4:eq:E1}，$\sigma_5$ 避开该圆盘。若 $c=1$，则从 $A$ 向 $\ell_5$ 所作垂线的垂足到 $R$ 的距离为 $1+s-e/2$，且 $0<e\le1+s$，因为 $|AR|^2-e^2=(1+s)(1+s-e)$ 且 $|AR|\ge e$（引理~\ref{c4:lem:exch}）；因此该垂足位于 $[R,W]$ 上，到 $A$ 的距离为 $\frac{\sqrt3}2e<e$。由 \eqref{c4:eq:E1}，$\sigma_5$ 不包含该垂足；故它在到达该垂足之前结束，从而 $a_5<s+c$。
+
+现在对 $m=5$、$P=\Pi$ 及 $J=[A_5,W]$ 应用引理~\ref{c4:lem:trapprinciple}。若 $c+e\le1$，则 $\Pi$ 的边界由 $[W,A_1]\subset\sigma_1$、$\sigma_2$、$\sigma_3$、$\sigma_4$ 与 $[A_4,W]$ 组成，且没有门。若 $c+e>1$，则门为 $[W,A]$。除 $W$ 外，其所有点都位于 $B(A,e)$ 中，因为 $|AW|=c+e-1\le e$；而尾部由满足 $k\ge6$ 的边 $\sigma_k$ 组成，由 \eqref{c4:eq:E1} 它们避开 $B(A,a_4)$；点 $W$ 位于 $J$ 上。因此 $E\in\Pi$。
+
+对于该界，$|AA_1|=1\le|AA_2|$。令 $x_3=1+(s-c)/2>0$ 为 $A_3$ 的实部。由 $|AA_4|^2=|AA_3|^2-e(2x_3-e)$ 及 $|AA_4|\ge e$ 得 $e\le|AA_3|^2/(2x_3)$；而 $4x_3^2-|AA_3|^2=3(1+s)(1-c)\ge0$ 给出 $e\le2x_3$，从而 $|AA_4|\le|AA_3|$。最后 $|AW|\le\max(1,e)\le|AA_4|$，因为 $|AA_4|\ge a_1$ 且 $|AA_4|\ge a_4$。
+\end{proof}
+
+\begin{lemma}[{\cite[引理~29 与~30]{c4:KHSHGW}}]\label{c4:lem:L12}
+假设 $c+e\ge1$，且 $e<1-c+\frac2{\sqrt3}s$ 或 $e<1+\bigl(\frac2{\sqrt3}-1\bigr)c$。设 $H$ 是从 $A$ 向 $\ell_5$ 所作垂线的垂足。则 $E$ 位于多边形 $AA_1A_2A_3A_4H$ 中，且 $|AE|\le\max\bigl(1,|AY|,|AZ|,|AR|,\frac{\sqrt3}2(c+e-1)\bigr)$。
+\end{lemma}
+
+\begin{proof}
+若 $N=4$，则 $E=R$。否则，在第一个条件下取 $(u,t,v)=(0,2,4)$、在第二个条件下取 $(0,3,4)$ 应用引理~\ref{c4:lem:T}，此时 $\ell=\ell_5$。到 $\ell_5$ 左侧的有向距离为
+\[
+\lambda(A_3)=-\tfrac{\sqrt3}2e,\qquad\lambda(A_1)=\lambda(A_2)=-\tfrac{\sqrt3}2(c+e),\qquad\lambda(A)=-\tfrac{\sqrt3}2(c+e-1),
+\]
+因此由 $c+e\ge1$，(T3) 成立，且 $|AH|=\frac{\sqrt3}2(c+e-1)$；(T2) 即相应的条件。点 $H$ 沿 $\ell_5$ 到 $R$ 的有向距离为 $\frac12(1+2s+c-e)$；而 $1+2s+c-e$ 在第一个条件下超过 $2c+(2-\frac2{\sqrt3})s$，在第二个条件下超过 $2s+(2-\frac2{\sqrt3})c$；这给出 (T1)。对于 (T4)，$H=-(c+e-1)\bigl(\frac34+\frac{\sqrt3}4i\bigr)$，故门 $[A,H]$ 位于半平面 $\operatorname{Re}\le0$ 中，该半平面只在 $A$ 处与 $\sigma_1\cup\sigma_2$ 相交；而 $[A,H]$ 所在直线与 $\sigma_3$ 所在直线交于点 $Y+(1+2s)\omega$，它不在 $\sigma_3=\{Y-t\omega:0\le t\le c\}$ 上。所求的界是 $|A\,\cdot\,|$ 在多边形各顶点上的最大值。
+\end{proof}
+
+\begin{lemma}[{\cite[引理~33]{c4:KHSHGW}}]\label{c4:lem:L5}
+假设 $e<\kappa c$，其中 $\kappa=\frac2{\sqrt3}-1$。设 $H=R-\frac{c-e}2\bar\omega$ 是从 $Y$ 向 $\ell_5$ 所作垂线的垂足。则 $E$ 位于四边形 $YZRH$ 中。因此对每个点 $p$ 都有 $|pE|\le\max(|pY|,|pZ|,|pR|,|pH|)$，特别地，对 d\_regular 中的 $p=D$ 以及 d\_steiner 中的 $p\in\{U,V\}$ 成立；并且 $|AE|\le\max(|AY|,|AZ|,|AR|)$。
+\end{lemma}
+
+\begin{proof}
+若 $N=4$，则 $E=R$。否则取 $(u,t,v)=(2,3,4)$ 应用引理~\ref{c4:lem:T}。点 $H$ 沿 $\ell_5$ 到 $R$ 的有向距离为 $\frac{c-e}2>0$，这给出 (T1)；且 $|YH|=\frac{\sqrt3}2(c+e)$，因此 (T2) 即条件 $e<\kappa c$。$Y$ 与 $Z$ 到 $\ell_5$ 左侧的有向距离分别为 $-\frac{\sqrt3}2(c+e)$ 与 $-\frac{\sqrt3}2e$，这给出 (T3)。门 $[Y,H]$ 从 $Y$ 出发的方向为 $210^\circ$，而 $\sigma_3$ 从 $Y$ 出发的方向为 $240^\circ$，这给出 (T4)。对于 $|AE|$ 的界，顶点 $H$ 可以舍去，因为 $|AH|^2-|AZ|^2=\bigl(\frac34(c+e)^2-c^2\bigr)-\frac c2-\frac{3e}2-cs<0$。
+\end{proof}
+
+\begin{lemma}[{\cite[引理~36]{c4:KHSHGW}}]\label{c4:lem:L8}
+若 $e<s+1$，则 $E\in\Pi$，且 $|AE|\le\max(|AY|,|AZ|,|AR|)$。
+\end{lemma}
+
+\begin{proof}
+若 $N=4$，则 $E=R$；设 $N\ge5$。若 $c+e\le1$，则引理~\ref{c4:lem:L0} 针对这一情形的证明适用；该证明未用到 $c\le1$。设 $c+e>1$，于是 $W=1-c-e<0$。首先，$a_5<s+c$：否则 $W\in\sigma_5$，取 $\tau=[R,W]$ 应用引理~\ref{c4:lem:exch} 得到 $c+e-1=|AW|\ge s+c$，与 $e<s+1$ 矛盾。若 $N=5$，则已证完。设 $N\ge6$，$\ell_6$ 是过 $A_5$ 与 $A_6$、以 $\sigma_6$ 定向的直线，其方向为 $\omega$。从 $A_5$ 沿方向 $\omega$ 的射线从 $[W,A_1]$ 或 $\sigma_2$ 穿出 $\Pi$，因为 $\sigma_3$ 与它平行而 $\sigma_4$ 位于其下方；设 $M'$ 为穿出点，$M=1+s-e-a_5$ 为 $\ell_6$ 与实轴的交点；于是 $|A_5M|=s+c-a_5$。弦 $[A_5,M']$ 从 $\Pi$ 中切出包含 $A_2$、$A_3$、$A_4$ 的凸多边形 $P'$；到 $\ell_6$ 左侧的有向距离为
+\[
+\lambda(A_4)=-\tfrac{\sqrt3}2a_5,\quad\lambda(A_3)=\lambda(A_2)=-\tfrac{\sqrt3}2(a_5+e),\quad\lambda(A_1)=\tfrac{\sqrt3}2(M-1),\quad\lambda(A)=\tfrac{\sqrt3}2M,
+\]
+且 $P'$ 位于 $\ell_6$ 的右侧。其边界由 $\sigma_1,\dots,\sigma_5$ 的片段、线段 $[A_5,M']\subset\ell_6$，以及（若 $M<0$）门 $[M,A]$ 组成。我们有 $a_6<|A_5M'|$，因为 $\sigma_6$ 不与 $\sigma_1$ 或 $\sigma_2$ 相交（引理~\ref{c4:lem:exch}），且若 $M<0$，则 $|AM|=a_5-(s+1-e)<a_5$，故门位于 $B(A,a_5)$ 中，而由 \eqref{c4:eq:E1}，$\sigma_6,\sigma_7,\dots$ 避开该圆盘。取 $m=6$、$J=[A_6,M']$ 应用引理~\ref{c4:lem:trapprinciple} 得 $E\in P'\subset\Pi$。
+
+对于该界，$|AA_1|=1\le|AA_2|$，并且 $|AW|$ 可以舍去：若 $c+e\le1$，则 $|AW|\le1$；否则 $|AA_4|^2-(c+e-1)^2=(s+c)(s+1-e)>0$。
+\end{proof}
+
+\subsection{\texorpdfstring{当 $f\le d$ 时 $F$ 的界}{当 f <= d 时 F 的界}}
+引理~\ref{c4:lem:trapprinciple}--\ref{c4:lem:L8} 的证明只用到：$A_0,A_1,\dots$ 是 $S$ 的依次相邻的顶点，$A_1$、$A_2$、$A_3$ 是 Steiner 点，链在每个 Steiner 点处向右转 $60^\circ$，以及引理~\ref{c4:lem:exch}；它们没有用到 $A_0$ 是端点。因此，在施加一个将首条边映到 $[0,1]$ 的相似变换之后，这些证明适用于 $S$ 的每条具有上述性质的链。映射 $z\mapsto\overline{(D-z)}/d$ 将 $D,Y,Z,Q$ 分别映为 $0$、$1$、$1+\frac cd\bar\omega$、$1+\frac cd\bar\omega-\frac fd\omega$，并把从 $D$ 到 $F$ 的链映为在每个顶点处向右转、边长为 $1,\frac cd,\frac fd,\dots$ 的链。在 d\_steiner 中，映射 $z\mapsto\bar\omega\,\overline{(V-z)}/v$ 把链 $V,D,Y,Z,Q,\dots$ 映为边长为 $1,\frac dv,\frac cv,\frac fv,\dots$ 的右转链。这两个映射都是相似变换；因此它们把 $S$ 映为 SMT。
+
+\begin{lemma}[{\cite[引理~28 与推论~26]{c4:KHSHGW}}]\label{c4:lem:Y}
+假设 $f\le d$。在 d\_regular 中，$|DF|\le\max(|DZ|,|DQ|)$。在 d\_steiner 中，$|VF|\le\max(|VY|,|VZ|,|VQ|)$。
+\end{lemma}
+
+\begin{proof}
+若 $Q$ 是端点，则 $F=Q$。否则，映射所得链起点之后的前三个顶点是 Steiner 点：在 d\_regular 中为 $Y$、$Z$、$Q$ 的像，在 d\_steiner 中为 $D$、$Y$、$Z$ 的像。在 d\_regular 中，引理~\ref{c4:lem:L0} 对映射所得链的假设 $c\le1$ 读作 $f/d\le1$；将该界映射回去即为 $\max(|DZ|,|DQ|)$。在 d\_steiner 中，引理~\ref{c4:lem:L8} 对映射所得链的假设 $e<s+1$ 读作 $f/v<d/v+1$，由 $f\le d$ 成立；将该界映射回去即为 $\max(|VY|,|VZ|,|VQ|)$。
+\end{proof}
+
+\begin{remark}\label{c4:rem:pku}
+(a) \cite[引理~8]{c4:KHSHGW} 断言：对 $0\le u<t\le v<\min(6,N)$，若从 $A_u$ 向直线 $A_vA_{v+1}$ 所作垂线的垂足 $H$ 位于从 $A_v$ 经过 $A_{v+1}$ 的射线上，且 $|A_uH|<a_t$，则 $E$ 位于多边形 $A_u\cdots A_vH$ 中。其证明没有说明 $A_u\cdots A_vH$ 是简单的，并且它以链不自交为由排除从边 $[A_{v+1},H]$ 与 $[H,A_u]$ 穿出，而这些边并不属于链。对于任意两点之间都满足引理~\ref{c4:lem:exch} 的每条交换不等式的链，该多边形未必是简单的：取 $(u,t,v)=(0,1,4)$ 与边长 $(a_1,\dots,a_6)=(1,2,\frac15,\frac1{10},\frac1{20},\frac1{40})$，假设成立，而边 $[A_4,H]$ 与 $\sigma_1$ 相交。我们不知道这在 SMT 中是否会发生。我们改用引理~\ref{c4:lem:T}，并在每种情形中核查其假设。
+
+(b) 在 \cite[引理~36]{c4:KHSHGW} 的证明中，按该处的记号，$N=A_5$，$M$ 是从 $A_5$ 沿 $\sigma_6$ 方向的射线与 $[A,W]$ 的交点，而 $|AM|<|NM|$ 是由 $e<s+1$ 推出的。该蕴含不成立：取 $(s,c,e,a_5)=(1,\frac32,\frac32,\frac{17}{10})$，一条直到 $A_5$ 为止任意两点之间都满足引理~\ref{c4:lem:exch} 的每条交换不等式的链给出 $|AM|=\frac65>\frac45=|NM|$。这里讨论的情形不会发生，因为 $|AM|<a_5$（引理~\ref{c4:lem:L8} 的证明）。
+\end{remark}
+
+\subsection{两条新界}
+
+\begin{lemma}[移除交换]\label{c4:lem:removal}
+设 $z_0$ 是 $S$ 的一个 Steiner 点，其邻点为 $x$、$y$、$y'$；令 $S_x$、$S_y$、$S_{y'}$ 为 $S$ 去掉 $z_0$ 处的三条边后所得三个分量的闭包，它们分别包含 $x$、$y$、$y'$。则对每个点 $x'\in S_x$ 及每个点 $K\in S_y\cup S_{y'}$，有 $|x'K|\ge|z_0x|+|z_0y|+|z_0y'|-|yy'|$。
+\end{lemma}
+
+\begin{proof}
+删去 $z_0$ 处的三条边，并加入线段 $[y,y']$ 与 $[x',K]$，得到一个包含所有端点的网络，因为 $z_0$ 不是端点。其长度为 $L(S)-|z_0x|-|z_0y|-|z_0y'|+|yy'|+|x'K|\ge L(S)$。
+\end{proof}
+
+\begin{lemma}\label{c4:lem:x2}
+令 $\Phi=c+e+f-|RQ|-\frac{\sqrt3}2(c+e)$，其中 $|RQ|=\sqrt{e^2+ef+f^2}$。若 $e<c$ 且 $\Phi>0$，则引理~\ref{c4:lem:L5} 的结论成立：$E$ 位于四边形 $YZRH$ 中，其中 $H$ 如该引理中那样定义。
+\end{lemma}
+
+\begin{proof}
+若 $N=4$，则 $E=R$；设 $N\ge5$。取 $z_0=Z$、$x=x'=Y$、$\{y,y'\}=\{R,Q\}$ 应用引理~\ref{c4:lem:removal}，可得对 $T_R$ 中每个点 $K$，$|YK|\ge c+e+f-|RQ|$；而 $T_R$ 包含 $R$、$\sigma_5$ 以及整条尾部。与引理~\ref{c4:lem:L5} 的证明相同，$H$ 沿 $\ell_5$ 到 $R$ 的有向距离为 $\frac{c-e}2>0$，且 $|YH|=\frac{\sqrt3}2(c+e)$。由于 $\Phi>0$，门 $[Y,H]$ 的每个点到 $Y$ 的距离都小于 $c+e+f-|RQ|$，因此 $T_R$ 中没有点落在门上；特别地，$A_5$ 严格位于 $R$ 与 $H$ 之间。门从 $Y$ 出发的方向为 $210^\circ$，$\sigma_3$ 出发的方向为 $240^\circ$，且门的每个点都位于直线 $ZR$ 上方，高度至少为 $\frac{\sqrt3}4(c-e)>0$；因此 $YZRH$ 是凸四边形，且位于 $\ell_5$ 的右侧。取 $m=5$、$J=[A_5,H]$ 及门 $[H,Y]$ 应用引理~\ref{c4:lem:trapprinciple}，得 $E\in YZRH$。各界的证明与引理~\ref{c4:lem:L5} 相同；$|AH|<|AR|$，因为 $|AR|^2-|AH|^2=\frac14(c-e)(2+4s+c-e)$。
+\end{proof}
+
+若 $e<\kappa c$，则 $e<c$，且 $\Phi\ge c-\frac{\sqrt3}2(c+e)>0$，因为 $|RQ|\le e+f$。因此引理~\ref{c4:lem:x2} 包含引理~\ref{c4:lem:L5}，且其条件定义一个凸集，因为 $\Phi$ 是凹函数。此外 $\partial\Phi/\partial f=1-(\frac e2+f)/|RQ|\ge0$。
+
+\begin{lemma}\label{c4:lem:y2}
+设该构型为 d\_regular。令 $Q^*=Q+(2d+c-f)$，并令
+\[
+\Psi=1+b+s+3d+2c+e-\LS(A,B,D)-\LS(D,Q,Q^*)-|QR|,
+\]
+其中 $\LS(p,q,r)$ 是 $\{p,q,r\}$ 的 SMT 长度。若 $\Psi>0$，则 $|DF|\le\max(|DZ|,|DQ|)$。
+\end{lemma}
+
+\begin{proof}
+若 $Q$ 是端点，则 $F=Q$。否则该行走从 $Q$ 继续到 $Q_2=Q+g$，$g>0$。令 $S'$ 为边 $AX$、$BX$、$XY$、$YD$、$YZ$、$ZR$、$ZQ$、$QQ_2$ 的并，其长度为 $1+b+s+d+c+e+f+g$。由于 $A$、$B$、$D$ 是叶，且 $X$、$Y$、$Z$ 的所有边都在 $S'$ 中，$S$ 的其余部分由只在 $R$、$Q$、$Q_2$ 处附着于 $S'$ 的树组成。因此 $S'$ 是包含 $\{A,B,D,R,Q,Q_2\}$ 的最短网络：若能用更短的网络替换它，就会得到一个包含所有端点的更短网络。
+
+令 $x_Q=\operatorname{Re}(D-Q)=d+\frac{c-f}2$，于是 $Q^*=Q+2x_Q$；假设 $g\ge2x_Q$。$Q_2$ 与 $Q^*$ 都位于过 $Q$ 的水平线上，所以 $|Q^*Q_2|=g-2x_Q$，且 $\LS(D,Q,Q_2)\le\LS(D,Q,Q^*)+g-2x_Q$。由 $\{A,B,D\}$ 与 $\{D,Q,Q_2\}$ 的 SMT 以及线段 $[Q,R]$ 构成的网络包含这六个点，其长度至多为
+\[
+\LS(A,B,D)+\LS(D,Q,Q^*)+g-2d-c+f+|QR|=L(S')-\Psi<L(S'),
+\]
+矛盾。因此 $g<2x_Q$；若 $2x_Q\le0$，这说明 $Q$ 是端点。
+
+若 $f\le d$，该界即引理~\ref{c4:lem:Y}。设 $f>d$。则 $g<2x_Q<c+d$。对于链 $D,Y,Z,Q,Q_2,\dots$ 在 $z\mapsto\overline{(D-z)}/d$ 下的像，其边长为 $1,\frac cd,\frac fd,\frac gd,\dots$，引理~\ref{c4:lem:L8} 的假设读作 $g<d+c$，将该界映射回去得到 $|DF|\le\max(|DZ|,|DQ|,|DQ_2|)$。最后，由于 $0<g<2x_Q$，$|DQ_2|^2=|DQ|^2-g(2x_Q-g)<|DQ|^2$。
+\end{proof}
+
+函数 $\Psi$ 关于这些参数是凹的：各点是参数的仿射函数，而三个点的 SMT 长度 $\min_x(|xp|+|xq|+|xr|)$ 是 $(p,q,r)$ 的凸函数。因此，$\Psi>0$ 在有界箱的顶点处成立蕴含 $\Psi>0$ 在该箱上成立。该条件对充分大的 $f$ 不成立；引理~\ref{c4:lem:y2} 只用于有界箱。
+
+\section{验证函数}\label{c4:sec:ver}
+
+\subsection{分裂表}\label{c4:sec:tables}
+局部构型是由顶点 $A$、$B$、$X$、$Y$、$D$、$Z$、$R$、$Q$（以及 $U$、$V$）和图~\ref{c4:fig:conf} 中的边构成的树 $\mathcal T$。\cite{c4:KHSHGW} 的表对 d\_regular 列出 $158$ 个分裂，对 d\_steiner 列出 $1418$ 个分裂。每个分裂由以下部分组成：$A,B,D$（或 $A,B,U,V$）中的端点集 $V^*$，$\mathcal T$ 的边集 $S^-$，$\mathcal T$ 中 $V^*$ 之外由新网络 $S^+$ 所连接的一个顶点集，以及 $A,B,D,U,V,E,F$ 中端点之间的线段集 $t^*$。我们用一个程序核查了其中每一个都具有以下性质，这些性质使它对每个构型都成为定义~\ref{c4:def:split} 意义下的分裂：$V^*$ 非空且只包含 $\mathcal T$ 的端点；删去 $S^-$ 后，$V^*$ 中没有任何点仍保有边；$S^+$ 避开 $V^*$；$V^*$ 之外的端点，连同分别代表 $T_R\ni E$ 与 $T_Q\ni F$ 的 $R$ 与 $Q$，在 $(\mathcal T\setminus S^-)\cup S^+$ 中连通；且 $t^*$ 是端点上的一个森林，把 $V\setminus V^*$ 收缩为一个顶点后它是一棵树。
+
+\subsection{一个分裂的界}\label{c4:sec:bound}
+证书的每条记录（record）指定一个箱、一个分裂 $\tau$，以及 \cite{c4:KHSHGW} 的九个引理集（lemma set）之一（编号为 $0,\dots,8$）。一个引理集给出 $t^*$ 中位于 $E$ 与 $F$ 处的边的界；对于四点重连，它还给出这四个点的一个配对（pairing）。对参数 $w$，令
+\[
+\tilde F_\tau(w)=\rho\sum_{\epsilon\in t^*}\ell_\epsilon(w)+N_\tau(w)-\sum_{\epsilon\in S^-}|\epsilon|,
+\]
+其中，对于边 $AX$，$|\epsilon|$ 为 $1$，否则为相应的坐标，并且：
+\begin{itemize}[leftmargin=*]
+\item 若两端点都在 $A,B,D,U,V$ 中，$\ell_\epsilon(w)$ 是它们之间的距离。对于位于 $E$ 或 $F$ 处的边，它是相应引理给出的界：对于 $AE$，根据引理集（$0$；$1$ 或 $2$；$5$；$8$）取引理~\ref{c4:lem:L0}、\ref{c4:lem:L12}、\ref{c4:lem:x2} 或~\ref{c4:lem:L8}；对于 $DE$、$UE$、$VE$（引理集~$5$），取引理~\ref{c4:lem:x2}；对于 $DF$ 与 $VF$，在 $f\le d$ 的族中取引理~\ref{c4:lem:Y}，在 $f\ge d$ 的 d\_regular 中取引理~\ref{c4:lem:y2}。每个界都是从该端点到那些为 $w$ 的仿射函数的点的距离的最大值（对于引理集~$8$，核查器还包含 \cite[引理~36]{c4:KHSHGW} 中的线性项 $e+c-1$，它只会增大该界），并且附带其引理的条件。
+\item 若 $S^+$ 至多连接一个点，$N_\tau(w)$ 为 $0$；若连接两个点，它是两点间的距离；若连接三个点，它是这三个点的 SMT 长度。若它连接四个点 $p_1,p_2,p_3,p_4$，且引理集给出配对 $\{p_1,p_2\},\{p_3,p_4\}$，则 $N_\tau(w)=\min_{x,y\in\mathbb C}\bigl(|p_1x|+|p_2x|+|xy|+|p_3y|+|p_4y|\bigr)$。
+\end{itemize}
+在表中连接的四个或更多点的集合里，只有 $\{A,D,Q,R\}$ 与 $\{B,D,Q,R\}$ 从引理集获得配对：引理集~$3$ 给出 $\{A,R\},\{D,Q\}$，引理集 $4$ 与~$7$ 给出 $\{A,D\},\{Q,R\}$，引理集~$6$ 给出 $\{B,D\},\{Q,R\}$。核查器拒绝这样的记录：其分裂连接了任何其他的四个或更多点的集合。在 \cite{c4:KHSHGW} 中，这些引理集带有一些条件，在这些条件下 $N_\tau(w)$ 是相应配对的满 Steiner 树的长度，由闭式公式 \cite{c4:DHST87} 给出；我们不使用这些条件或公式。表~\ref{c4:tab:lemmas} 列出了对应关系。
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+引理集 & \cite{c4:KHSHGW} & 本文 & 条件 & 用途\\
+\midrule
+$0$ & 引理 27、28 & 引理~\ref{c4:lem:L0}、\ref{c4:lem:Y} & $c\le1$; $f\le d$ & $AE$; $DF$, $VF$\\
+$1$, $2$ & 引理 29、30 & 引理~\ref{c4:lem:L12} & 线性 & $AE$\\
+$5$ & 引理 33 & 引理~\ref{c4:lem:x2} & $e<c$, $\Phi>0$ & $AE$, $DE$, $UE$, $VE$\\
+$8$ & 引理 36 & 引理~\ref{c4:lem:L8} & $e<s+1$ & $AE$\\
+$3$, $4$, $6$, $7$ & 引理 31、32、34、35 & 仅配对 & 无 & 四点 $S^+$\\
+所有 & --- & 引理~\ref{c4:lem:y2} & $\Psi>0$ & $DF$（d\_regular，$f\ge d$）\\
+\bottomrule
+\end{tabular}
+\caption{引理集及其提供的界。在 $f\le d$ 的族中，每个引理集都给出引理~\ref{c4:lem:Y} 对 $DF$ 或 $VF$ 的界；在 $f\ge d$ 的 d\_steiner 中，不使用 $F$ 处的边。}\label{c4:tab:lemmas}
+\end{table}
+
+\begin{lemma}\label{c4:lem:vertex}
+设 $B$ 是一个族参数空间中的有界箱，某条记录指定 $B$、一个分裂 $\tau$ 与一个引理集。假设在 $B$ 的每个顶点处，$\tau$ 所用各界的条件（该族自身的条件 $f\le d$ 除外）成立，且 $\tilde F_\tau\le0$。则这些条件与 $\tilde F_\tau\le0$ 在整个 $B$ 上成立，并且该族中参数 $w$ 落在 $B$ 内的每个构型在 $\rho$ 处都有一个代价至多为 $\tilde F_\tau(w)\le0$ 的分裂。
+\end{lemma}
+
+\begin{proof}
+这些条件是线性不等式，或 $\Phi>0$ 连同 $e<c$，或 $\Psi>0$；每一条都定义一个凸集；因此它们在 $B$ 上处处成立。$\tilde F_\tau$ 的每一项关于 $w$ 都是凸的：$w$ 的仿射函数之间的距离及其最大值是凸的，三个点的 SMT 长度与 $N_\tau$ 分别是 $(w,x)$ 与 $(w,x,y)$ 的凸函数的偏最小值，而最后的和是线性的。因此 $\tilde F_\tau$ 不超过它在 $B$ 的顶点上的最大值，而后者至多为 $0$。对于参数 $w\in B$ 的构型，第~\ref{c4:sec:trap}~节的界适用于 $t^*$ 中位于 $E$ 与 $F$ 处的边；在 $f\le d$ 的族中，我们利用该构型满足 $f\le d$ 这一事实；而在 $f\ge d$ 的 d\_regular 中，引理~\ref{c4:lem:y2} 对 $f$ 无需条件。对 $S^+$，取其所含点的 SMT；若为四个点，则取达到 $N_\tau(w)$ 的网络。于是分裂 $\tau$ 的代价至多为 $\tilde F_\tau(w)$。
+\end{proof}
+
+\subsection{无界箱}
+会出现形如 $\prod_i[\mathrm{lo}_i,\mathrm{hi}_i]$ 且某些 $\mathrm{hi}_i=\infty$ 的箱；它们的下端有限。对坐标 $t$ 与分裂 $\tau$，令 $\epsilon_t$ 为 $\mathcal T$ 中长度为 $t$ 的边。在其余坐标固定时增大 $t$，会平移构型中位于 $\epsilon_t$ 之外的部分。设 $n_T$ 为 $t^*$ 中其项依赖于 $t$ 的边数：$A,B,D,U,V$ 中两点之间的边，若 $\epsilon_t$ 将其两端点分离，则依赖 $t$；来自引理~\ref{c4:lem:L0} 或~\ref{c4:lem:Y} 的界，若 $\epsilon_t$ 将该端点与其最大值中的某个点分离，则依赖 $t$。若 $\epsilon_t$ 将 $S^+$ 连接的两个点分离，令 $d_+=1$；若 $\epsilon_t\in S^-$，令 $d_-=1$；否则 $d_+=0$，$d_-=0$。若 $n_T+d_+=d_-=0$，或 $n_T+d_+\le1$ 且 $d_-=1$，则称 $t$ 对 $\tau$ 是\emph{单调}的。这就是 \cite[算法~2 与命题~37]{c4:KHSHGW} 的规则，其中各界对 $t$ 的依赖关系由它们所用的点确定。
+
+\begin{lemma}\label{c4:lem:unbounded}
+设 $B$ 是一个下端有限的箱，$B_0$ 是它在每个无界坐标都等于其下端处的面。假设 $B$ 的每个无界坐标 $t$ 对 $\tau$ 都是单调的，引理集为 $0$，从而 $t^*$ 中位于 $E$ 与 $F$ 处的边只使用引理~\ref{c4:lem:L0} 与~\ref{c4:lem:Y}，且 $S^+$ 至多连接三个点；并假设当 $t^*$ 包含 $AE$ 时，$c$ 在 $B$ 上有界。若引理~\ref{c4:lem:vertex} 的假设在 $B_0$ 的顶点处成立，则其结论在 $B$ 上成立。
+\end{lemma}
+
+\begin{proof}
+引理~\ref{c4:lem:L0} 的条件 $c\le1$ 在 $B_0$ 的顶点处成立（这些顶点包含 $c=\mathrm{hi}_c$），且它不涉及无界坐标；引理~\ref{c4:lem:Y} 的条件 $f\le d$ 就是该族的条件。因此这些界在 $B$ 上适用。沿坐标 $t$ 变化时，$\tilde F_\tau$ 的每个距离项的绝对变化率至多为 $1$；若 $\epsilon_t$ 不分离该距离项的两点，则完全不变；此类项的最大值也如此。当 $t$ 增加 $h$ 时，$S^+$ 所连接的至多三个点中，有些被平移一个长度为 $h$ 的向量，其余保持不变。移动的点集或其补集至多包含一个元素，因此在平移全体点之后，可以认为单个点移动了 $h$；此时这些点的 SMT 长度变化至多为 $h$，因为可以添加一条线段。若所有点都移动或都不移动，则长度不变。最后的和的变化率为 $d_-$。因此 $\tilde F_\tau$ 关于 $t$ 非增，因为对 $\rho<1$，有 $\rho n_T+d_+-d_-\le0$。故 $\tilde F_\tau(w)\le\tilde F_\tau(w_0)$，其中 $w_0\in B_0$ 是把 $w$ 的各个无界坐标替换为其下端所得的参数；并且由对 $B_0$ 应用引理~\ref{c4:lem:vertex}，$\tilde F_\tau(w_0)\le0$。引理~\ref{c4:lem:vertex} 的证明其余部分原样适用。
+\end{proof}
+
+\subsection{\texorpdfstring{$f\ge d$ 的族}{f >= d 的族}}
+
+\begin{lemma}\label{c4:lem:ext}
+设 $\tau$ 是一个在 $F$ 处没有边的分裂，且满足：若 $Q$ 是 $S^+$ 所连接的点之一，则边 $ZQ$ 属于 $S^-$。设 $f\ge f_0\ge0$。若 $\tau$ 所用各界的条件在参数 $(w',f_0)$ 处成立，则它们在 $(w',f)$ 处也成立，且 $\tau$ 对参数为 $(w',f)$ 的构型的代价至多为 $\tilde F_\tau(w',f_0)$。
+\end{lemma}
+
+\begin{proof}
+记 $Q_0=Z+f_0\bar\omega$ 为 $Q$ 在 $(w',f_0)$ 处的位置。$t^*$ 的各项不涉及 $f$：位于 $E$ 处的边的界只用到 $A,D,U,V,Y,Z,R,H$，而在这些界的条件中，只有 $\Phi>0$ 涉及 $f$，且 $\Phi$ 关于 $f$ 非减。$S^-$ 上的和当 $ZQ\in S^-$ 时增加 $f-f_0$，否则保持不变。若 $Q$ 被 $S^+$ 连接，则 $(w',f_0)$ 处的网络连同线段 $[Q_0,Q]$（它是被删边 $ZQ$ 的一部分）以 $Q$ 代替 $Q_0$ 连接同样的点，其长度增加 $f-f_0$。否则 $S^+$ 不依赖于 $f$。
+\end{proof}
+
+在 $f\ge d$ 的 d\_steiner 中，证书只使用引理~\ref{c4:lem:ext} 形式的分裂，并在坐标 $w'=(b,c,d,s,u,v,e)$ 的箱上核查 $\tilde F_\tau(w',d)$；由取 $f_0=d$ 的引理~\ref{c4:lem:ext}，这覆盖了每个 $f\ge d$ 的构型。这种把 $f\ge d$ 情形归约到 $f=d$ 的做法与 \cite[附录~H.5]{c4:KHSHGW} 相同。此时 $Q$ 通过 $f=d$ 依赖于 $d$，而无界的 $d$ 只有在 $d$ 与 $f$ 都对 $\tau$ 单调且引理集为 $0$ 时才被接受。沿 $d$ 与沿 $f$ 的变化率界由三角不等式相加，因此引理~\ref{c4:lem:unbounded} 的证明适用于 $d$ 与 $f$ 一同增大的方向。在 $f\ge d$ 的 d\_regular 中，$f$ 是箱的坐标，而箱中也包含 $f<d$ 的点；引理~\ref{c4:lem:y2} 只用于有界箱，且 $\mathrm{hi}_f=\infty$ 的箱需要引理~\ref{c4:lem:ext} 形式的分裂。对这样的箱，取 $f_0=\mathrm{lo}_f$ 的引理~\ref{c4:lem:ext} 将其归约到面 $f=\mathrm{lo}_f$；若其他坐标也无界，则再对该面应用引理~\ref{c4:lem:unbounded}。
+
+\section{证书}\label{c4:sec:cert}
+
+\subsection{族与记录}\label{c4:sec:families}
+对每个族，建立一棵箱的二叉树。其根是 $2^n$ 个箱，在每个箱中 $n$ 个坐标各自取遍 $[0,1]$ 或 $[1,\infty)$。一个箱沿某一个坐标分裂为两个，分裂点为有界边的中点，或在边 $[\mathrm{lo},\infty)$ 处取 $2\,\mathrm{lo}$。每个叶是一条记录：箱、分裂与引理集。表~\ref{c4:tab:cases} 列出了这四个族。若一条记录的箱落在其所在族的定义域之外，则跳过该记录：在 $f\le d$ 的族中，若 $\mathrm{lo}_f>\mathrm{hi}_d$；在 $f\ge d$ 的 d\_regular 中，若 $\mathrm{hi}_f<\mathrm{lo}_d$；在 d\_steiner 中，若 $\max(\mathrm{lo}_u,\mathrm{lo}_v)>\max(\mathrm{hi}_b,1)$，从而该箱不含满足 $\max(u,v)\le\max(b,1)$ 的点（引理~\ref{c4:lem:coords}）。
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+族 & 坐标 & $n$ & 记录 & 已核查 & 已跳过 & 深度\\
+\midrule
+d\_regular, $f\le d$ & $b,c,d,s,e,f$ & $6$ & $95{,}569{,}010$ & $63{,}854{,}665$ & $31{,}714{,}345$ & $51$\\
+d\_regular, $f\ge d$ & $b,c,d,s,e,f$ & $6$ & $10{,}376{,}823$ & $9{,}426{,}537$ & $950{,}286$ & $56$\\
+d\_steiner, $f\le d$ & $b,c,d,s,u,v,e,f$ & $8$ & $436{,}460{,}311$ & $341{,}304{,}562$ & $95{,}155{,}749$ & $61$\\
+d\_steiner, $f\ge d$ & $b,c,d,s,u,v,e$ & $7$ & $12{,}696{,}761$ & $12{,}690{,}883$ & $5{,}878$ & $75$\\
+\midrule
+合计 & & & $\NREC$ & $\NOK$ & $127{,}826{,}258$ &\\
+\bottomrule
+\end{tabular}
+\caption{四个族。“已核查”的记录通过了验证；“已跳过”的记录位于其所在族的定义域之外（其中有 $292{,}651+5{,}878$ 条 d\_steiner 记录由关于 $u,v$ 的条件跳过，其余由关于 $f$ 的条件跳过）；“深度”是树中叶的最大深度。}\label{c4:tab:cases}
+\end{table}
+
+\subsection{生成}
+这些树由一个源自 \cite{c4:KHSHGW} 生成器的程序生成。它深度优先处理箱，并对每个箱依次尝试表中的分裂与引理集的组合，直到找到一个组合，使得在浮点计算下其界在每个顶点处都低于 $-10^{-6}$；否则沿其最宽的边分裂该箱，其中边 $[\mathrm{lo},\infty)$ 的宽度按 $1/\mathrm{lo}$ 计。我们改变了尝试分裂的顺序、工作在各线程之间的分配以及记录标识符的大小，并加入了引理~\ref{c4:lem:x2} 与~\ref{c4:lem:y2}、第~\ref{c4:sec:check}~节中的显式四点网络，以及第~\ref{c4:sec:ver}~节所述的 $f\ge d$ 处理方式。生成器不是证明的一部分：其输出由下面两个程序核查，而这两个程序与它不共享任何代码。
+
+\subsection{核查}\label{c4:sec:check}
+核查器是依据 \cite{c4:KHSHGW} 的陈述并阅读其验证器后编写的，它采用后者的记录格式。它以 $128$ 位精度的球算术（FLINT 的 Arb 部分 \cite{c4:FLINT,c4:Joh17}）运行，其中 $\rho$ 由精确有理数 $2141/2500$ 计算为一个球，并且仅在以下各项成立时接受一条记录。
+\begin{enumerate}[leftmargin=*]
+\item 分裂与引理集存在，且箱的每个下端都是有限的。若箱是无界的，则引理集为 $0$，且每个无界坐标对分裂都是单调的，如引理~\ref{c4:lem:unbounded} 中那样；唯一的例外是 $f\ge d$ 的 d\_regular 中无界的 $f$，它需要引理~\ref{c4:lem:ext} 形式的分裂。若 $t^*$ 包含 $AE$，则 $c$ 有界。在 $f\ge d$ 的 d\_regular 的无界箱上，以及在 $f\ge d$ 的 d\_steiner 的所有箱上，会拒绝在 $F$ 处有边的分裂；在后一族中，$f$ 必须对分裂是单调的，而对在 $F$ 处没有边的分裂，这正是引理~\ref{c4:lem:ext} 的假设。
+\item 在每个坐标有限的顶点处（至少有一个这样的顶点），所用各界的条件对球中的所有点成立，且 $\tilde F_\tau$ 的计算上界至多为 $0$。在 $f\ge d$ 的 d\_steiner 中，顶点以 $f=d$ 求值。
+\end{enumerate}
+核查器计算上界：距离及其最大值在球算术中计算；三个点的 SMT 长度，当三角形的每个角都确定至多为 $120^\circ$ 时，用公式 $\bigl(\frac12(|pq|^2+|qr|^2+|rp|^2)+2\sqrt3\,\mathrm{area}\bigr)^{1/2}$，否则用某个不确定至多为 $120^\circ$ 的角的两条边之和；对于四个点，引理集给出配对 $\{p_1,p_2\},\{p_3,p_4\}$ 时，用网络 $p_1x$、$p_2x$、$xy$、$p_3y$、$p_4y$ 的长度，其中 $x$ 与 $y$ 是由 Weiszfeld 迭代 \cite{c4:Wei37} 得到的双精度点。任何 $x$、$y$ 都给出 $N_\tau$ 的上界。$\Psi$ 的下界使用这两个 SMT 长度的上述上界。
+
+第二个程序核查每一族的记录是否构成所述树的叶：它从根重建每个箱，按生成器的规则重新计算每个内部箱沿其分裂的坐标，并核查每个叶都是箱与计算所得箱相等的记录、每条记录恰好被到达一次，以及每个内部节点都有两个互不相同的新子节点。
+
+\subsection{结果}
+四个族的全部记录都通过核查器，数量如表~\ref{c4:tab:cases} 所示；第二个程序报告每一族的箱铺满 $[0,\infty)^n$。
+
+两个程序也都在应当失败的地方失败：在稍大的 $\rho$ 值处，核查器会拒绝每一族的许多记录；它也会拒绝被改动的记录以及违反各界条件的小型测试证书的记录；删去一条记录会使第二个程序失败。仓库（见“数据可用性”）描述了这些对照实验。
+
+\subsection{定理~\ref{c4:thm:main} 的证明}
+令 $\rho=2141/2500$。我们对 $n=|V|$ 归纳证明 $\LS(V)\ge\rho\LM(V)$。$n\le4$ 的情形已在第~\ref{c4:sec:red}~节证明。设 $n\ge5$，假设不等式对所有点数更少的集合成立，并设 $S$ 是 $V$ 的 SMT。若某个端点的度至少为二，则引理~\ref{c4:lem:nonfull} 适用。否则 $S$ 是满的，引理~\ref{c4:lem:local} 与~\ref{c4:lem:coords} 给出一个参数落在四族之一定义域内的构型，且在 d\_steiner 中 $\max(u,v)\le\max(b,1)$；在 $f\ge d$ 的 d\_steiner 中，我们取不含 $f$ 的参数 $w'$。该族的箱铺满 $[0,\infty)^n$；因此某条记录的箱包含该参数，而该箱未被跳过，因为被跳过的箱与定义域不相交。由于该记录通过了核查器，引理~\ref{c4:lem:vertex}、\ref{c4:lem:unbounded} 与~\ref{c4:lem:ext} 表明该构型在 $\rho$ 处有一个代价至多为 $0$ 的分裂；由第~\ref{c4:sec:tables}~节，它是 $S$ 的一个分裂。引理~\ref{c4:lem:dh} 给出 $\LS(V)\ge\rho\LM(V)$。\qed
+
+\section{已发表引理的局限}\label{c4:sec:cap}
+
+本节只使用 \cite{c4:KHSHGW} 中的界，且按该处的陈述形式使用：对于 $|AE|$，使用引理~\ref{c4:lem:L0}、\ref{c4:lem:L12}、\ref{c4:lem:L5} 与~\ref{c4:lem:L8} 的界（引理集 $0$、$1$、$2$、$5$、$8$），其中引理~\ref{c4:lem:L5} 带有条件 $e<\kappa c$；对于 $|DE|$，使用引理~\ref{c4:lem:L5} 的界（引理集~$5$）；对于 $F$，使用引理~\ref{c4:lem:Y}，它要求 $f\le d$；对于四点重连，在其条件下使用 \cite{c4:KHSHGW} 的闭式公式。对于分裂 $\tau$ 与引理集，参数 $w$ 处的\emph{代价界}为 $\rho\sum_{\epsilon\in t^*}\ell_\epsilon(w)+L^+(w)-\sum_{\epsilon\in S^-}|\epsilon|$，其中 $\ell_\epsilon$ 如第~\ref{c4:sec:ver}~节所定义，$L^+$ 是 $S^+$ 所连接点的 SMT 长度，或四点情形的闭式公式。它关于 $\rho$ 是仿射的，其\emph{临界值}（critical value）是它为零时的 $\rho$ 值。
+
+\begin{proposition}\label{c4:prop:cap}
+考虑满足
+\[
+w_*=(b,c,d,s,e)=(1.3656,\,1.10927,\,0.365604,\,1,\,0.171605)
+\]
+且 $f=d$ 的 d\_regular 构型。
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item 对 \cite{c4:KHSHGW} 的 d\_regular 表中在 $F$ 处没有边的 $158$ 个分裂中的每一个，以及条件在 $w_*$ 处成立的每个引理集，代价界在 $\rho=0.856$ 处为正。最大的临界值为 $0.8559867412\ldots$；它由如下分裂达到：$V^*=\{A,B\}$，$S^-$ 为 $\mathcal T$ 的七条边，$S^+$ 连接 $D$、$Q$、$R$，且 $t^*=\{AB,BD\}$。
+\item 对由以下各项构成的每一种组合：一个引理集、一个非空子集 $V^*\subseteq\{A,B,D\}$、一个包含 $V^*$ 处各边的 $\mathcal T$ 的边集 $S^-$，以及一个由 $V^*$ 之外至多四个 $\mathcal T$ 的顶点构成的集合（这些顶点经 $S^+$ 连接后，把 $V^*$ 之外的端点连同 $R$ 与 $Q$ 连通）——当 $t^*$ 是把 $V^*$ 中每一点连接到 $A,B,D,E$ 中其余端点的最短森林（其中 $E$ 处的边按该引理集的界计价），且把 $S^+$ 的长度替换为其所含点的 SMT 长度时——同样的结论成立；这样的组合共有 $\NCOMBO$ 个。它们的临界值至多为 $0.8559867413$。
+\end{enumerate}
+在 $w_1=(1.34514,\,1.07421,\,0.347656,\,1.00391,\,0.167969)$ 处（$f=d$），两个结论在把 $0.856$ 换成 $0.8572$ 后仍成立；\textup{(a)} 中最大的临界值为 $0.8571349212\ldots$，\textup{(b)} 中的界为 $0.8571349213$。
+\end{proposition}
+
+\begin{proof}
+这些陈述是在具有有理坐标的点处的有限计算，由三个程序完成。第一个程序依据对 \cite{c4:KHSHGW} 验证器的转写，在球算术中求值全部 $158\cdot9$ 个分裂与引理集的组合；在两个点处，各有 $527$ 个组合的条件成立，且其中每一个在 $0.856$ 处（对应 $w_*$）或在 $0.8572$ 处（对应 $w_1$）的代价界为正。若忽略引理集~$3$ 与~$7$ 的非线性条件，结果不变。第二个程序在浮点下求值由 \cite{c4:KHSHGW} 的代码生成的公式，并得到相同的最大临界值。第三个程序在球算术中枚举~(b) 的 $\NCOMBO$ 个组合，并对 $L(S^+)$ 使用下界：两点时为距离，三点时为 SMT 长度；对于四点 $p_1,\dots,p_4$，取三个配对中每一个配对的 $\min_{x,y}(|xp_i|+|xp_j|+|xy|+|yp_k|+|yp_l|)$ 的下界中的最小值，这些下界由范数至多为 $1$、满足 $u_1+u_2+u_3=0$ 且 $u_4+u_5=u_3$ 的向量 $u_1,\dots,u_5$ 得到，因为此时该和至少为 $-\langle u_1,p_i\rangle-\langle u_2,p_j\rangle-\langle u_4,p_k\rangle-\langle u_5,p_l\rangle$；该程序还对每个配对计算由与 $p_i,p_j$ 及 $p_k,p_l$ 分别构成等边三角形的点 $U_{ij}$、$U_{kl}$ 所给出的界 $|U_{ij}U_{kl}|$，并计算三个点的最大界，再在这些有效界中取最大者。最短的 $t^*$ 通过在边长下界上求最小生成树来计算。任何连接四个点、至多带两个 Steiner 点的树都是三个配对之一的网络（允许顶点重合），因此该界适用于每个 $S^+$。
+\end{proof}
+
+在 (b) 中，$S^+$ 是一个网络，与 \cite{c4:KHSHGW} 的表中相同。对此类网络而言，连接 $\mathcal T$ 的至多四个顶点并不构成限制：删去 $S^-$ 后，$V^*$ 之外的端点以及树 $T_R$、$T_Q$ 位于至多四个分量中，每个分量取一个顶点即可，而添加点时 SMT 的长度不会减小。
+
+在 (b) 中，代价界关于 $f$ 连续，且只有有限多个；因此 (b) 对 $f\in(d,d+\delta]$（某个 $\delta>0$）也在 $(w_*,f)$ 处成立；对这些 $f$，\cite{c4:KHSHGW} 中没有适用于 $F$ 的界。设 $\rho\ge0.856$，考虑只使用 \cite{c4:KHSHGW} 的引理以及命题~\ref{c4:prop:cap}(b) 中那类分裂的证书，以及该证书中在整个箱上都有效的一条记录，其中该箱包含某个这样的 $f$ 对应的 $(w_*,f)$。由于那里 $f>d$，该分裂在 $F$ 处没有边。位于 $E$ 处的各边的界的条件（引理集 $0$、$1$、$2$、$5$、$8$）是线性的，所以若它们在箱的顶点处成立，则也在 $(w_*,f)$ 处成立。该记录所核查的函数为 $\rho\sum_{t^*}\ell_\epsilon+N-\sum_{S^-}|\epsilon|$，其中若 $S^+$ 连接至多三个点，$N$ 是其连接点的 SMT 长度，否则取引理集所给配对对应的 $N_\tau$，或取关于 $w$ 的任意其他凸函数，且其值至少为这些点的 SMT 长度。它关于 $w$ 是凸的（引理~\ref{c4:lem:vertex} 的证明），且在 $(w_*,f)$ 处至少为 (b) 的代价界，而后者为正。因此它在箱的某个顶点处为正，记录失败。在 \cite{c4:KHSHGW} 的表述中，该族是在 $(b,c,d,s,e)$ 上、取 $f=d$ 的箱上核查，并使用四点闭式公式；此时部分~(a) 在 $w_*$ 处给出同样的结论，引理集 $3$ 与~$7$ 即使不要求其非线性条件也如此；闭式公式是凸的。因此，仅使用 \cite{c4:KHSHGW} 的引理，并且无论采用何种划分，两种证书都达不到 $\rho=0.856$；而任何值至少为 $0.856$ 的完整证书，无论哪种，都需要进一步的引理。引理~\ref{c4:lem:x2} 与~\ref{c4:lem:y2} 都在 $(w_*,f=d)$ 处适用，此时 $\Phi>0.06$ 且 $\Psi>0.26$。
+
+\begin{remark}\label{c4:rem:S26}
+\cite{c4:S26} 的划分是用 \cite{c4:KHSHGW} 的生成器、分裂表与引理生成的；在 \cite{c4:S26} 锁定的提交处，这些与我们所使用的提交处的完全相同，而 \cite[第~7 节]{c4:S26} 从生成器的递归细分取得它们对各情形定义域的覆盖。在 $f\ge d$ 的 d\_regular 族中（\cite{c4:KHSHGW} 是在 $(b,c,d,s,e)$ 上取 $f=d$ 的箱上核查该族），上述论证表明：\cite{c4:S26} 中在其所报告的 $0.856$ 与 $0.860$ 值处通过的那些记录，没有任何一条的箱能包含 $w_*$。因此，无论是否加上本文给出的 \cite{c4:KHSHGW} 引理之证明，这些划分在这些值处都不是完整的证书。
+\end{remark}
+
+\section{形式化证明}\label{c4:sec:lean}
+
+定理~\ref{c4:thm:main} 的两个形式化证明（在 Lean~4 \cite{c4:Lean4} 与 Mathlib \cite{c4:Mathlib} 中）都把下面的陈述 (H1)--(H3) 作为假设。在形式化陈述中，平面上的点是一个复数。一个有限线段集连接集合 $V$，是指 $V$ 中任意两点都可由以这些线段为边的图中的一条路连接；而 $\LM(V)$ 与 $\LS(V)$ 分别是连接 $V$ 的有限线段集的总长度的下确界，对 $\LM$ 要求线段的端点在 $V$ 中，对 $\LS$ 则允许任意端点。这些就是第~\ref{c4:sec:intro}~节中的长度：最小生成树或 SMT 的边构成这样的集合，而这样的集合中的线段构成包含 $V$ 的网络。构型采用坐标~\eqref{c4:eq:coords}，分裂则是 \cite{c4:KHSHGW} 的表中条目、采用核查器所用的数值形式，由仓库中的一个程序从表中生成。
+
+定理 \lean{S43.Final.steiner_ratio_ge} 断言：对每个满足下述三条假设的关系 $\mathcal R$，对所有有限点集 $V$，有 $\RHO\,\LM(V)\le\LS(V)$。对于定理~\ref{c4:thm:main}，$\mathcal R(w,E,F)$ 表示：某个至少有五个端点、按引理~\ref{c4:lem:coords} 放置的满 SMT 包含两种类型之一的、参数为 $w$ 的构型，其隐藏端点（第~\ref{c4:sec:chains}~节）为 $E$ 与 $F$；在 d\_regular 中，未使用的坐标 $u$ 与 $v$ 为 $0$。令 $\rho=2141/2500$。
+\begin{enumerate}[label=(H\arabic*),leftmargin=*]
+\item 若 $\mathcal R(w,E,F)$，则第~\ref{c4:sec:bound}~节中的下列每个界在其条件于 $w$ 处成立时都成立：引理集 $0$、$1$、$2$ 与~$8$ 对 $|AE|$ 的界；引理集~$5$ 对 $|AE|$、d\_regular 中对 $|DE|$、d\_steiner 中对 $|UE|$ 与 $|VE|$ 的界，条件为引理~\ref{c4:lem:L5} 的条件或引理~\ref{c4:lem:x2} 的条件；d\_regular 中的 $|DF|\le\max(|DZ|,|DQ|)$，条件为 $f\le d$ 或 $\Psi>0$；以及 d\_steiner 中的 $|VF|\le\max(|VY|,|VZ|,|VQ|)$，条件为 $f\le d$。
+\item 若 $\mathcal R(w,E,F)$，则 $w$ 位于其构型类型的定义域内：所有坐标非负，d\_regular 中 $u=v=0$，d\_steiner 中 $\max(u,v)\le\max(b,1)$。
+\item 若对每个满足 $\mathcal R(w,E,F)$ 的 $(w,E,F)$，其构型类型的表中都有某个条目满足 $\rho L(t^*)+\LS(S^+)-L(S^-)\le0$，其中 $\LS(S^+)$ 是 $S^+$ 所连接点的 SMT 长度，且 $t^*$ 中位于 $E$ 或 $F$ 处的每条边都是表~\ref{c4:tab:lemmas} 中的边并按真实长度计，则对每个有限集 $V$ 都有 $\rho\LM(V)\le\LS(V)$。
+\end{enumerate}
+在 Lean 文件中，这些假设分别称为 \lean{HTrap}、\lean{HDomain} 与 \lean{HDuHwang}。对于上述关系，(H1) 由引理~\ref{c4:lem:L0}--\ref{c4:lem:Y}、\ref{c4:lem:x2} 与~\ref{c4:lem:y2} 成立，(H2) 由引理~\ref{c4:lem:coords} 成立。假设 (H3) 依赖于 Du 与 Hwang 的分裂引理（引理~\ref{c4:lem:dh}）、归约到满树以及到带坐标的两种构型（引理~\ref{c4:lem:nonfull}--\ref{c4:lem:coords}）、隐藏端点的定义（第~\ref{c4:sec:chains}~节）、至多四点集合的情形（第~\ref{c4:sec:small}~节，其中用到 Pollak 定理）、第~\ref{c4:sec:tables}~节中对表中每个条目都是分裂的核查以及把表转写为数值形式，还有定理~\ref{c4:thm:main} 证明中的归纳。在形式化证明中，所有这些都作为假设；在本文中，它们是在纸上证明的，只有表的核查与转写由程序完成。
+
+定理 \lean{S43.Final.certificate} 不使用 (H1)--(H3) 中的任何一个。对两种构型类型中的每一种以及其定义域中的每个点 $w$，它给出表中的一个条目和一个引理集，使得 $t^*$ 中位于 $E$ 与 $F$ 处的边在 $w$ 处满足该引理集的条件，并且 $\rho L(t^*)+\LS(S^+)-L(S^-)\le0$，其中这些边按该引理集的界计。它与 (H1)--(H3) 合起来蕴含 \lean{steiner_ratio_ge}。
+
+证书定理是这样证明的：对证书运行用 Lean 编写的核查程序，在第一个证明中作为编译代码运行，在第二个证明中在 Lean 的内核中运行；第~\ref{c4:app:lean}~节 描述了这两个程序及其可信基（trusted base）。
+
+\section*{结语}
+第~\ref{c4:sec:cap}~节说明了隐藏端点位置的估计如何限制该方法；借助引理~\ref{c4:lem:x2} 与~\ref{c4:lem:y2}，该方法达到 $2141/2500$。我们不知道这些引理允许的最大值，也不知道这类估计能否使该方法接近 $\sqrt3/2$。
+
+\section{形式化证明的核查程序}\label{c4:app:lean}
+
+\subsection{以编译代码运行的核查}\label{c4:app:compiled}
+第一个证明的核查程序遵循第~\ref{c4:sec:check}~节的核查器，但用区间代替球，这些区间的端点是具有 $100$ 个二进制小数位的二进有理数（dyadic rational），并向外舍入。它用显式网络的长度界定 $\LS(S^+)$：两个点时用线段；三个点时用两条边的路，或用一个星形，其中心在浮点下计算并舍入到坐标为 $2^{-40}$ 倍数的点；四个点时用第~\ref{c4:sec:check}~节的网络，其中两个 Steiner 点以同样的方式得到。同样的网络也给出 $\Psi$ 的下界。与核查器（第~\ref{c4:sec:check}~节）一样，这些网络连接其各点；因此它们的长度是 $\LS(S^+)$ 的上界。一个族的数据以深度优先次序的编码序列描述其树（第~\ref{c4:sec:families}~节）：每个内部箱沿其分裂的坐标，以及每个叶的分裂与引理集。程序从根和编码重新计算每个箱，并核查每个叶，因此定义域被已核查箱覆盖是形式化证明的一部分。Lean 中的一个证明表明：若程序接受四个族的数据，则每种构型类型的定义域中每个点都落在一个被接受的箱中，且不等式在那里成立。该证明包含区间运算的包含性质、引理~\ref{c4:lem:vertex} 的凸性论证、引理~\ref{c4:lem:unbounded} 与~\ref{c4:lem:ext} 关于无界箱及 $f\ge d$ 的论证，以及各定义域被树的箱覆盖。
+
+数据仅以字符串常量的形式进入证明，在构建时从数据文件中读入；正确性证明对每个字符串都成立；因此数据文件无需被信任。断言程序接受各叶的定理由 \lean{native_decide} 证明，它把程序作为编译代码求值。因此可信基包括 Lean 编译器及其编译代码解释器、它所使用的 C 编译器、Lean 运行时，以及程序所调用的 Lean 核心库的已编译函数。除标准公理 \lean{propext}、\lean{Classical.choice} 与 \lean{Quot.sound} 外，定理 \lean{steiner_ratio_ge} 还依赖于更多公理，每个编译核查对应一条，各自断言该核查返回真。编译核查所求值的定义，没有任何一个以 \lean{implemented_by}、\lean{extern}、\lean{unsafe}、\lean{opaque} 或 \lean{partial} 声明。
+
+不带数据的模块以及一个小型测试用例——即 $f\ge d$ 的 d\_regular 在 $\rho=4/5$ 处的完整证书（$427$ 条记录）——可以在单台机器上构建，而该测试用例经刻意改动的版本会被拒绝。\AUDITTEXT{} Lean 文件位于仓库的目录 \file{lean/} 中。数据文件位于归档中，而 \file{lean/tools/} 中的程序由证书文件重新生成它们。
+
+\subsection{内核检验的证明}\label{c4:sec:leank}
+第二个证明以相同的形式假设 (H1)--(H3)：其最终定理 \lean{S43K.Final.steiner_ratio_ge} 与 \lean{steiner_ratio_ge} 陈述相同，其证书定理 \lean{S43K.Final.certificate} 与 \lean{certificate} 陈述相同。它复用第一个证明中定义网络、箱、表与四个族的文件，以及关于凸性论证、网络的包含性质、无界箱论证和定义域覆盖的证明。核查程序以及“其接受蕴含证书定理”的证明是新的。
+
+新程序在相同的箱上以相同的区间核查相同的不等式，这些区间的端点是 $2^{-100}$ 的倍数；但它把每个端点存储为平移 $2^{256}$ 后的自然数，以便内核用其内置的自然数算术求值。Lean 证明表明，每一步运算都返回与第一个程序相同的区间，平方根除外；对于平方根，另有一个证明表明其区间包含精确值。这些证明要求自然数的减法不能在零处截断；为确保这一点，程序拒绝每个有限箱端点不小于 $2^{26}$ 的记录，这界定了所有中间值。显式网络的各点由程序在每个箱的顶点处计算，使用精确算术中的 Torricelli 构造与 Melzak 构造代替浮点迭代，并舍入到 $2^{-40}$ 的倍数。与第一个证明一样，该计算的正确性无需证明。
+
+对每条记录，都有一个定理断言程序接受它，并由 \lean{decide +kernel} 证明，从而由内核求值该程序。与第一个证明一样，箱由树的编码重新计算，每一族的记录按该树的顺序取用。每个生成的模块保存一段连续记录，并导出单个定理：其记录把沿树的遍历从一个待处理箱列表推进到下一个。更多生成的模块对每一族把这些定理串联起来，最后一个模块由这四条链导出两个定理。分裂的单调坐标以及对两张表的读取（第一个证明也作为编译代码核查它们）同样在内核中判定。这两个定理只使用公理 \lean{propext}、\lean{Classical.choice} 与 \lean{Quot.sound}，而本证明的可信基是 Lean 的内核，包括内核对自然数的内置算术。仓库描述了在其他机器上重建该证明。本证明的 Lean 文件（用于相同版本的 Lean 与 Mathlib）及其模块生成器（由第一个证明的数据文件生成这些模块）位于仓库的目录 \lean{lean_kernel/} 中。
+
+\section*{数据可用性}
+{\sloppy 证书文件（四个族的记录与树，未压缩时 $94{,}104{,}688{,}256$ 字节）、用 xz 压缩后的版本、形式化证明的数据文件，以及未压缩文件的 SHA-256 校验和，归档于 \href{https://doi.org/\SUPPDOI}{doi:\SUPPDOI}。核查器、覆盖程序、分裂表、生成器、所有运行的日志、对照运行、构建命令、第~\ref{c4:sec:cap}~节的程序以及第~\ref{c4:sec:lean}~节的 Lean 文件（针对 Lean~\texttt{\LEANVERSION} 与 Mathlib 提交 \texttt{\MATHLIBCOMMIT}）可在 \url{\REPOURL} 获得，该仓库的一个副本也位于归档中。为内核检验的证明生成的模块没有归档，因为 \lean{lean_kernel/} 中的一个程序由数据文件生成它们；归档 \lean{lean_kernel_lists.tar.xz} 大小为 $63{,}906{,}192$ 字节，保存了这些模块以及由它们编译得到的文件的 SHA-256 哈希，以便逐文件比较重建结果。生成器、分裂表以及分裂的公式取自或派生自 \cite{c4:KHSHGW} 的代码；该代码以 MIT 许可证发布，版权所有 (c) 2025--2026 Yisi Ke 与 Yankai Shu；许可证文本随这些文件提供。\par}

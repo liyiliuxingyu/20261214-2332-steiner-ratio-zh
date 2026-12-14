@@ -1,0 +1,41 @@
+% 第 2 章：Ivanov--Tuzhilin, Du--Hwang Characteristic Area: Catch-22
+% 源文：arXiv:1402.6079v1
+
+由于 W.~Wu 与 J.~Zhong 的论文~\cite{c2:WuZhong}，我们不得不再次撰文讨论 D.~Z.~Du 与 F.~K.~Hwang 求解 Gilbert--Pollak Steiner 比猜想的方法。回顾众多作者的一系列论文（参见~\cite{c2:ITAlg} 中的参考文献）可以清楚看到，D.~Z.~Du 与 F.~K.~Hwang 在 1990 年提出的证明含有严重缺口。这些缺口源于所谓「最小 Steiner 树的特征面积」这一概念，该概念最初只是非形式地引入的。许多作者曾试图通过给出形式定义来填补这些缺口，但都失败了，因为所得到的对象必须同时具有若干彼此矛盾的性质。而论文~\cite{c2:WuZhong} 再次遇到了同样的问题，并含有同样的错误，因此我们决定在这篇短文中说明两个主要缺口。
+
+回忆一下（详见~\cite{c2:ITCRCbook}）：连接欧几里得平面中有限点集 $M$ 的 Steiner 最小树 $G$ 是一棵平面树，其边为直线段，各边在顶点处相交成至少 $120^\circ$ 的角。此外，我们总可以假定所有度数为 $1$ 与 $2$ 的顶点都属于 $M$。若一棵这样的树不含度数为 $2$ 的顶点，且 $M$ 恰好等于其度数为 $1$ 的顶点之集，则称它为\emph{满}树。每一棵 Steiner 最小树都可以表示为其所谓\emph{满分量}的并，即极大的子树，其中每一棵都是连接 $M$ 的相应子集的满 Steiner 最小树。这些分量彼此只在 $M$ 中的点相交，这些点是 $G$ 中度数为 $2$ 或 $3$ 的顶点。
+
+连接平面中有限点集 $M$ 的 Steiner 最小树 $G$ 的特征面积，其想法如下：我们沿 $G$「环绕」一周，并把 $M$ 中相邻的点用直线段连接起来。在 $G$ 为满 Steiner 树且 $n=|M|\le 5$ 的简单情形下，容易看出所得多边形以 $M$ 为顶点集，并包含 $G$。这个多边形就被称为 $G$ 的特征面积。Du--Hwang 方法的主要思想是：只考虑位于特征面积之内的生成树（\emph{内生成树}），构造边界点集连同特征面积的形变，使其达到某个最优构型，并通过控制最小内生成树的行为来得到所需估计。因此，若要继续推进，就必须把特征面积的概念推广到任意 $n$ 以及非满 Steiner 树的情形。
+
+满 Steiner 树在顶点数任意时的情形已由若干作者讨论过，其中包括 D.~Z.~Du~\cite{c2:Du}。所得的结论如下：可以定义由一族三角形粘合而成的浸入平面多边形，使其满足特征面积所需的一切性质。一般说来，这样的浸入多边形有若干个；但这种非唯一性困难是可以克服的，相关讨论见~\cite{c2:ITIzv} 与~\cite{c2:Du}。
+
+主要的困难出现在考虑非满 Steiner 树的时候。为了推进 Du--Hwang 方案，我们需要特征面积具有以下两条性质：
+\begin{itemize}
+\item 最小内生成树的长度关于点集 $M$ 的形变是连续的；
+\item 特征面积的单调性，即整棵树的特征面积必须包含其任一分量的特征面积。
+\end{itemize}
+
+连续性问题曾在~\cite{c2:ITLup}、\cite{c2:deWet1}、\cite{c2:ITIzv} 中提及，并在~\cite{c2:IKMS} 中有详细描述。具体说来，如果非满 Steiner 树的特征面积定义为它各满分量的特征面积之并，那么最小内生成树的长度就不再连续，例子见图~\ref{c2:fig:cd1}。事实上，图~\ref{c2:fig:cd1} 左部画出了一棵满 Steiner 树唯一的特征面积（一个嵌入平面多边形），最小内生成树用粗（蓝色）折线表示。现在让我们形变边界点集，把上方那个点沿着树的入边移动。该树变成非满树，特征面积跳跃式地变成两个满分量的特征面积之并，而粗内生成树最下方的一条边对于新的特征面积而言不再位于内部，见图~\ref{c2:fig:cd1} 右部。新的最小内生成树同样用粗折线表示。于是，最小内生成树的长度也跳跃式地变化。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.43\linewidth]{figs/iv/chardom1a.pdf}\hfill
+\includegraphics[width=0.43\linewidth]{figs/iv/chardom1b.pdf}
+\caption{\textbf{左：}满 Steiner 树的特征面积及相应的最小内生成树；\textbf{右：}非满树的特征面积及新的最小内生成树。}
+\label{c2:fig:cd1}
+\end{figure}
+
+克服这一困难的自然办法，是把非满 Steiner 树的特征面积定义为满树特征面积的极限，即用连续性来定义。但这种做法会导致特征面积的\emph{非单调}行为。这一非单调性效应曾在~\cite{c2:ITIzv} 中提及。在图~\ref{c2:fig:cd2} 左部，画出了一棵满 Steiner 树的特征面积。按图~\ref{c2:fig:cd2} 中部所示形变边界点集（最左下方的竖直边已经退化）。图中也画出了极限的特征面积。所得的非满 Steiner 树分解为两个满分量，而较大分量的特征面积既包含较小分量的特征面积，也包含初始非满 Steiner 树的特征面积，见图~\ref{c2:fig:cd2} 右部。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.31\linewidth]{figs/iv/chardom2.pdf}\hfill
+\includegraphics[width=0.31\linewidth]{figs/iv/chardom2a.pdf}\hfill
+\includegraphics[width=0.31\linewidth]{figs/iv/chardom2b.pdf}
+\caption{\textbf{左：}满 Steiner 树的特征面积；\textbf{中：}极限特征面积；\textbf{右：}两个满分量的特征面积，分别为粗（蓝色）多边形与小的（绿色）三角形。}
+\label{c2:fig:cd2}
+\end{figure}
+
+请注意，单调性在 Du--Hwang 方法中是一条关键性质，因为要把 Steiner 比的估计归约到满 Steiner 最小树的情形，必须用到它。W.~Wu 与 J.~Zhong~\cite{c2:WuZhong} 也使用了单调性论证（他们需要最小内生成树之并为合并后边界点集的内生成树，见其第 3 节情形 3），但他们只考虑了一个五边形的例子，而在该例中 Du--Hwang 构造恰好是有效的。
+
+最后，让我们提一下~\cite{c2:deWet1} 与~\cite{c2:K} 的工作：它们确定了 Du--Hwang 方法能够正确适用的最大点数。由此得到了 Gilbert--Pollack 猜想在七点与八点情形下的新证明。但在一般情形下，我们仍需要寻找新的思想与构造；其中一些讨论见~\cite{c2:ITGromov}。

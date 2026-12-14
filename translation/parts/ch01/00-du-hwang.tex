@@ -1,0 +1,249 @@
+% 第 1 章：Du--Hwang 1990, The Steiner ratio conjecture of Gilbert and Pollak is true
+% 源文：PNAS 87(23):9464--9466；据 PMC 扫描页逐页转写翻译
+
+\begin{abstract}
+设 $P$ 是欧几里得平面中的 $n$ 个点之集。令 $L_s(P)$ 与 $L_m(P)$ 分别表示 $P$ 上 Steiner 最小树与最小生成树的长度。1968 年，Gilbert 与 Pollak 猜想：对任意 $P$，有
+\[
+L_s(P)\ge \frac{\sqrt3}{2}L_m(P).
+\]
+本文给出该猜想的一个压缩证明。
+\end{abstract}
+
+\bigskip
+\noindent\textbf{关键词：}Steiner 最小树／最小生成树／极大极小／凸性。
+
+\section{引言}
+
+考虑欧几里得平面中的 $n$ 个点之集 $P$。连接 $P$ 的一条最短网络必是一棵树，称为\emph{Steiner 最小树}，记为 $\mathrm{SMT}(P)$。$\mathrm{SMT}(P)$ 可以含有不在 $P$ 中的顶点，这样的顶点称为\emph{Steiner 点}；而 $P$ 中的顶点称为\emph{正则点}。计算 $\mathrm{SMT}(P)$ 已被证明是 NP 困难问题~(1)。因此，研究近似解是有价值的。$P$ 上的一棵生成树就是顶点集为 $P$ 的一棵树。$P$ 上最短的生成树称为 $P$ 上的\emph{最小生成树}，记为 $\mathrm{MST}(P)$。\emph{Steiner 比}定义为
+\[
+\rho=\inf_P\{L_s(P)/L_m(P)\},
+\]
+其中 $L_s(P)$ 与 $L_m(P)$ 分别是 $\mathrm{SMT}(P)$ 与 $\mathrm{MST}(P)$ 的长度。由于计算 $\mathrm{MST}(P)$ 很快，$\mathrm{MST}(P)$ 可以用作 $\mathrm{SMT}(P)$ 的近似解；此时，Steiner 比是衡量该近似性能的一个指标。Gilbert 与 Pollak~(2) 猜想 $\rho=\sqrt3/2$，并对 $n=3$ 验证了它。随后，Pollak~(3) 对 $n=4$、Du 等人~(4) 对 $n=5$、Rubinstein 与 Thomas~(5) 对 $n=6$ 验证了该猜想。另一方面，对一般 $n$，$\rho$ 的下界已从 $0.5$（Moore，见文献~(2) 的报道）提高到 Graham 与 Hwang~(6) 的 $0.57$、Chung 与 Hwang~(7) 的 $0.74$、Du 与 Hwang~(8) 的 $0.8$，以及 Chung 与 Graham~(9) 的 $0.824$。无论是在小 $n$ 的精确结果方面，还是在一般 $n$ 的下界方面，进一步进展的缺乏都是由于计算量迅速增长造成的。本文将证明 $\rho=\sqrt3/2$，且不需要太多计算。关于 SMT 的一般性参考文献，我们引用 Hwang 与 Richards~(10) 最近的综述。
+
+众所周知~(2)，$\mathrm{SMT}(P)$ 必须满足以下条件：
+\begin{enumerate}[label=(\roman*)]
+\item 所有叶都是正则点。
+\item 任意两条边相交的角度至少为 $120^\circ$。
+\item 每个 Steiner 点的度恰好为 $3$。
+\end{enumerate}
+条件 (ii) 与 (iii) 合起来蕴含：每个 Steiner 点恰好关联三条边；其中任意两条必相交成 $120^\circ$ 角。
+
+连接 $P$ 且满足条件 (i)--(iii) 的树称为 \emph{Steiner 树}（ST）。注意，我们对 ST 的定义允许两条边交叉。其\emph{拓扑}（即网络的带标号图结构）称为 \emph{Steiner 拓扑}。$n$ 个点的 ST 至多含有 $n-2$ 个 Steiner 点~(2)。若一棵 ST 恰有 $n-2$ 个 Steiner 点，则称它为\emph{满} ST，其拓扑称为\emph{满拓扑}。任意 ST 都可以分解为若干满 ST 的边不相交之并。因此，只需对满 ST 证明 Steiner 比猜想。
+
+我们对 Steiner 比猜想的证明表明：ST 的一个凸性将推出，在 Steiner 比取到值的点集处，MST 拓扑之集具有极大性；这又推出，只需考虑位于等边三角形格上的点集。
+
+\section{一个极大极小问题}
+\label{c1:sec:maximin}
+
+一棵满 ST $T$ 可由其满拓扑 $t$ 以及 $T$ 的 $2n-3$ 条边长确定。不失一般性，我们可以把 $T$ 的长度 $l(T)$ 归一化为 $\sqrt3/2$。令 $x$ 表示由 $2n-3$ 个非负数组成且和为 $1$ 的向量，令 $X$ 表示所有这样的 $x$ 之集。通常，$T$ 中每条边的长度都应为正；但我们将允许它们为零，以便紧集 $X$ 中的每个 $x$ 都可由 $t$ 实现。我们用 $t(x)$ 表示 $T$。当 $x$ 含有某些零分量时，$t(x)$ 可以看作 $t(y)$ 当 $y\to x$ 时的极限，其中 $t(y)$ 的各边长度均为正。令 $P(t;x)$ 表示 $t(x)$ 的正则点之集，$L_t(x)$ 表示 $P(t;x)$ 的一棵 MST 的长度。注意，$P(t;x)$ 只在刚体运动的意义下确定。对一个生成树拓扑 $s$，令 $s(t;x)$ 表示 $P(t;x)$ 的具有拓扑 $s$ 的生成树。
+
+\begin{lemma}\label{c1:lem1}
+$L_t(x)$ 关于 $x$ 连续。
+\end{lemma}
+\begin{proof}
+$L_t(x)=\min_s l(s(t;x))$，其中 $s$ 取遍生成树拓扑。由于每个 $l(s(t;x))$ 都关于 $x$ 连续，其最小值也连续。
+\end{proof}
+
+定义
+\[
+L(t)=\max_x L_t(x).
+\]
+由于 $t$ 只有有限多个，存在某个 $t^*$ 使得
+\[
+L(t^*)=\max_t L(t).
+\]
+于是，证明 Steiner 比猜想等价于证明 $L(t^*)\le 1$。我们对 $n$ 归纳证明 $L(t^*)\le 1$。$n=1,2$ 时证明是平凡的。因此假定 $n\ge 3$。若 $L_{t^*}(x)=L(t^*)$，则称点 $x\in X$ 为\emph{最大点}。下面可以证明这一点。
+
+\begin{lemma}\label{c1:lem2}
+若 $L(t^*)>1$，则最大点是 $X$ 的内点。
+\end{lemma}
+
+注意
+\[
+L(t^*)=\max_{P(t^*;x)}\min_s l(s(t^*;x)).
+\]
+下一节将证明 $l(s(t^*;x))$ 关于 $x$ 是凸的。
+
+\section{凸性}
+\label{c1:sec:convexity}
+
+本节证明该问题的凸性及其重要推论。
+
+\begin{lemma}\label{c1:lem3}
+设 $t$ 是一个满拓扑，$s$ 是一个生成树拓扑。则 $l(s(t;x))$ 关于 $x$ 是凸函数。
+\end{lemma}
+\begin{proof}
+设 $A$ 与 $B$ 是满拓扑 $t$ 的两个正则点。我们首先证明 $A$ 与 $B$ 之间的距离 $d(A,B)$ 是 $x$ 的凸函数。
+
+由于 Steiner 比在 ST 旋转下不变，我们可以假定 ST 的各边有一个固定取向。在 $t(x)$ 中找出连接 $A$ 与 $B$ 的路。设该路有 $k$ 条边，长度分别为 $x_1,\dots,x_k$，方向分别为 $e_1,\dots,e_k$；其中 $e_1,\dots,e_k$ 是按从 $A$ 到 $B$ 的顺序排列的单位向量（由给定取向固定）。容易看出
+\[
+d(A,B)=\|x_1e_1+\cdots+x_ke_k\|,
+\]
+这里 $\|\cdot\|$ 是欧几里得范数，因而是凸的。注意范数内的部分是 $x$ 的线性函数。因此，直接验证可知 $d(A,B)$ 是 $x$ 的凸函数。
+
+由于凸函数之和仍是凸函数，由上述结论立即得到 $l(s(t;x))$ 是 $x$ 的凸函数。
+\end{proof}
+
+令 $M(t;x)$ 表示使 $m(t;x)$ 成为 $P(t;x)$ 的一棵 MST 的拓扑 $m$ 之集。
+
+\begin{lemma}\label{c1:lem4}
+对每个 $x$，存在 $x$ 的一个邻域，使得对该邻域中的任意 $y$，都有 $M(t;y)\subseteq M(t;x)$。
+\end{lemma}
+\begin{proof}
+反设存在收敛到 $x$ 的点列 $\{y_k\}$，使得对每个 $y_k$，都存在一个 MST 拓扑 $m_k\in M(t;y_k)\setminus M(t;x)$。由于生成树拓扑只有有限多个，存在 $\{y_k\}$ 的一个子列 $\{y_{k'}\}$，使得 $y_{k'}$ 有一个 MST 拓扑 $m'$。于是，对每个 $y_{k'}$ 以及每个 $m\in M(t;x)$，都有
+\[
+l(m'(t;y_{k'}))\le l(m(t;y_{k'})).
+\]
+令 $k'\to\infty$，得到 $l(m'(t;x))\le l(m(t;x))$。因此 $m'\in M(t;x)$，矛盾。
+\end{proof}
+
+引理~\ref{c1:lem2} 告诉我们：若 $L(t^*)>1$，则每个最大点都是单纯形 $X$ 的内点。下一个引理利用这一性质，给出最大点的另一条重要性质。
+
+\begin{lemma}\label{c1:lem5}
+设 $x$ 是内点最大点，$y\in X$ 且满足 $M(t^*;x)\subseteq M(t^*;y)$。则 $y$ 也是最大点。
+\end{lemma}
+\begin{proof}
+对任意 $m\in M(t^*;x)$，定义
+\[
+A(m)=\{z\in X:l(m(t^*;z))\le L_{t^*}(x)\}.
+\]
+由引理~\ref{c1:lem4}，$A(m)$ 是凸区域。我们首先断言：所有 $A(m)$（$m\in M(t^*;x)$）之并覆盖 $x$ 的一个邻域。事实上，若这样的并不覆盖 $x$ 的任何邻域，则在 $x$ 的每个邻域中都能找到一点 $z$，使得
+\[
+\min\{l(m(t^*;z)):m\in M(t^*;x)\}>L_{t^*}(x).
+\]
+然而，由引理~\ref{c1:lem4}，我们知道当 $z$ 充分接近 $x$ 时，
+\[
+L_{t^*}(z)=\min\{l(m(t^*;z)):m\in M(t^*;x)\}.
+\]
+于是存在 $z\in X$ 使 $L_{t^*}(z)>L_{t^*}(x)$，这与假设 $L_{t^*}(x)=L(t^*)$ 矛盾。
+
+现在证明 $L_{t^*}(y)=L(t^*)$。反设 $L_{t^*}(y)>L(t^*)$。注意 $M(t^*;x)\subseteq M(t^*;y)$。因此，对每个 $m\in M(t^*;x)$，都有 $l(m(t^*;y))<L_{t^*}(x)$。我们断言：对一切正数 $c$，点 $x+c(x-y)$ 不属于 $A(m)$，对每个 $m\in M(t^*;x)$ 都成立。事实上，若对某个正数 $c$，点 $x+c(x-y)\in A(m)$，则令 $z=x+c(x-y)$；因为 $x$ 是线段 $[y,z]$ 的内点，可以写成
+\[
+x=\lambda y+(1-\lambda)z,\qquad 0<\lambda=\frac{c}{1+c}<1.
+\]
+由引理~\ref{c1:lem3}，有
+\[
+l(m(t^*;x))\le\lambda l(m(t^*;y))+(1-\lambda)l(m(t^*;z))<L_{t^*}(x),
+\]
+这与 $m\in M(t^*;x)$ 矛盾。最后，$x+c(x-y)$（$c>0$）对每个 $m\in M(t^*;x)$ 都不属于 $A(m)$ 这一事实，与所有 $A(m)$ 之并覆盖 $x$ 的一个邻域相矛盾。
+\end{proof}
+
+设 $x$ 是一个最大点。假设 $x$ 可以移动到一个点 $y$，其中 $y$ 是由 $2n-3$ 个非负数组成的向量（不必和为 $1$），使得 $M(t^*;x)\subseteq M(t^*;y)$，且对每个 $m\in M(t^*;x)$ 有 $m(t^*;x)=m(t^*;y)$。我们指出，$y$ 也是最大点。为看出这一点，注意总存在正数 $h$ 使 $hy\in X$。由于
+\[
+M(t^*;hy)=M(t^*;y)\supseteq M(t^*;x),
+\]
+由引理~\ref{c1:lem5}，$hy$ 也是最大点。因此
+\[
+L_{t^*}(x)=L_{t^*}(hy)=h\cdot L_{t^*}(y).
+\]
+于是 $h=1$ 且 $y\in X$。再次使用引理~\ref{c1:lem5}，即知 $y$ 是最大点。下一节中，我们将在一些证明里用到这一注记。
+
+\section{临界结构}
+\label{c1:sec:critical}
+
+我们已经把 Steiner 比猜想转化成一个极大值问题，并证明了最大点的一些重要性质。本节把这些性质翻译回原来的几何问题，从而把问题所涉及的范围归约到一类特殊的点集。
+
+设 $t$ 是一个满拓扑，$x$ 是一个参数向量。用 $\Gamma(t;x)$ 表示 $P(t;x)$ 的所有 MST 之并。下面两个引理由 Rubinstein 与 Thomas~(11) 给出，它们有助于确定 $\Gamma(t;x)$ 的结构。
+
+\begin{lemma}\label{c1:lem6}
+两棵 MST 绝不会交叉；也就是说，边只在顶点处相交。
+\end{lemma}
+
+令 $C(t(x))$ 表示 $P(t;x)$ 的凸包。由引理~\ref{c1:lem6} 可以看出，$\Gamma(t;x)$ 把 $C(t(x))$ 分割成一些较小的区域，每个区域都由一个顶点全为正则点的多边形围成。若这样的多边形是 $\Gamma(t;x)$ 的子图，则称它为 $\Gamma(t;x)$ 的一个\emph{多边形}。
+
+\begin{lemma}\label{c1:lem7}
+$\Gamma(t;x)$ 的每个多边形至少有两条相等的长边（即长度达到最大值的边）。
+\end{lemma}
+
+若 $M(t;x)$ 是极大集，即不存在 $y\in X$ 使 $M(t;x)\subset M(t;y)$，则称 $\Gamma(t;x)$ 是\emph{临界}的。由于 MST 拓扑的数目有限，对任意 $t$，临界 $\Gamma$ 的集合不可能为空。进一步，由引理~\ref{c1:lem5}，必存在一个最大点 $x$，使得 $\Gamma(t^*;x)$ 是临界的。当 $t$ 是满拓扑时，顶点集 $P(t;x)$ 由 $2n-3$ 条边长确定。若一条边的长度可以在其余所有边长保持不变的条件下改变，则称这条边是\emph{独立}的。
+
+\begin{lemma}\label{c1:lem8}
+假设 $L(t^*)>1$，且 $C(t^*(x))$ 的任意三角剖分中的所有边都是独立的。则 $\Gamma(t^*;x)$ 为临界，仅当它把 $C(t^*(x))$ 恰好划分为 $n-2$ 个等边三角形。
+\end{lemma}
+\begin{proof}
+我们证明：若出现下列情况之一，则 $\Gamma(t^*;x)$ 不可能是临界的：
+\begin{enumerate}[label=(\roman*)]
+\item $\Gamma(t^*;x)$ 有一条自由边，即不在 $\Gamma(t^*;x)$ 的任何多边形上的边。
+\item $\Gamma(t^*;x)$ 有一个多于三条边的多边形。
+\item 情况 (i) 与 (ii) 都不出现，但 $\Gamma(t^*;x)$ 有一个不是等边三角形的三角形。
+\end{enumerate}
+
+首先假定 (i) 出现。把 $\Gamma(t^*;x)$ 嵌入到 $C(t^*(x))$ 的一个三角剖分中，可以找到一个包含自由边 $e$ 的三角形。设 $e'$ 是该三角形中不在 $\Gamma(t^*;x)$ 内的一条边，使得在包含 $e$ 的一棵 MST 中，删去 $e$ 并加入 $e'$，将得到另一棵生成树。［这样的 $e'$ 必定存在：若该三角形中只有一条边不在 $\Gamma(t^*;x)$ 内，则这条边必有此性质；若该三角形中有两条边不在 $\Gamma(t^*;x)$ 内，则位于删去 $e$ 后 MST 的两个连通分量之间的那一条满足要求。］显然 $l(e)<l(e')$。现在，我们缩短 $e'$ 的长度，并固定三角剖分中其余所有边的长度。令 $l$ 表示缩短中的 $e'$ 的长度。开始时 $l=l(e')$；结束时 $l=l(e)<l(e')$。对每个 $l$，用 $P(l)$ 表示相应的正则点集。于是 $P(l(e'))=P(t^*;x)$。考虑所有满足下述条件的 $l\in[l(e),l(e')]$ 之集 $L$：存在最大点 $y=y(l)$ 使得 $P(l)=P(t^*;y)$。由于最大点之集是闭集且包含点 $x$，$L$ 是非空闭集。因此，$L$ 中存在最小元 $l^*$。设 $P(t^*;y)=P(l^*)$。由于 $x$ 与 $y$ 都是最大点，$P(t^*;x)$ 的一棵 MST 的长度等于 $P(t^*;y)$ 的一棵 MST 的长度。此外，由于缩短 $e'$ 不影响 $\Gamma(t^*;x)$ 中任何边的长度，有 $M(t^*;x)\subseteq M(t^*;y)$。假设 $M(t^*;y)=M(t^*;x)$。显然 $l^*\ne l(e)$，因为当 $l^*=l(e)$ 时，删去 $e$ 并加入 $e'$ 会多得到一棵 MST。由引理~\ref{c1:lem2}，$y$ 没有零分量。这意味着存在 $l^*$ 的一个邻域，使得对该邻域中的 $l$，点集 $P(l)$ 存在拓扑为 $t$ 的满 ST。于是存在 $l<l^*$ 以及某个长度向量 $z$，使得 $P(l)=P(t^*;z)$。由引理~\ref{c1:lem4}，存在 $y$ 的一个邻域，使得对其中的 $y'$ 有 $M(t;y')\subseteq M(t;y)$。因此可以选取 $z$ 同时满足 $M(t;z)\subseteq M(t;y)$。注意，对任意 $m,m'\in M(t;x)$，有 $l(m(t;z))=l(m'(t;z))$，且 $M(t;y)=M(t;x)$。由此可得 $M(t;z)=M(t;x)$。由第~\ref{c1:sec:convexity}~节末尾所述注记，$z$ 也是最大点，这与 $l^*$ 的极小性假设矛盾。因此 $M(t^*;x)\subset M(t^*;y)$，从而 $\Gamma(t^*;x)$ 不是临界的。
+
+对其余两种情况 (ii) 与 (iii)，我们可以给出类似的证明：在情况 (ii) 中缩短一条不在 $\Gamma(t^*;x)$ 内的边的长度；在情况 (iii) 中，把 $\Gamma(t^*;x)$ 中所有最短边的长度一致地增加。
+\end{proof}
+
+\section{内生成树}
+\label{c1:sec:inner}
+
+设 $T$ 是一棵满 ST。如果把 $T$ 的每一条边加粗到具有宽度 $\varepsilon$，则 $T$ 成为一个带边界的多边形区域。若两个正则点在边界上相邻，则称它们在 $T$ 中\emph{相邻}。用直线段连接所有相邻的正则点对，所得多边形在平面中可能有边互相交叉。若把这样的多边形看作画在一个螺旋曲面上，则它仍然是简单多边形，没有交叉边。注意所有正则点都在边界上。我们称这个多边形为 $T$ 的\emph{特征面积}。对非满 ST $T$，定义其特征面积为它的各满 Steiner 子树分量的特征面积之并。显然，$T$ 位于其特征面积内部。若一棵生成树位于 $T$ 的特征面积内部，则称它为 $T$ 的\emph{内生成树}。
+
+结果表明，引理~\ref{c1:lem2}--\ref{c1:lem8} 对内生成树仍然成立，而引理~\ref{c1:lem1} 可作为引理~\ref{c1:lem4} 的推论得到（严格的处理将另文发表）。此时 $C(t(x))$ 是 $t(x)$ 的特征面积而不是凸包，而 $\Gamma(t;x)$ 是 $P(t;x)$ 的所有最小内生成树之并。同样，$\Gamma(t;x)$ 把 $C(t(x))$ 分成若干多边形。考虑这些多边形的一个三角剖分。由于所有正则点都在 $C(t(x))$ 的边界上，这些三角形构成一个序列，不会回绕成一个环。我们可以按序列顺序逐个构造这些三角形。于是，当加入一个新三角形时，只有它的一条边已经由前一个三角形固定。其余两条边可以取任意长度，只要满足三角不等式。因此，该三角剖分的所有边都是独立的。由于 $\Gamma(t^*;x)$ 可以嵌入一个三角剖分，$\Gamma(t^*;x)$ 的所有边都是独立的。由引理~\ref{c1:lem8}，我们得到以下结论。
+
+\begin{lemma}\label{c1:lem9}
+若 $L(t^*)>1$，则临界的 $\Gamma(t^*;x)$ 必须把 $C(t^*(x))$ 划分成 $n-2$ 个等边三角形。
+\end{lemma}
+
+我们称这样的临界结构为一个\emph{等边构型}。注意，在无约束的 MST 中，所有边长不必是独立的。因此，最小内生成树这一概念对我们的证明至关重要。
+
+\section{主要结果}
+\label{c1:sec:main}
+
+现在可以证明我们的定理了。
+
+\begin{theorem}\label{c1:thm1}
+对每一棵 ST $T$，都存在一棵内生成树 $N$，使得
+\[
+\frac{l(T)}{l(N)}\ge\frac{\sqrt3}{2}.
+\]
+\end{theorem}
+
+显然，Steiner 比猜想是定理~\ref{c1:thm1} 的推论。
+
+现在，为了推出与 $L(t^*)>1$ 的矛盾，只需证明：对任意具有临界等边构型的 ST $t(x)$，定理~\ref{c1:thm1} 对 $t(x)$ 成立。
+
+注意，一个等边构型包含 $n-2$ 个等边三角形，它们构成一个固定所有正则点的框架。令 $a$ 为该构型中等边三角形的边长。若用边长为 $a$ 的等边三角形把平面划分成一个格，则该等边构型中的所有正则点都可以放在格点上。下面这个引理容易证明。
+
+\begin{lemma}\label{c1:lem10}
+$n$ 个格点的一棵 MST 的长度至少为 $(n-1)a$。对于具有临界等边构型的点集 $P(t;x)$，最小内生成树的长度恰为 $(n-1)a$。
+\end{lemma}
+\begin{proof}
+第一部分是显然的。第二部分直接来自下述事实：任何最小内生成树都是等边构型的一棵 MST。
+\end{proof}
+
+由引理~\ref{c1:lem9} 可以看出，对于具有临界等边构型的点集 $P(t;x)$，每棵最小内生成树都是平面中的一棵 MST。因此，要证明定理~\ref{c1:thm1} 对 $t(x)$ 成立，只需对具有临界等边构型的点集 $P(t;x)$ 验证 Gilbert--Pollak 猜想。
+
+现在我们来研究另一类树。给定三个方向，其中任意两个方向相交成 $120^\circ$ 角；连接给定点集 $P$ 且所有边都平行于这三个方向的一条最短网络，称为 $P$ 上的\emph{最小六边形树}。令 $L_h(P)$ 表示 $P$ 的最小六边形树的长度。注意到每条欧几里得边都可以用两条六边形边代替，长度至多增加到原来的 $\sqrt3/2$ 倍\footnote{译注：原文如此。由下文不等式 $L_s(P)\ge(\sqrt3/2)L_h(P)$ 反推，此处应为 $2/\sqrt3$ 倍。}，J.~Weng 在一项未发表的工作中给出了下面的引理。
+
+\begin{lemma}\label{c1:lem11}
+$L_s(P)\ge(\sqrt3/2)L_h(P)$。
+\end{lemma}
+
+对给定点集 $P$，令 $H(P)$ 表示如下构造的六边形格：过 $P$ 的每个点以及这些直线产生的每个交点，分别作三条平行于等边构型各边的直线。可以证明：
+
+\begin{lemma}\label{c1:lem12}
+存在一棵最小六边形树，它只使用 $H(P)$ 中的线段。
+\end{lemma}
+
+显然，当我们考虑 $P(t;x)$ 上满足引理~\ref{c1:lem12} 性质、且所有线段都平行于等边构型各边的最小六边形树时，它必是一棵 MST。因此我们有
+\[
+L_s(P)\ge(\sqrt3/2)L_h(P)=(\sqrt3/2)(n-1)a=(\sqrt3/2)L_m(P).
+\]
+定理~\ref{c1:thm1} 证毕。
+
+\medskip
+\noindent\textbf{致谢。}感谢审稿人的许多有益意见。D.-Z.~Du 受到离散数学与理论计算机科学中心（美国国家科学基金会科学技术中心，资助号 STC88-09648）以及中国国家自然科学基金的资助。
+
+\begin{thebibliography}{11}
+\bibitem{r1} Garey, M.~R., Graham, R.~L. \& Johnson, D.~S. (1977) \emph{SIAM J. Appl. Math.} \textbf{32}, 835--859.
+\bibitem{r2} Gilbert, E.~N. \& Pollak, H.~O. (1968) \emph{SIAM J. Appl. Math.} \textbf{16}, 1--29.
+\bibitem{r3} Pollak, H.~O. (1978) \emph{J. Combinatorial Theory Ser. A} \textbf{24}, 278--295.
+\bibitem{r4} Du, D.-Z., Hwang, F.~K. \& Yao, E.~N. (1985) \emph{J. Combinatorial Theory Ser. A} \textbf{35}, 396--400.
+\bibitem{r5} Rubinstein, J.~H. \& Thomas, D.~A. (1991) \emph{J. Combinatorial Theory Ser. A}, in press.
+\bibitem{r6} Graham, R.~L. \& Hwang, F.~K. (1976) \emph{Bull. Inst. Math. Acad. Sinica} \textbf{4}, 177--182.
+\bibitem{r7} Chung, F.~R.~K. \& Hwang, F.~K. (1978) \emph{SIAM J. Appl. Math.} \textbf{34}, 27--36.
+\bibitem{r8} Du, D.-Z. \& Hwang, F.~K. (1983) \emph{Trans. Am. Math. Soc.} \textbf{278}, 137--148.
+\bibitem{r9} Chung, F.~R.~K. \& Graham, R.~L. (1985) \emph{Ann. N.Y. Acad. Sci.} \textbf{440}, 328--346.
+\bibitem{r10} Hwang, F.~K. \& Richards, D.~S. (1991) \emph{Networks}, in press.
+\bibitem{r11} Rubinstein, J.~H. \& Thomas, D.~A. (1991) \emph{Ann. Oper. Res.}, in press.
+\end{thebibliography}

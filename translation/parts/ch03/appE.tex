@@ -1,0 +1,247 @@
+\section{算法与实现细节}
+
+\subsection{奖励模型的详细算法}
+\label{c3:sec:appendix_reward_model_alg_detail}
+本节给出奖励模型核心算法的详细伪代码与完整说明。给定一组验证函数 $\mathcal{F}$，该算法判定基于 $\mathcal{F}$ 能否得到 $\rho$。
+
+\begin{algorithm}[H]
+\caption{可行性预言机}
+\label{c3:alg:region_partitioning}
+\begin{algorithmic}[1]
+\REQUIRE 函数集合 $\mathcal{F}\subset \mathcal{F}_{\text{ver}}$、参数 $\rho$。
+\ENSURE 若 $\rho$ 基于验证函数 $\mathcal{F}$ 可行，则返回 \textbf{True}；否则返回 \textbf{False}。
+\STATE \textit{以覆盖空间的 $2^n$ 个区域初始化}
+\STATE \textbf{初始化：} $Q \leftarrow \{ \prod_{i=1}^n I_i \mid I_i \in \{[0, 1], [1, +\infty)\} \}$
+\WHILE{$Q$ 非空}
+    \IF{迭代次数超过阈值}
+        \RETURN \textbf{False}
+    \ENDIF
+    \STATE 从 $Q$ 中取出区域 $B = \prod_{i=1}^n [l_i, r_i]$，其中 $B \cap \text{Domain} \neq \emptyset$。定义 $I_{\infty} \leftarrow \{ i \mid r_i = +\infty \}$ 与 $V \leftarrow \text{Vertices}(B)$，置 $verified\gets\textbf{False}$。
+    \FOR{$F \in \mathcal{F}$}
+        \STATE \textit{检查单调性条件}
+        \IF{$F$ 关于所有 $i \in I_{\infty}$ 单调递减}
+            \IF{$\max_{v \in V} F(v, \rho) \le 0$}
+                \STATE $verified \leftarrow \textbf{True}$
+            \ENDIF
+        \ENDIF
+    \ENDFOR
+    \IF{\textbf{not} $verified$}
+        \STATE $k^* \leftarrow \displaystyle\argmax_{i} \left( \text{若 } i \in I_\infty \text{ 则 } 1/l_i \text{ 否则 } r_i - l_i \right)$
+        \STATE $m \leftarrow \text{若 } k^* \in I_\infty \text{ 则 } 2 \cdot l_{k^*} \text{ 否则 } (l_{k^*} + r_{k^*}) / 2$
+        \STATE 沿维度 $k^*$ 在 $m$ 处将 $B$ 分裂为子区域 $B_{left}$ 与 $B_{right}$
+        \STATE 将 $B_{left}$ 与 $B_{right}$ 压入 $Q$
+    \ENDIF
+\ENDWHILE
+\RETURN \textbf{True}
+\end{algorithmic}
+\end{algorithm}
+
+该算法递归地将 $\mathcal{W}$ 划分为超矩形，并通过以下步骤证明每个区域都被某个验证函数覆盖：
+
+\begin{enumerate}[topsep=0pt,leftmargin=10pt]\setlength{\itemsep}{0pt}\item \textbf{区域划分的初始化。} 我们维护由划分搜索空间的超矩形构成的队列 $Q$。我们用基本卦限划分初始化 $Q$，以确保初始划分覆盖整个无界空间 $\mathcal{W}$。
+
+\item \textbf{无界区域的单调性检查。}（第 10 行）为处理延伸到 $+\infty$ 的区域，我们验证验证函数 $f$ 沿无界维度单调非增。这确保最大值在有限的下界处取得。单调性检查的实现细节见第~\ref{c3:sec:appendix_mono_check_detail}~节。
+
+\item \textbf{有界区域的可行性验证。}（第 11 行）对于有限顶点，我们应用顶点最大值性质。通过在所有顶点处验证 $f(\vw)\le 0$，我们在数学上保证该不等式对区域内的每个点 $\vw$ 均成立。
+
+\item \textbf{通过细分进行细化。}（第 16--21 行）未验证的区域沿最长边所在的维度细分。对于无界维度 $[l, +\infty)$，我们定义“逻辑长度”为 $1/l$，并采用\textit{几何倍增策略}，将该区间划分为有界段 $[l, 2l]$ 与剩余的无界尾部 $[2l, +\infty)$。这一递归过程持续进行，直至整个空间被覆盖，不留下未验证的间隙。
+\end{enumerate}
+
+\subsection{单调性验证算法}
+\label{c3:sec:appendix_mono_check_detail}
+定理~\ref{c3:thm:vertex_max} 的顶点检查策略不能直接应用于无界参数区域。为处理这一情形，我们必须先验证函数沿任何无界维度的单调性，从而将问题归约到有界定义域上的问题。基于第~\ref{c3:sec:appendix_monotonicity}~节 中的引理（引理~\ref{c3:lemma:path_deriv}、\ref{c3:lemma:smt_deriv} 与 \ref{c3:lemma:smt_deriv_f}），我们定义验证 $\frac{\partial F}{\partial x} \le 0$ 的过程，见算法~\ref{c3:alg:mono_check}。
+
+\begin{algorithm}[H]
+\caption{单调性检查过程}
+\label{c3:alg:mono_check}
+\begin{algorithmic}[1]
+\REQUIRE 分裂 $\tau = (V^*, S^-, S^+, t^*)$、长度参数为 $x$ 的边 $e$
+\ENSURE 若能保证 $\frac{\partial F_{\tau}}{\partial x} \le 0$，则返回 \textbf{True}；否则返回 \textbf{False}
+\STATE \textit{1. 被移除结构 $S^-$ 的贡献（负项）}
+\STATE $\delta_{S^-} \leftarrow \mathbb{I}(e \in S^-)$
+\STATE \textit{2. 连接图 $t^*$ 的贡献（正项）}
+\STATE $N_{t^*} \leftarrow \sum_{(u, v) \in t^*} \mathbb{I}(e \text{ 位于 } u \text{ 与 } v \text{ 之间的路径上})$
+\STATE \textit{3. 分量 $S^+$ 的贡献（正项）}
+\STATE $\delta_{S^+} \leftarrow 0$
+\FOR{$S^+$ 中每一对不同的端点 $(u, v)$}
+    \IF{$e$ 位于 $u$ 与 $v$ 之间的路径上}
+        \STATE $\delta_{S^+} \leftarrow 1$
+    \ENDIF
+\ENDFOR
+\STATE \textit{验证逻辑}
+\IF{$\delta_{S^-} + N_{t^*} + \delta_{S^+} = 0$}
+    \RETURN \textbf{True} \hfill \textit{变量 $x$ 未出现在 $F$ 中}
+\ENDIF
+\IF{$N_{t^*} + \delta_{S^+} \le 1\wedge \delta_{S^-}=1$}
+    \RETURN \textbf{True}
+\ELSE
+    \RETURN \textbf{False}
+\ENDIF
+\end{algorithmic}
+\end{algorithm}
+
+这里，$\delta_{S^-}$ 表示 $e$ 是否属于 $S^-$，$N_{t^*}$ 是引理~\ref{c3:lemma:path_deriv} 中的上界，$\delta_{S^+}$ 表示 $e$ 是否位于 $S^+$ 中某对不同的端点之间的路径上。随后将这些量组合起来，以确认是否保证 $\frac{\partial F}{\partial x}\le 0$。
+
+\begin{proposition}[算法~\ref{c3:alg:mono_check} 的正确性]
+\label{c3:prop:mono_check_correctness}
+    假设以下二者之一成立：
+    \begin{enumerate}[topsep=0pt]\setlength{\itemsep}{0pt}
+        \item $S^+$ 至多连接三个端点，或
+        \item 所考虑的参数为 $x=f$。
+    \end{enumerate}
+    若算法~\ref{c3:alg:mono_check} 返回 \textbf{True}，则
+    \[
+        \frac{\partial F_{\tau}}{\partial x} \le 0.
+    \]
+\end{proposition}
+
+\begin{proof}
+    假设 $\rho \le 1$，这对 Steiner 比问题成立。回顾分裂函数的导数：
+    \[
+        \frac{\partial F_{\tau}}{\partial x} = \rho \frac{\partial L_{t^*}}{\partial x} + \frac{\partial L_{S^+}}{\partial x} - \frac{\partial L_{S^-}}{\partial x}.
+    \]
+    我们利用算法~\ref{c3:alg:mono_check} 中计算得到的变量来分析这些界：
+    \begin{itemize}[topsep=0pt,leftmargin=10pt]\setlength{\itemsep}{0pt}
+        \item 由于 $S^-$ 是固定的树拓扑，且 $x$ 是边 $e$ 的长度，故 $\frac{\partial L_{S^-}}{\partial x} = \delta_{S^-}$。
+        \item 由引理~\ref{c3:lemma:path_deriv}，$\frac{\partial L_{t^*}}{\partial x} \le N_{t^*}$。
+        \item 对于 $S^+$ 项，若 $\delta_{S^+}=0$，则 $e$ 不位于 $S^+$ 中任何一对端点之间的路径上，从而 $L_{S^+}$ 与 $x$ 无关，且 $\frac{\partial L_{S^+}}{\partial x}=0$。
+        若 $\delta_{S^+}=1$，则当 $S^+$ 至多连接三个端点时由引理~\ref{c3:lemma:smt_deriv} 可得 $\frac{\partial L_{S^+}}{\partial x}\le 1$，当 $x=f$ 时由引理~\ref{c3:lemma:smt_deriv_f} 可得。因此，无论哪种情形，均有 $\frac{\partial L_{S^+}}{\partial x}\le \delta_{S^+}$。
+    \end{itemize}
+    将这些代入导数：
+    \begin{equation}
+        \label{c3:eq:grad_bound}
+        \begin{aligned}
+        \frac{\partial F_{\tau}}{\partial x} & \le \rho \cdot N_{t^*} + \delta_{S^+} - \delta_{S^-} 
+        \le N_{t^*} + \delta_{S^+} - \delta_{S^-}.
+        \end{aligned}
+    \end{equation}
+    每当算法~\ref{c3:alg:mono_check} 返回 \textbf{True} 时，或者 $N_{t^*}+\delta_{S^+}\le 1$ 且 $\delta_{S^-}=1$，或者 $\delta_{S^-}=N_{t^*}=\delta_{S^+}=0$。无论哪种情形，\eqref{c3:eq:grad_bound} 都推出
+    \[
+        \frac{\partial F_\tau}{\partial x}\le 0.
+    \]
+    因此，算法~\ref{c3:alg:mono_check} 给出了单调性的严格充分条件。
+\end{proof}
+
+\subsection{处理复杂分裂的策略}
+
+\subsubsection{处理含隐式正则点的分裂的方法} \label{c3:sec:impact_of_implicit_point}
+
+当分裂涉及隐式正则点并使用与它们相连的边（称为隐式边）时，分裂函数无法直接求值，因为其值依赖于这些隐式正则点的位置。因此，我们转而分析被困正则点引理生成的验证函数的单调性。我们仅对基线验证函数执行单调性检查；由其他引理生成的验证函数不视为单调。
+
+对于基线验证函数，算法~\ref{c3:alg:mono_check} 仅对隐式边长度关于其保持常值的变量应用。对这些变量，命题~\ref{c3:prop:mono_check_correctness} 仍然成立。若某条隐式边的长度依赖于某个变量，则不认为相应的验证函数关于该变量单调。在第~\ref{c3:app:experiment_settings}~节的设置下，各条隐式边长度关于其不保持常值的变量列于表~\ref{c3:tab:implicit_edge_nonconstant_vars}。
+
+\begin{table}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tabular}{cc}
+\toprule
+隐式边 & 不保持常值的变量 \\
+\midrule
+$(A,E)$ & $c, s$ \\
+$(V,F)$ & $v, d, c, f$ \\
+$(U,E)$ & $c, d, s, u, e$ \\
+$(V,E)$ & $c, d, s, v, e$ \\
+\bottomrule
+\end{tabular}
+\noindent\par\vspace{0.5em}
+{\footnotesize 当 $D$ 为 Steiner 点时}
+\noindent\par\vspace{1em}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tabular}{cc}
+\toprule
+隐式边 & 不保持常值的变量 \\
+\midrule
+$(A,E)$ & $c, s$ \\
+$(D,F)$ & $d, c, f$ \\
+$(D,E)$ & $c, d, s, e$ \\
+\bottomrule
+\end{tabular}
+\noindent\par\vspace{0.5em}
+{\footnotesize 当 $D$ 为正则点时}
+\noindent\par\vspace{1em}
+\end{minipage}
+\caption{各条隐式边长度关于其不保持常值的变量。}
+\label{c3:tab:implicit_edge_nonconstant_vars}
+\end{table}
+
+这一保守策略可由以下观察得到支持：验证瓶颈（即 $\rho$ 的可行取值取到最小值的区域）通常出现在参数空间 $\mathcal{W}$ 的原点附近。因此，复杂分裂只需应用于有界区域，而无须应用于无界区域。据此，我们针对复杂分裂的单调性采取保守策略。
+
+\subsubsection{处理含四点 Steiner 树的分裂的方法}
+
+当分裂中的 $S^+$ 连接四个端点时，如命题~\ref{c3:prop:mono_check_correctness} 所确立的，变量 $f$ 的单调性可用算法~\ref{c3:alg:mono_check} 验证。对于其余所有变量，不假定单调性。
+
+这一保守策略的理据与上文相同。
+
+\subsection{有效分裂的枚举}
+\label{c3:sec:enumeration}
+
+为生成丰富的候选分裂函数集合，我们以算法方式枚举拓扑上有效的分裂。该过程由算法~\ref{c3:alg:split_enumeration} 正式定义。
+
+\noindent\textbf{算法中使用的定义：}
+\begin{itemize}[topsep=0pt]
+    \setlength{\itemsep}{0pt}
+    \item $G$：表示局部 Steiner 子结构的图。
+    \item $V_{exp}$：显式正则点的集合（例如 $\{A, B, D\}$ 或 $\{A, B, U, V\}$）。
+    \item $W$：$V_{exp}$ 与边界连接点 $\{Q, R\}$ 的并集。
+    \item $V_{imp}$：可用的隐式正则点的集合 $\{E, F\}$。
+\end{itemize}
+
+\begin{algorithm}[H]
+\caption{分裂枚举}
+\label{c3:alg:split_enumeration}
+\begin{algorithmic}[1]
+\REQUIRE 图 $G$、端点集 $V_{exp}$、边界集 $W$、隐式点集 $V_{imp}$
+\ENSURE 有效分裂的最终列表 $\mathcal{T}_{final}$
+\STATE \textbf{阶段 1：}剪除（生成 $S^-$）
+\STATE 初始化 $\mathcal{T}_1 \leftarrow \varnothing$
+\FOR{每个非空子集 $V^* \subseteq V_{exp}$}
+    \FOR{边集的每个子集 $S^- \subseteq E(G)$}
+        \IF{$G$ 中与 $V^*$ 中顶点关联的所有边都包含于 $S^-$}
+            \STATE 将 $(V^*, S^-)$ 加入 $\mathcal{T}_1$
+        \ENDIF
+    \ENDFOR
+\ENDFOR
+\STATE \textbf{阶段 2：}再优化（生成 $S^+$）
+\STATE 初始化 $\mathcal{T}_2 \leftarrow \varnothing$
+\FOR{每个元组 $(V^*, S^-) \in \mathcal{T}_1$}
+    \STATE 令 $G' = (V(G), E(G) \setminus S^-)$
+    \STATE 找出 $G'$ 中包含至少一个来自 $W \setminus V^*$ 的顶点的连通分量 $C_1, \dots, C_k$
+    \STATE \textit{枚举代表元的所有组合}
+    \FOR{每个 $(p_1, \dots, p_k) \in V(C_1) \times \dots \times V(C_k)$}
+        \STATE $S^+ \leftarrow \text{SMT}(\{p_1, \dots, p_k\})$
+        \STATE 将 $(V^*, S^-, S^+)$ 加入 $\mathcal{T}_2$
+    \ENDFOR
+\ENDFOR
+\STATE \textbf{阶段 3：}重连（生成 $t^*$）
+\STATE 初始化 $\mathcal{T}_{final} \leftarrow \varnothing$
+\STATE 令 $V_{conn} = V_{exp} \cup V_{imp}$
+\FOR{每个元组 $(V^*, S^-, S^+) \in \mathcal{T}_2$}
+    \FOR{顶点集 $V_{conn}$ 上的每个子图 $t^*$}
+        \STATE \textit{通过图收缩进行拓扑检查}
+        \STATE 由 $t^*$ 构造图 $H$：将 $V_{conn} \setminus V^*$ 中的所有顶点收缩为单个超级节点 $\Omega$
+        \IF{$H$ 是集合 $V^* \cup \{\Omega\}$ 上的一棵生成树}
+            \STATE 将 $(V^*, S^-, S^+, t^*)$ 加入 $\mathcal{T}_{final}$
+        \ENDIF
+    \ENDFOR
+\ENDFOR
+\RETURN $\mathcal{T}_{final}$
+\end{algorithmic}
+\end{algorithm}
+
+该算法分三个阶段枚举分裂。
+
+首先，它选取每个非空子集 $V^*\subseteq V_{exp}$，并枚举边集 $S^-$，使得 $S^-$ 包含与 $V^*$ 中顶点关联的所有边。
+
+其次，令
+\[
+G^\prime=(V(G),E(G)\setminus S^-).
+\]
+算法找出 $G^\prime$ 中至少包含一个来自 $W\setminus V^*$ 的顶点的所有连通分量，其中 $W$ 由全部显式正则点连同边界点组成。由于从 $V\setminus V_{exp}$ 中的点到局部图 $G$ 的每条路径都经由边界点进入，包含 $W\setminus V^*$ 的分量捕获了所有局部相关的残余部分。随后，算法从每个这样的分量中选取一个代表顶点，并对每个由此得到的代表元元组，取 $S^+$ 为这些顶点上的 SMT。
+
+最后，算法枚举候选森林 $t^*$，用于将 $V^*$ 重新连接到其余正则点。为检验候选是否具有所需拓扑，将 $V_{conn}\setminus V^*$ 中的所有顶点收缩为单个超级节点 $\Omega$。若所得多重图是 $V^*\cup\{\Omega\}$ 上的一棵生成树（计入自环与平行边），则接受该候选。这保证每个被移除的顶点都与外部相连，同时没有两个外部顶点通过 $t^*$ 相连。
+
+由此，算法通过探索 $V^*$、$S^-$、$S^+$ 与 $t^*$ 的不同选择，系统地生成了一大批有效分裂。

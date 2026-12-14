@@ -1,0 +1,395 @@
+\section{LLM 生成引理的证明} \label{c3:app:full_proof}
+
+本节给出 LLM 智能体在迭代过程中生成的几何引理的正式证明。如第~\ref{c3:sec:appendix_problem_decomposition}~节所述，LLM 在代表性情形下提出这些引理，其中 $D$ 为\textbf{正则点}，参数 $f$ 固定于其边界值 $f = d$。
+
+\begin{table}[h]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\linewidth}{c|c|c|X}
+    \textbf{步骤} & \textbf{Steiner 比} & \textbf{所提引理类型} & \textbf{说明} \\
+    \hline
+    1 & 0.8282 & / & / \\
+    2 & 0.8500 & 被困正则点 & $C^{B}_{0,4,2}$ \\
+    3 & 0.8502 & 被困正则点 & $C^{A}_{2,4,3}, C^{B}_{0, 4, 3}$ \\
+    4 & 0.8519 & 四点 Steiner 树 & $(DQ)$-$(RA)$ \\
+    5 & 0.8536 & 四点 Steiner 树 & $(AD)$-$(QR)$ \\
+    6 & 0.8540 & 被困正则点 & $C^{B}_{2,4,3}$ \\
+    7 & 0.8542 & 四点 Steiner 树 & $(BD)$-$(QR)$ \\
+    8 & 0.8558 & 四点 Steiner 树 & $(AD)$-$(QR)'$ \\
+    9 & 0.8559 & 被困正则点 & $C^{A}_{0,5,5}, C^{A}_{1,5,5}, C^{B}_{0, 5, 5}$ \\
+  \end{tabularx}
+  \caption{\emph{各步骤的结果}}
+  \label{c3:table:results}
+\end{table}
+
+为将这些引理应用于全局验证问题（涵盖第~\ref{c3:sec:appendix_problem_decomposition}~节定义的全部四种情形），我们遵循以下移植策略：
+
+\begin{enumerate}
+    \item \textbf{被困正则点引理（隐式 $E$）：}
+    这些引理完全依赖于从 $A$ 起始的链的局部几何。蕴含 $C \implies \text{Trapped}(E)$ 的有效性与 $D$ 的拓扑或 $f$ 的取值无关。因此，这些引理被\textbf{普遍移植}到全部四种情形。
+
+    \item \textbf{四点 Steiner 树引理：}
+    这些引理（例如验证 $(AD)$-$(QR)$ 树的存在性）是在严格假设 $f=d$ 下推导并作符号验证的。
+    \begin{itemize}
+        \item \textbf{情形 2 与情形 4（$f \ge d$）：}按照我们的归约策略，无界定义域 $f \in (d, +\infty)$ 上的验证函数被映到边界 $f=d$。因此，这些引理\textbf{有效并得到应用}。
+        \item \textbf{情形 1 与情形 3（$f \le d$）：}在这些情形中，四点拓扑的几何有效性取决于 $f \in [0, d]$ 的具体取值。由于未对变量 $f$ 作符号验证，我们采取保守策略：在这些情形中\textbf{排除}这些高复杂度的四点树引理，转而依赖基线分裂与被困点引理。
+    \end{itemize}
+\end{enumerate}
+
+边长沿用图~\ref{c3:fig:subtree_restated} 中的记号。例如，$|AY| = \sqrt{1 + s + s^2}$，$|AZ| = \sqrt{1 + s + s^2 - c + cs + c^2}$。
+\begin{tcolorbox}[breakable, colback=gray!5, colframe=gray!60, title={步骤 1}]
+\begin{lemma}[步骤 1，$A$ 侧] \label{c3:lem:step0A}
+  若 $c \le 1$，则存在正则点 $E$，使得 $|AE| \le \max\{|AY|, |AZ|\}$。
+\end{lemma}
+
+\begin{lemma}[步骤 1，$D$ 侧] \label{c3:lem:step0B}
+  若 $f \le d$，则存在正则点 $F$，使得 $|DF| \le \max\{|DZ|, |DQ|\}$。
+\end{lemma}
+\end{tcolorbox}
+注意，当 $D$ 为正则点时，这两个引理分别与推论~\ref{c3:cor:trapped_e} 和推论~\ref{c3:cor:trapped_f} 相同。特别地，它们并非模型生成的引理。我们在此重述，是为了使逐步证明更为清晰。
+\begin{tcolorbox}[breakable, colback=gray!5, colframe=gray!60, title={步骤 2}]
+\begin{lemma}[步骤 2] \label{c3:lem:step1}
+  若 $e < 1 - c + 2/\sqrt{3} \cdot s$ 且 $c + e > 1$，则存在正则点 $E$，使得 $|AE| \le \max\{1, |AY|, |AZ|, |AR|, \sqrt{3}/2 \cdot (c + e - 1)\}$。
+\end{lemma}
+\end{tcolorbox}
+\begin{proof}
+  若 $R$ 为正则点，则命题得证。现设 $R$ 为 Steiner 点。对于 Steiner 最小树，这意味着从 $R$ 出发沿顺时针方向存在一条后续边。设 $H$ 为点 $A$ 到包含该边的直线的垂足。注意 $C^B_{0,4,2}$ 即条件 $1+2s+c-e > 0$ 与 $\sqrt{3}/2 \cdot (-1 + c + e) \le s$。我们证明在引理条件下 $C^B_{0,4,2}$ 成立。
+
+  首先，由 $e < 1 - c + 2/\sqrt{3} \cdot s$，我们有 $1 + 2s + c - e > 1 + 2(\sqrt{3}/2 \cdot (-1 + c + e)) + c - e = 1 - \sqrt{3} + (1 + \sqrt{3}) c + (\sqrt{3} - 1) e$。注意，若 $c < 1$，则由引理~\ref{c3:lem:step0A} 已有 $|AE| \le \max\{|AY|, |AZ|\}$，故只需考虑 $c \ge 1$ 的情形。于是 $1 + 2s + c - e > 1 - \sqrt{3} + (1 + \sqrt{3}) c + (\sqrt{3} - 1) e \ge 2 + (\sqrt{3} - 1)e > 0$。其次，我们有 $\sqrt{3}/2 \cdot (-1 + c + e) < \sqrt{3}/2 \cdot (2/\sqrt{3} \cdot s) = s$。因此，$C^B_{0,4,2}$ 成立。进而由定理~\ref{c3:thm:finding_regular_point}，存在一个被困在多边形区域 $AXYZRH$ 内的正则点 $E$。由简单计算得 $|AH| = \sqrt{3} / 2 \cdot (c + e - 1)$，故 $|AE| \le \max\{1, |AY|, |AZ|, |AR|, \sqrt{3}/2 \cdot (c + e - 1)\}$。
+\end{proof}
+\begin{tcolorbox}[breakable, colback=gray!5, colframe=gray!60, title={步骤 3}]
+\begin{lemma}[步骤 3] \label{c3:lem:step2}
+  若 $e < 1 + (2/\sqrt{3} - 1) \cdot c$ 且 $c + e > 1$，则存在正则点 $E$，使得 $|AE| \le \max\{1, |AY|, |AZ|, |AR|, \sqrt{3}/2 \cdot (c + e - 1)\}$。
+\end{lemma}
+\end{tcolorbox}
+\begin{proof}
+  若 $R$ 为正则点，则命题得证。现设 $R$ 为 Steiner 点。对于 Steiner 最小树，这意味着从 $R$ 出发沿顺时针方向存在一条后续边。设 $H$ 为点 $A$ 到包含该边的直线的垂足。注意 $C^B_{0, 4, 3}$ 即条件 $1+2s+c-e > 0$ 与 $\sqrt{3}/2 \cdot (-1 + c + e) \le c$。我们证明在引理条件下 $C^B_{0,4,3}$ 成立。
+
+  第一部分与引理~\ref{c3:lem:step1} 相同。对第二部分，由 $e < 1 + (2/\sqrt{3} - 1) \cdot c$，我们有 $\sqrt{3}/2 \cdot (-1 + c + e) < \sqrt{3}/2 \cdot ((2/\sqrt{3} - 1) \cdot c + c) = c$。因此，$C^B_{0,4,3}$ 成立。进而由定理~\ref{c3:thm:finding_regular_point}，存在一个被困在多边形区域 $AXYZRH$ 内的正则点 $E$，故可按与引理~\ref{c3:lem:step1} 相同的方式完成证明。
+\end{proof}
+
+\begin{tcolorbox}[breakable, colback=gray!5, colframe=gray!60, title={步骤 4}]
+\begin{lemma}[步骤 4] \label{c3:lem:step3}
+  由下述不等式组 $\mathcal{S}$ 定义的区域是一个\textit{正交凸集}。此外，对该区域中的任意 $\vw$，$(RA)$-$(DQ)$ 型 Steiner 树是有效的。
+  \[
+  \mathcal{S}: \begin{cases}
+  I_1: & e+c \ge 1\\
+  I_2: & e \le s+c+d+2\\
+  I_3: & e \ge 2-c-d+s\\
+  I_4: & e \le 3s\\
+  I_5: & (2+c^2+3d+2s+3cs+3ds+2s^2)-(2+c+3d+s)e \ge 0\\
+  I_6: & 2(\vec{RD}\cdot \vec{AQ}) + |\vec{RD}||\vec{AQ}| \ge 0\\
+  I_7: & 2(\vec{RV}\cdot \vec{RA}) + |\vec{RV}||\vec{RA}| \ge 0\\
+  I_8: & 2(\vec{AV}\cdot \vec{AR}) + |\vec{AV}||\vec{AR}| \ge 0
+  \end{cases}
+  \]
+\end{lemma}
+\end{tcolorbox}
+\begin{proof}
+我们分两部分进行验证：首先证明这些条件蕴含该树的几何存在性，其次证明所定义的区域是正交凸的。
+
+我们采用\textbf{柱形代数分解（Cylindrical Algebraic Decomposition，CAD）}严格验证以下所有不等式。
+
+\subsubsection*{第一部分：几何有效性}
+我们验证定理~\ref{c3:thm:4point_validity} 中的充分条件。为便于代数验证，所有角度条件 $\theta \le 120^\circ$ 均转换为等价的标量积不等式：
+\[
+    2(\vec{u} \cdot \vec{v}) + |\vec{u}| |\vec{v}| \ge 0.
+\]
+
+\noindent\textbf{1. 四边形 $RADQ$ 的凸性：}
+\begin{itemize}
+    \item $\vec{RA} \times \vec{AD} \le 0$、$\vec{AD} \times \vec{DQ} \le 0$ 与 $\vec{DQ} \times \vec{QR} \le 0$：无条件验证成立。
+    \item $\vec{QR} \times \vec{RA} \le 0$：验证在 $c+e \ge 1$ 时成立，而不等式 $I_1$ 显式保证了该条件。
+\end{itemize}
+
+\noindent\textbf{2. Simpson 点角：}
+\begin{itemize}
+    \item $\angle UDQ \le 120^\circ$：条件 $I_2$ 蕴含 $\vec{DU} \cdot \vec{DQ} \ge 0$（即该角 $\le 90^\circ$），这足以推出该角 $\le 120^\circ$。
+    \item $\angle UQD \le 120^\circ$：条件 $I_3$ 蕴含 $\vec{QU} \cdot \vec{QD} \ge 0$（即该角 $\le 90^\circ$），这足以推出该角 $\le 120^\circ$。
+    \item $\angle VRA \le 120^\circ$：这是不等式 $I_7$ 的直接几何解释。
+    \item $\angle VAR \le 120^\circ$：这是不等式 $I_8$ 的直接几何解释。
+\end{itemize}
+
+\noindent\textbf{3. 交角：}
+\begin{itemize}
+    \item 对角线 $RD$ 与 $AQ$ 的夹角 $\le 120^\circ$ 这一条件直接对应不等式 $I_6$。
+\end{itemize}
+
+\subsubsection*{第二部分：正交凸性检查}
+
+我们验证 $\mathcal{S}$ 中的每个定义不等式在可行区域内关于各坐标轴单调。
+
+\noindent\textbf{线性不等式（$I_1, I_2, I_3, I_4$）：}
+它们是变量的线性组合。线性函数无条件单调，因而定义了正交凸的半空间。
+
+\noindent\textbf{不等式 $I_5$：}设 $g_5(\vw)$ 为 $I_5$ 的左端。
+\begin{itemize}
+    \item 变量 $d, e$：函数 $g_5$ 关于 $d$ 与 $e$ 是线性的，从而保证单调性。
+    \item 变量 $s$：计算 $\frac{\partial g_5}{\partial s}$。符号验证确认，只要 $e \le s+c+d+2$，就有 $\frac{\partial g_5}{\partial s} \ge 0$。该条件由 $I_2$ 保证。
+    \item 变量 $c$：计算 $\frac{\partial g_5}{\partial c}$。符号验证确认，只要 $e \le 3s$，就有 $\frac{\partial g_5}{\partial c} \ge 0$。该条件由 $I_4$ 保证。
+\end{itemize}
+
+\noindent\textbf{不等式 $I_6$：}设 $G(\vw) = \frac{\vec{RD}\cdot \vec{AQ}}{|\vec{RD}||\vec{AQ}|}$ 为对角线夹角的余弦。该条件等价于 $G(\vw) \ge -1/2$。我们分析可行区域沿平行于各坐标轴的直线的连通性。
+
+\begin{itemize}
+    \item \textbf{变量 $c$ 与 $e$：}符号求导确认 $\frac{\partial G}{\partial c} \le 0$ 且 $\frac{\partial G}{\partial e} \ge 0$ 无条件成立。因此，$G$ 沿 $c$ 轴与 $e$ 轴单调，从而可行区域在这些方向上是连通的区间（正交凸）。
+
+    \item \textbf{变量 $s$：}符号计算引擎表明 $\frac{\partial G}{\partial s}$ 的符号依赖于 $c$：
+    \[
+        \text{sgn}\left(\frac{\partial G}{\partial s}\right) = \begin{cases} \ge 0 & \text{若 } c \ge 1 \\ \le 0 & \text{若 } c \le 1 \end{cases}
+    \]
+    为证明正交凸性，考虑任意一条平行于 $s$ 轴的直线 $L$。在该直线上，参数 $c, d, e$ 为固定常数。因此，关于 $s$ 的导数符号在整个直线 $L$ 上保持不变。于是，限制在 $L$ 上的 $G$ 单调，且下水平集 $\{s \in L \mid G(\dots, s, \dots) \ge -1/2\}$ 是一个连通区间。
+
+    \item \textbf{变量 $d$：}类似地，其行为依赖于 $c$：
+    \begin{itemize}
+        \item 若 $c \ge 1$：符号验证表明 $\frac{\partial G}{\partial d} \ge 0$。$G$ 单调，故交集是一个区间。
+        \item 若 $c < 1$：符号验证确认，对所有容许的 $d$，均有 $G(\vw) \ge -1/2$。交集为整个定义域 $[0, +\infty)$，它是一个连通区间。
+    \end{itemize}
+    在所有情形下，与平行于 $d$ 轴的直线的交集都是连通的。
+\end{itemize}
+
+\noindent\textbf{不等式 $I_7$：}设 $G(\vw) = \frac{\vec{RV}\cdot \vec{RA}}{|\vec{RV}||\vec{RA}|}$。该条件等价于 $G(\vw) \ge -1/2$。我们在假设 $c+e \ge 1$（不等式 $I_1$）下分析其性质。
+
+\begin{itemize}
+    \item \textbf{变量 $s, d, e$：}符号求导确认，在区域 $c+e \ge 1$ 内：
+    \[ \frac{\partial G}{\partial s} \le 0, \quad \frac{\partial G}{\partial d} \le 0, \quad \frac{\partial G}{\partial e} \ge 0. \]
+    由于函数关于上述每个变量分别单调，可行区域沿这些坐标轴是正交凸的。
+
+    \item \textbf{变量 $c$：}其行为依赖于 $s$ 与 $e$ 的固定取值：
+    \begin{itemize}
+        \item 若 $e \le s+1$：符号验证表明 $\frac{\partial G}{\partial c} \ge 0$。函数单调，故 $c$ 的合法集合是一个连通区间。
+        \item 若 $e > s+1$：符号验证确认，对所有合法的 $c$，$G(\vw) \ge -1/2$ 无条件成立。合法集合为整个定义域，它是一个连通区间。
+    \end{itemize}
+    因此，对任意固定的 $s, d, e$，合法 $c$ 值的集合是连通的。
+\end{itemize}
+
+\noindent\textbf{不等式 $I_8$：}设 $\boldsymbol{u} = \vec{AV}$ 与 $\boldsymbol{v} = \vec{AR}$。该条件等价于角度不等式 $\angle(\boldsymbol{u}, \boldsymbol{v}) \le 120^\circ$。我们通过分析 $\boldsymbol{u}$ 与 $\boldsymbol{v}$ 各自的倾角 $\phi$ 与 $\psi$ 来验证这一点。
+
+\textbf{几何约束：}我们显式验证，在给定约束下，$\vec{AV}$ 与 $\vec{AR}$ 的 $y$ 分量恒为非正。因此，这些向量位于下半平面，其倾角 $\phi, \psi$ 有良好定义且限制在区间 $[-180^\circ, 0]$ 内。这保证了角度定义中没有不连续性。
+
+因此，该条件等价于：
+\[
+    -120^\circ \le \Phi(\vw) \le 120^\circ, \quad \text{其中 } \Phi(\vw) = \phi(\vw) - \psi(\vw).
+\]
+为证明正交凸性，只需证明对任意与坐标轴平行的直线，$\Phi$ 单调（或该条件无条件成立）。我们利用向量 $\boldsymbol{u}$ 的倾角 $\phi$ 的导数公式：\[\frac{\partial \phi}{\partial x} = \frac{\det(\boldsymbol{u}, \partial_x \boldsymbol{u})}{|\boldsymbol{u}|^2}.\]
+
+\begin{itemize}
+    \item \textbf{变量 $c$：}其行为依赖于参数 $e$ 与 $s$：
+    \begin{itemize}
+        \item 若 $e \ge s+1$：符号验证表明 $\frac{\partial \phi}{\partial c} \le 0$ 且 $\frac{\partial \psi}{\partial c} \ge 0$。于是 $\frac{\partial \Phi}{\partial c} \le 0$。该差单调，故合法集合是一个区间。
+        \item 若 $e < s+1$：符号验证确认角度条件无条件成立。合法集合为整个定义域。
+    \end{itemize}
+    由于条件 $e \ge s+1$ 与 $c$ 无关，任意平行于 $c$ 轴的直线都完全落入上述两种情形之一。
+
+    \item \textbf{变量 $s$：}我们依赖不等式 $I_1$（$c+e \ge 1$）。符号验证确认，当 $c+e \ge 1$ 时：
+    \[ \frac{\partial \phi}{\partial s} \le 0, \quad \frac{\partial \psi}{\partial s} \ge 0 \implies \frac{\partial \Phi}{\partial s} \le 0. \]
+    因此，$\Phi$ 沿 $s$ 轴单调。
+
+    \item \textbf{变量 $d$：}符号验证表明 $\frac{\partial \psi}{\partial d} = 0$。$\frac{\partial \phi}{\partial d}$ 的符号依赖于和 $c+s$：
+    \[
+        \text{sgn}\left(\frac{\partial \Phi}{\partial d}\right) = \text{sgn}\left(\frac{\partial \phi}{\partial d}\right) = \begin{cases} \ge 0 & \text{若 } c+s \ge 1 \\ \le 0 & \text{若 } c+s \le 1 \end{cases}
+    \]
+    考虑任意一条平行于 $d$ 轴的直线。沿该直线，$c$ 与 $s$ 为固定常数。因此，导数的符号保持不变，从而 $\Phi$ 沿该直线单调。
+
+    \item \textbf{变量 $e$：}符号验证表明 $\frac{\partial \phi}{\partial e} = 0$ 且 $\frac{\partial \psi}{\partial e} \le 0$。于是 $\frac{\partial \Phi}{\partial e} \ge 0$。函数沿 $e$ 轴单调。
+\end{itemize}
+
+\noindent\textbf{最终结论：}我们已经说明，对从 $I_1$ 到 $I_8$ 的每个不等式，其定义约束都满足逐坐标单调性质（或直接成立，或经由分情形论证成立，而其中的情形条件沿该坐标轴为常数）。因此，这些区域的交集是一个正交凸集。
+\end{proof}
+\begin{tcolorbox}[breakable, colback=gray!5, colframe=gray!60, title={步骤 5}]
+\begin{lemma}[步骤 5] \label{c3:lem:step4}
+  若 $c \ge 1$ 且 $e \ge 1$，则 $(AD)$-$(QR)$ 型 Steiner 树是有效的。
+\end{lemma}
+\end{tcolorbox}
+\begin{proof}
+我们使用符号计算引擎 \texttt{Mathematica} 验证 $(AD)$-$(QR)$ 拓扑存在性的充分条件（定理~\ref{c3:thm:4point_validity}）。为便于代数验证，所有角度条件 $\theta \le 120^\circ$ 均转换为等价的标量积不等式：
+\[
+    2(\vec{u} \cdot \vec{v}) + |\vec{u}| |\vec{v}| \ge 0.
+\]
+我们采用\textbf{柱形代数分解（CAD）}严格验证在假设 $c \ge 1$ 与 $e \ge 1$ 下以下不等式成立：
+
+\noindent\textbf{1. 四边形 $ADQR$ 的凸性}（通过叉积）：
+\begin{itemize}
+    \item $\vec{AD} \times \vec{DQ} \le 0$ 与 $\vec{DQ} \times \vec{QR} \le 0$：验证成立（无条件）。
+    \item $\vec{QR} \times \vec{RA} \le 0$：验证成立（需要 $c \ge 1$）。
+    \item $\vec{RA} \times \vec{AD} \le 0$：验证成立（无条件）。
+\end{itemize}
+
+\noindent\textbf{2. Simpson 点角}（通过转换后的不等式）：
+\begin{itemize}
+    \item $\angle UQR \le 120^\circ$、$\angle VAD \le 120^\circ$、$\angle VDA \le 120^\circ$：验证成立（无条件）。
+    \item $\angle URQ \le 120^\circ$：验证成立（需要 $e \ge 1$）。
+\end{itemize}
+
+\noindent\textbf{3. 交角}（通过转换后的不等式）：
+\begin{itemize}
+    \item 对角线 $AQ$ 与 $DR$ 的夹角 $\le 120^\circ$：验证成立（需要 $c \ge 1$）。
+\end{itemize}
+
+\noindent\textbf{4. 正交凸性：}
+有效区域由若干线性不等式的交定义。由于这些集合是凸集的交，所得定义域是凸的。
+\end{proof}
+\begin{tcolorbox}[breakable, colback=gray!5, colframe=gray!60, title={步骤 6}]
+\begin{lemma}[步骤 6] \label{c3:lem:step5}
+  若 $e < (2 / \sqrt{3} - 1) \cdot c$，则存在正则点 $E$，使得 $|AE| \le \max\{|AY|, |AZ|, |AR|\}$，且 $|DE| \le \max\{|DY|, |DZ|, |DR|, \sqrt{3/4 \cdot (c + e)^2 + 3/2 \cdot (c + e)d + d^2}\}$。
+\end{lemma}
+\end{tcolorbox}
+\begin{proof}
+    我们首先在条件 $C^B_{2,4,3}$ 下分析点 $R$。若 $R$ 为正则点，则命题得证。因此，以下考虑 $R$ 为 Steiner 点的情形。
+    对于 Steiner 最小树，这意味着从 $R$ 出发沿顺时针方向存在一条后续边。设 $H$ 为点 $Y$ 到包含该边的直线的垂足。由此，在多边形区域 $YZRH$ 内存在一个被困正则点，我们将其记为 $E$。因此，距离 $|AM|$ 有界如下：
+    \[
+    |AE| \le \max\{|AY|, |AZ|, |AR|, |AH|\}
+    \]
+    显然 $|AH| \le |AR|$，这是几何构造的推论。理由在于，线段 $YX$ 与 $XA$ 在直线 $RH$ 上的投影与向量 $\vec{RH}$ 同向。
+
+    类似地，对于 $D$ 与被困点 $E$ 之间的距离，有不等式：
+    \[
+    |DE| \le \max\{|DY|, |DZ|, |DR|, |DH|\}
+    \]
+    计算得 $|YH| = \frac{\sqrt3}{2}(c+e)$。由 $\angle DYH = 150^\circ$，对 $\triangle DYH$ 应用余弦定理得：
+    \begin{align*}
+        |DH|^2 &= |DY|^2 + |YH|^2 - 2|DY||YH|\cos(150^\circ) \\
+               &= |DY|^2 + |YH|^2 + \sqrt{3}|DY||YH| \\
+               &= d^2 + \frac{3}{2} d(c+e) + \frac{3}{4} (c+e)^2 .
+    \end{align*}
+\end{proof}
+
+\begin{tcolorbox}[breakable, colback=gray!5, colframe=gray!60, title={步骤 7}]
+\begin{lemma}[步骤 7] \label{c3:lem:step6}
+  若 $d \ge b$，则 $(BD)$-$(QR)$ 型 Steiner 树是有效的。
+\end{lemma}
+\end{tcolorbox}
+\begin{proof}
+我们使用符号计算引擎 \texttt{Mathematica} 验证 $(BD)$-$(QR)$ 拓扑存在性的充分条件（定理~\ref{c3:thm:4point_validity}）。与上一证明相同，所有角度条件 $\theta \le 120^\circ$ 均转换为等价的标量积不等式：
+\[
+    2(\vec{u} \cdot \vec{v}) + |\vec{u}| |\vec{v}| \ge 0.
+\]
+我们采用\textbf{柱形代数分解（CAD）}严格验证在假设 $d \ge b$ 下以下不等式成立：
+
+\noindent\textbf{1. 四边形 $BDQR$ 的凸性}（通过叉积）：
+\begin{itemize}
+    \item $\vec{BD} \times \vec{DQ} \le 0$、$\vec{DQ} \times \vec{QR} \le 0$、$\vec{QR} \times \vec{RB} \le 0$ 与 $\vec{RB} \times \vec{BD} \le 0$：所有这些不等式在几何定义域内均被验证为无条件成立。
+\end{itemize}
+
+\noindent\textbf{2. Simpson 点角}（通过转换后的不等式）：
+\begin{itemize}
+    \item $\angle URQ \le 120^\circ$ 与 $\angle VBD \le 120^\circ$：验证成立（无条件）。
+    \item $\angle UQR \le 120^\circ$：验证成立（需要 $d \ge b$）。
+    \item $\angle VDB \le 120^\circ$：验证成立（需要 $d \ge b$）。
+\end{itemize}
+
+\noindent\textbf{3. 交角}（通过转换后的不等式）：
+\begin{itemize}
+    \item 对角线 $BQ$ 与 $DR$ 的夹角 $\le 120^\circ$：验证成立（无条件）。
+\end{itemize}
+
+\noindent\textbf{4. 正交凸性：}
+有效区域由线性不等式 $d \ge b$ 定义，它自然是凸的。
+\end{proof}
+\begin{tcolorbox}[breakable, colback=gray!5, colframe=gray!60, title={步骤 8}]
+\begin{lemma}[步骤 8] \label{c3:lem:step7}
+  由下述不等式组 $\mathcal{S}$ 定义的区域是一个\textit{正交凸集}。此外，对该区域中的任意 $\vw$，$(AD)$-$(QR)$ 型 Steiner 树是有效的。
+  \[
+  \mathcal{S}: \begin{cases}
+  I_1: & d(c+e-1)+e(s+c)\ge 0\\
+  I_2: & e\ge\frac{1}{2}\left(\sqrt{(c+s+2d)^2+4d}-(c+s+2d)\right)\\
+  I_3: & -(1+s/2-c/2+d/2)(c/2+e+d)+\frac{3}{4} c(s+c+d)\ge 0\\
+  I_4: & s+e\ge 1\\
+  I_5: & c\le 1+d+s/2+e/2
+  \end{cases}
+  \]
+\end{lemma}
+\end{tcolorbox}
+\begin{proof}
+我们分两部分进行验证：首先证明这些条件蕴含该树的几何存在性，其次证明所定义的区域是正交凸的。
+
+我们采用\textbf{柱形代数分解（CAD）}严格验证以下所有不等式。
+
+\subsubsection*{第一部分：几何有效性}
+我们验证定理~\ref{c3:thm:4point_validity} 中的充分条件。
+
+\noindent\textbf{1. 四边形 $ADQR$ 的凸性：}
+\begin{itemize}
+    \item 顶点 $A, D, Q$ 处的凸性条件经验证无条件成立。
+    \item 在顶点 $R$ 处，条件 $\vec{QR} \times \vec{RA} \le 0$ 在代数上等价于不等式 $I_1$。
+\end{itemize}
+
+\noindent\textbf{2. Simpson 点角：}
+\begin{itemize}
+    \item $\angle UQR \le 120^\circ$、$\angle VAD \le 120^\circ$ 与 $\angle VDA \le 120^\circ$：无条件验证成立。
+    \item $\angle URQ \le 120^\circ$：求解与该角度条件对应的代数不等式，恰好得到不等式 $I_2$。
+\end{itemize}
+
+\noindent\textbf{3. 交角：}
+\begin{itemize}
+    \item 我们施加了一个比所需更强的条件：要求对角线 $AQ$ 与 $DR$ 的夹角 $\le 90^\circ$（这蕴含 $\le 120^\circ$）。该条件对应于 $\vec{AQ} \cdot \vec{DR} \ge 0$。代数展开确认它等价于不等式 $I_3$。
+\end{itemize}
+
+\subsubsection*{第二部分：正交凸性检查}
+由不等式之交定义的集合，若对每个定义函数 $g_k(\vw) \ge 0$ 与每个变量 $w_i$，函数 $g_k$ 关于 $w_i$ 单调（从而保证截面是连通区间），则该集合是正交凸的。我们利用符号求导对系统 $\mathcal{S}$ 验证这一性质。
+
+\noindent\textbf{不等式 $I_1$：}$g_1 = d(c+e-1)+e(s+c)$。
+\begin{itemize}
+    \item 该函数关于每个变量分别线性。线性函数是单调的，满足该条件。
+\end{itemize}
+
+\noindent\textbf{不等式 $I_2$：}$e \ge f(c, s, d)$，其中 $f$ 为右端。
+\begin{itemize}
+    \item 变量 $e$：线性（单调）。
+    \item 变量 $c, s, d$：我们考察界 $f$ 的偏导数。符号验证确认：
+    \[ \frac{\partial f}{\partial c} \le 0, \quad \frac{\partial f}{\partial s} \le 0, \quad \frac{\partial f}{\partial d} \ge 0. \]
+    由于该界关于每个参数单调，由 $e \ge f(c,s,d)$ 定义的区域是正交凸的。
+\end{itemize}
+
+\noindent\textbf{不等式 $I_3$：}$g_3$ 为 $I_3$ 的左端。
+\begin{itemize}
+    \item 变量 $s, e$：$g_3$ 关于 $s$ 与 $e$ 线性（单调）。
+    \item 变量 $c$：计算 $\frac{\partial g_3}{\partial c}$。符号验证表明，只要 $s+e \ge 1$，就有 $\frac{\partial g_3}{\partial c} \ge 0$。该条件由不等式 $I_4$ 显式保证。
+    \item 变量 $d$：计算 $\frac{\partial g_3}{\partial d}$。符号验证表明，只要 $c \le 1+d+s/2+e/2$，就有 $\frac{\partial g_3}{\partial d} \le 0$。该条件由不等式 $I_5$ 显式保证。
+\end{itemize}
+
+\noindent\textbf{不等式 $I_4$ 与 $I_5$：}
+\begin{itemize}
+    \item 这些是线性不等式，它们自然定义了正交凸区域。
+\end{itemize}
+
+\noindent\textbf{结论：}
+该区域是若干集合的交，这些集合由沿每个坐标轴均单调的函数定义（或是无条件单调，或是在集合中其他不等式的条件下单调）。因此，该交集是正交凸的。
+\end{proof}
+\begin{tcolorbox}[breakable, colback=gray!5, colframe=gray!60, title={步骤 9}]
+\begin{lemma}[步骤 9] \label{c3:lem:step8}
+  若 $e < s + 1$，则存在正则点 $E$，使得 $|AE| \le \max\{|AY|, |AZ|, |AR|, e + c - 1\}$。
+\end{lemma}
+\end{tcolorbox}
+\begin{proof}
+若 $R$ 为正则点，则命题得证。现设 $R$ 为 Steiner 点。令 $RN$ 表示从 $R$ 出发沿顺时针方向的下一条边。设 $W$ 为射线 $RN$ 与射线 $XA$ 的交点。
+
+我们分情形讨论。
+
+\paragraph{情形 1：点 $W$ 在线段 $AX$ 上。}
+采用与引理~\ref{c3:lem:type_b} 的证明相同的技巧，可以证明多边形 $WXYZR$ 内存在一个被困正则点。由于 $|AW| \le |AX| < |AY|$，点 $A$ 到该被困点的距离有界于：
+\[
+\max\{|AY|, |AZ|, |AW|\}
+\]
+
+\paragraph{情形 2：点 $W$ 不在线段 $AX$ 上。}
+在此情形下，计算得 $|AW| = e+c-1 > 0$ 以及 $|RW| = s+c$。我们的目标是证明多边形 $WXYZR$ 内存在一个被困正则点。
+
+首先，我们用反证法证明 $N$ 必在线段 $RW$ 上。假设 $N$ 不在线段 $RW$ 上。由条件 $e < s+1$ 可推得 $|AW| < |RW|$。据此可对 Steiner 最小树（Steiner Minimal Tree，SMT）作结构修改——将一条路径改经 $AW$，以代替对应于 $RW$ 的路径——从而使总长度更短。这与 SMT 的最小性假设矛盾。因此，$N$ 必在线段 $RW$ 上。
+
+接下来分析点 $N$ 的性质：若 $N$ 为正则点，则目标已经达到。若 $N$ 为 Steiner 点，令 $NT$ 为从 $N$ 出发沿顺时针方向的下一条边。
+
+\begin{itemize}
+    \item 若 $NT$ 与 $AW$ 相交，设 $M$ 为交点。由条件 $e < s+1$ 可推得 $|AM| < |NM|$。由与前述类似的论证，可以构造一棵更短的树，从而导出矛盾。
+
+    \item 若 $NT$ 不与 $AW$ 相交，则若 $T$ 也是 Steiner 点，从 $T$ 出发的后续顺时针边的延长线必与 $XY$ 或 $YZ$ 相交。由引理~\ref{c3:lem:sublemma_for_type_b}，可知多边形 $WXYZR$ 内存在一个被困正则点，我们称之为 $E$。
+\end{itemize}
+在最后这种情形下，距离 $|AE|$ 有界如下：
+\[
+|AE| \le \max\{ |AY|, |AZ|, |AR|, |AW| \}, \quad \text{其中 } |AW| = e+c-1
+\]
+证明完毕。
+
+\end{proof}

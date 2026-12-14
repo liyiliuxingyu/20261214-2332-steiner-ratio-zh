@@ -1,0 +1,360 @@
+\begin{abstract}
+Gilbert--Pollak 猜想~\cite{c3:gilbert1968steiner}，亦称 Steiner 比猜想，断言：对欧几里得平面中任意有限点集，Steiner 最小树（Steiner minimal tree）的长度至少是欧几里得最小生成树（Euclidean minimum spanning tree）长度的 $\sqrt{3}/2 \approx 0.866$ 倍；该长度比称为 Steiner 比（Steiner ratio）。20 世纪 80 年代的一系列改进最终使下界达到 $0.824$，而此后三十年间未见实质性进展。大语言模型（large language model，LLM）的最新进展在竞赛级数学问题上表现出色，但其在开放的研究级问题上的潜力仍大多未被探索。本文提出一种新的 AI 系统，用于获得 Steiner 比更紧的下界。我们并不直接提示 LLM 求解该猜想，而是让它们生成受规则约束的几何引理，并将这些引理实现为可执行代码。这些引理随后用于构造一族特殊函数——我们称之为验证函数（verification function）——从而给出理论上可认证的 Steiner 比下界。通过由反思（reflection）驱动的逐步引理精化，该系统确立了 Steiner 比新的可认证下界 $0.8559$。整个研究过程仅涉及数千次 LLM 调用，显示出基于 LLM 的系统在高级数学研究中的强大潜力。
+\end{abstract}
+
+\section{引言}
+
+Gilbert--Pollak 猜想~\cite{c3:gilbert1968steiner} 是组合优化与计算几何中的一个奠基性未解问题，对几何网络设计~\cite{c3:kahng1994optimal} 与运筹学具有深远影响。给定欧几里得平面中的有限点集，Steiner 最小树（Steiner Minimal Tree，SMT）是连接所有这些点的最短网络，它允许引入额外的辅助节点，即 Steiner 点（Steiner point）。Steiner 比是 SMT 长度与最小生成树（Minimum Spanning Tree，MST）长度之比的下确界。Gilbert 与 Pollak~\cite{c3:gilbert1968steiner} 猜想该比值以 $\sqrt{3}/{2}$ 为下界。后续工作一直试图建立逼近这一猜想最优值的紧下界。引人注目的是，近四十年来未见进一步改进的报道，这反映了该问题的困难程度。相关文献的概述见图~\ref{c3:fig:history} 与预备知识部分。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figs/ke/history.pdf}
+    \caption{\emph{Steiner 比下界的研究进展}}
+    \label{c3:fig:history}
+\end{figure}
+
+近期，大语言模型在求解竞赛级数学问题方面取得了显著成果~\cite{c3:achim2510aristotle,c3:chen2025seed,c3:chervonyi2025gold}。一个自然的下一步是探究这些能力能否扩展至攻克尚未解决的数学猜想，例如 Gilbert--Pollak 猜想。然而，直接提示 LLM 处理此类任务，往往会产生错误的证明，其中包含不易察觉的逻辑漏洞以及对关键概念的根本性误解。与教科书中常见的规范定义不同，研究级概念在训练数据中仅稀疏出现。与结构良好的竞赛题相比，开放研究问题呈现的搜索空间要大得多，约束也少得多。因此，模型难以识别有效的证明策略，并且更容易产生幻觉。
+
+为应对这一挑战，我们提出一种新的 AI 系统，用于在 Gilbert--Pollak 猜想的背景下自动化理论发现。我们首先引入一种新的数学工具，称为验证函数。我们证明，识别出一族有效的此类函数即可给出 Steiner 比的严格下界，而该下界作为系统的奖励信号。为便于搜索有效的验证函数族，我们进一步将每个验证函数分解为两个参数化引理，其实现由 LLM 以受规则约束的可执行代码生成。我们还设计了一个反思过程，用于识别限制奖励进一步提升的关键要素，并将此信息提供给 LLM，以指导后续生成克服瓶颈。系统的概览见图~\ref{c3:fig:structure}。
+
+我们的系统相较一般的基于 LLM 的推理系统具有若干关键优势。通过缩小并具体化搜索空间，LLM 能够专注于以可执行代码生成更简单、更独立、更基础的引理，从而使整体目标远比端到端求解该猜想容易。随后，验证函数将这些引理整合为对下界的严格计算，并最终决定结果。此外，我们的反思机制不只依赖标量奖励信号，而是向 LLM 返回具有数学结构的反馈，从而使迭代精化更有效、更有针对性。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figs/ke/structure.png}
+    \caption{\emph{我们为 Gilbert--Pollak 猜想提出的 LLM 数学研究系统示意图}}
+    \label{c3:fig:structure}
+\end{figure}
+
+借助这一为 Gilbert--Pollak 猜想量身定制的 AI 系统，我们成功地将 Steiner 比的下界从 $0.824$——此前由 Chung 与 Graham~\cite{c3:chung1985new} 建立的最优结果——提升至 $0.8559$。其中，迭代精化过程仅需约十轮。整个研究过程仅涉及数千次 LLM 调用，总成本仅为数百美元，从而显示出基于 LLM 的系统在高级数学研究中的强大潜力。
+
+可复现的代码与最终证明见 \url{https://github.com/keyisi2006/Steiner-Ratio}。\emph{如果您是仅对本文数学结果感兴趣的数学家，可直接阅读第~\ref{c3:app:math_version}~节；该节给出了一个不含 LLM 相关内容的简化版本。}
+
+\section{预备知识}
+
+在介绍我们的方法之前，先回顾 Gilbert--Pollak 猜想的背景，并引入本文通篇使用的记号。
+
+\subsection{Gilbert--Pollak 猜想与 Steiner 树}
+
+我们首先正式定义最小生成树与 Steiner 最小树。
+
+\begin{responsebox}{最小生成树与 Steiner 最小树}
+\begin{definition}[最小生成树]
+\label{c3:def_mst}
+设 $V$ 为欧几里得平面 $\mathbb{R}^2$ 中由 $n$ 个点组成的集合。$V$ 上的生成树是以 $V$ 为顶点集的连通无环图。当每条边的长度定义为其两端点之间的欧几里得距离时，总长度最小的生成树称为\emph{最小生成树}。
+\end{definition}
+
+\begin{definition}[Steiner 最小树]
+\label{c3:def_smt}
+设 $V$ 为欧几里得平面中由 $n$ 个点组成的集合。在每条边的长度按欧几里得距离度量时，互连 $V$ 中所有点的最短网络必然是一棵树，称为\emph{Steiner 最小树}。Steiner 最小树可以包含不属于 $V$ 的辅助顶点。这些附加顶点称为\emph{Steiner 点}，而 $V$ 中的点称为\emph{正则点}（regular point）。
+\end{definition}
+\end{responsebox}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{figs/ke/demo_7point.pdf}
+    \caption{\emph{最小生成树（左）与 Steiner 最小树（右）示意图。}}
+    \label{c3:fig:MST_SMT}
+\end{figure}
+
+基于最小生成树与 Steiner 最小树的定义，我们正式定义 Steiner 比，并将 Gilbert--Pollak 猜想表述如下：
+
+\begin{responsebox}{Steiner 比与 Gilbert--Pollak 猜想}
+\begin{definition}[Steiner 比]
+\label{c3:def_steiner_ratio}
+Steiner 比定义为 Steiner 最小树长度与欧几里得最小生成树长度之比在所有有限点集 $V$ 上的下确界：
+\begin{align*}
+\textstyle\rho_{\text{Steiner}} = \inf_{V}L_S(V)/L_m(V),
+\end{align*}
+其中，$L_S(V)$ 与 $L_m(V)$ 分别表示 Steiner 最小树与最小生成树的长度。
+\end{definition}
+\textbf{猜想（Gilbert--Pollak）。} Gilbert 与 Pollak~\cite{c3:gilbert1968steiner} 提出了著名的猜想：该比值以 $\rho_{\text{Steiner}} = \sqrt{3}/2\approx 0.866$ 为下界。
+\end{responsebox}
+
+\noindent\textbf{Steiner 比下界的研究进展。} Gilbert 与 Pollak~\cite{c3:gilbert1968steiner} 最初猜想 $\rho_{\text{Steiner}}=\sqrt{3}/2$。由于直接证明难以实现，以往的研究大多集中于收紧下界。该下界从最初的 $0.5$（Moore，据 Gilbert 与 Pollak~\cite{c3:gilbert1968steiner} 所报道）相继改进为 $0.577$~\cite{c3:graham1976remarks}、$0.743$~\cite{c3:chung1978lower}、$0.8$~\cite{c3:du1983new}，最终达到 $0.824$~\cite{c3:chung1985new}。然而，自 1985 年以来，进展完全停滞。主要障碍在于分析所需的拓扑结构呈组合爆炸式增长，远超人工推导的能力。
+
+\subsection{证明 Steiner 比下界的数学框架}
+\label{c3:sec:framework}
+
+本节简要介绍证明 Steiner 比下界的数学框架。许多数学细节见第~\ref{c3:app:background}~节。
+
+我们首先给出一个非常简略且非正式的描述。建立 Steiner 比下界的框架是数学归纳法~\cite{c3:du1983new}。假设对任意基数不超过 $n-1$ 的点集，Steiner 比都以 $\rho$ 为下界。为将其推广到由 $n$ 个点组成的集合 $V$，核心策略是归约论证：找出一个大小为 $n-r$（其中 $r \ge 1$）的特定子集 $V' \subset V$，使得 Steiner 树长度的边际增益满足 $\Delta L_S / \Delta L_m \ge \rho$。这里，$\Delta L_S = L_S(V) - L_S(V')$ 与 $\Delta L_m = L_m(V) - L_m(V')$ 分别表示 Steiner 最小树长度与最小生成树长度的减少量。由于 $|V'| \le n-1$，归纳假设保证 $L_S(V') / L_m(V') \ge \rho$。将其与边际条件 $\Delta L_S \ge \rho \Delta L_m$ 结合，即可完成归纳步，证明 $L_S(V) / L_m(V) \ge \rho$。
+
+然而，执行这一归约面临两个艰巨挑战：(1) 组合搜索：确定最优子集 $V'$——具体而言，确定归约规模 $r$（例如归约到 $n-1$、$n-2$ 等）并选出确切的点——需要搜索庞大的组合空间。(2) 几何验证：对于选定的 $V'$，证明不等式 $\Delta L_S \ge \rho \Delta L_m$ 并非易事。这需要构建新的几何定理，并分析复杂的函数性质，例如高维连续定义域上的单调性与极值。
+
+在以往关于下界的系列工作中，这些几何构造与函数分析的复杂性逐步升级，最终超出了人工处理的极限。正是这种不可处理性促使我们引入基于 LLM 的系统来自动化发现过程。
+
+下面给出精确的数学框架。归纳法的关键在于通过执行某些操作，从 SMT 中\textbf{剪除}一些正则点 $V^* \subsetneq V$，从而将问题规模缩减到 $V' = V \setminus V^*$。关键在于证明在此类操作过程中 Steiner 比仍以 $\rho$ 为下界。
+
+剪除操作可归纳为三步：(1) \textit{Steiner 树剪除}：从 SMT 中删去一个边集 $S^-$，使 $V^*$ 与其余部分断开。(2) \textit{生成树连接}：通过在正则点之间添加一组边 $t^*$ 恢复 $V^*$ 与其余点之间的连通性，这些边可视为某棵生成树的一部分。(3) \textit{Steiner 树重构}：用一棵新的 Steiner 树 $S^+$ 连接其余点，从而形成一棵完整的 Steiner 树。
+
+我们将该剪除过程产生的四元组 $\tau=(V^*,S^-,S^+,t^*)$ 称为一个\textbf{分裂}（splitting）；正式定义见第~\ref{c3:app:induction}~节。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.4\textwidth]{figs/ke/split.pdf}
+    \caption{剪除过程示意图。我们尝试剪除 $V^* = \{B\}$。黑色虚线为 $S^-$，黑色实线为 $S^+$，绿色线为 $t^*$，黄色点为 $S^+$ 中的 Steiner 点。}
+    \label{c3:fig:core_lemma}
+\end{figure}
+
+在此剪除过程中，Steiner 树长度的减少量由 $\Delta L_S \ge L_{S^-} - L_{S^+}$ 给出，而生成树长度的增加量由 $\Delta L_m \le L_{t^*}$ 给出。这里，$L_X$ 表示图 $X$ 的总边长。归纳成立的要求是 $\Delta L_S / \Delta L_m \ge \rho$，这等价于 $\rho \cdot L_{t^*} + L_{S^+} - L_{S^-} \le 0$。若该条件成立，将其与归纳假设 $L_S(V') / L_m(V') \ge \rho$ 结合，即可推出 $L_S(V) / L_m(V) \ge \rho$，从而完成归纳步。
+因此，我们可以把对 Steiner 比候选下界 $\rho$ 的验证重新表述为定理~\ref{c3:thm:equivalent_formulation} 中的极小极大条件。
+令 $\mathcal{W}=[0,+\infty)^n$ 表示边长的参数空间；其精确构造见第~\ref{c3:app:properties}~节 中的定义~\ref{c3:def:parameter_space}。
+
+\begin{constructionbox}{下界的充分条件}
+\begin{theorem}
+\label{c3:thm:equivalent_formulation}
+对任意分裂 $\tau = (V^*, S^-, S^+, t^*)$ 与几何构型 $\vw \in \mathcal{W}$，定义\textbf{分裂函数}（splitting function）$F_{\tau}(\vw, \rho)$ 为：
+\[
+    F_{\tau}(\vw, \rho) = \rho \cdot L_{t^*} + L_{S^+} - L_{S^-}.
+\]
+令 $\mathcal{F}=\{F_\tau:\tau \text{ 是一个分裂}\}$ 表示所有分裂函数的集合。若下式成立，则下界 $\rho_{\text{Steiner}} \geq \rho$ 得以建立：
+\begin{align}
+    \label{c3:eq:feasibility}
+    \textstyle \max_{\vw \in \mathcal{W}} \min_{F \in \mathcal{F}} F(\vw, \rho) \le 0.
+\end{align}
+若条件 \eqref{c3:eq:feasibility} 成立，则称值 $\rho$ 是\textit{可行的}（feasible）。
+\end{theorem}
+\end{constructionbox}
+
+在后续各节中，我们介绍一个基于 LLM 的数学框架，用于处理这一极小极大问题。
+
+\section{用于求解该猜想的 LLM 数学系统}
+\label{c3:sec:system}
+
+为有效利用 LLM 求解 Gilbert--Pollak 猜想，我们必须系统地应对三个基本挑战：\textbf{（1）搜索空间。}该猜想横跨图论与计算几何，涉及远大于竞赛级数学的搜索空间；若朴素地应用 LLM，会导致严重幻觉。因此，我们需要构造一个紧凑的搜索空间，约束 LLM 以高概率生成合理的推理轨迹。\textbf{（2）严格验证。}我们要求系统产生正确的推导与经过严格验证的下界，将其作为评估 LLM 生成结果的量化奖励。\textbf{（3）迭代反思。}如 DeepSeek-R1~\cite{c3:guo2025deepseek} 等最新进展所示，反思在解决复杂问题中起着关键作用。因此，我们需要建立一种机制，用于识别中间输出中的瓶颈，使模型能够反思并迭代精化其推理，以获得更好的结果。
+
+为应对这些挑战，我们首先引入一类\textit{验证函数}，并从理论上证明：给定适当的一族此类函数，即可高效计算相应的下界。因此，获得更好的下界等价于构造更丰富、信息更充分的合法验证函数，这为挑战（2）提供了一种可处理且系统的解决方案。
+
+此外，验证函数为利用 LLM 提供了显著的结构性优势。具体而言，我们证明任意验证函数都可分解为两个参数化引理。我们并不要求模型直接求解该猜想，而是将生成目标设定为产出这些引理的受规则约束实现，并以可执行代码表达；这大幅简化了生成空间，从而有效应对挑战（1）。
+
+最后，我们设计了一种基于瓶颈区域的反思机制。借助奖励信号与验证过程，我们提出一种算法，能够自动识别限制下界进一步提升的关键瓶颈区域，并以自然语言将该信息反馈给 LLM，指导后续生成克服这些瓶颈。实验表明，这一信号显著提升了 LLM 的有效性，从而应对挑战（3）。
+
+\begin{responsebox}{概览与章节导读}
+图~\ref{c3:fig:structure} 展示了我们系统的概览。在第~\ref{c3:sec:reward_model}~节，我们首先正式定义\textit{验证函数}，并建立基于这一表述计算下界的方法。该下界充当系统的奖励模型（reward model）。在第~\ref{c3:sec:llm_agent}~节，我们证明，寻找验证函数在理论上等价于识别特定类型的引理。借助这一洞见，我们设计了一个由 LLM 驱动的智能体，用于自动生成并筛选这些引理。最后，第~\ref{c3:iterative_process}~节详细描述了智能体与奖励模型之间带有\textit{反思机制}的迭代交互。
+\end{responsebox}
+
+\subsection{奖励模型}
+\label{c3:sec:reward_model}
+
+在 LLM 中，奖励的一般目标是评估生成的输出。在我们的语境下，奖励的作用是根据“生成的证明”确定 Steiner 比最紧的下界。定理~\ref{c3:thm:equivalent_formulation} 表明，“Steiner 比以 $\rho$ 为下界”这一陈述等价于验证 $\max_{\vw\in\mathcal{W}}\min_{F\in\mathcal{F}}F(\vw,\rho)\leq 0$。然而，直接计算这一连续定义域上的极小极大问题在计算上是不可行的。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.35\textwidth]{figs/ke/partition.png}
+    \caption{\emph{二维平面上的分支定界}}
+    \label{c3:fig:partition}
+\end{figure}
+
+为使验证可行，我们采用分支定界（Branch-and-Bound）策略，将连续参数空间 $\mathcal{W}$ 递归地划分为更小的超矩形，二维情形如图~\ref{c3:fig:partition} 所示。对每个超矩形，我们的目标是找到一个函数 $f\in\mathcal{F}$，确保 $f(\vw) \le 0$ 在该子定义域内处处成立。然而，由于超矩形是连续的，直接验证不可行。为应对这一挑战，我们引入验证函数：它们满足特定的结构约束，同时充当底层分裂函数的上界。下面正式定义这些函数。
+
+\begin{responsebox}{验证函数}
+\begin{definition}
+\label{c3:def:verification_function}
+若函数 $f: \mathcal{W} \to \mathbb{R} \cup \{+\infty\}$ 满足以下两个条件，则称其为\textbf{验证函数}：
+\begin{enumerate}[topsep=0pt,leftmargin=10pt]\setlength{\itemsep}{0pt}
+    \item \textbf{形状约束：} $f$ 在任意平行于坐标轴的直线上的限制都是单峰的（先非增后非减）。
+    \item \textbf{界约束：} 存在一个分裂函数（定义于定理~\ref{c3:thm:equivalent_formulation}）$g \in \mathcal{F}$，使得 $g(\vw) \leq f(\vw)$，$\forall \vw \in \mathcal{W}$。
+\end{enumerate}
+我们以 $\mathcal{F}_{\text{ver}}$ 表示所有验证函数的集合。
+\end{definition}
+\end{responsebox}
+
+\textit{注：}验证 $f(\vw) \le 0$ 在每个超矩形内处处成立的核心困难在于，在连续定义域上逐点穷举检查不可行。以下定理通过证明验证函数的最大值在顶点处取得来应对这一困难。该性质将验证问题有效地归约为有限个顶点检查。现陈述如下：
+
+\begin{constructionbox}{顶点最大值性质}
+\begin{theorem}
+\label{c3:thm:vertex_max}
+设 $H \subset \mathcal{W}$ 为有界轴对齐超矩形，$f$ 为 $\mathcal{F}_{\text{ver}}$ 中任意函数。一个关键性质是：$f$ 在 $H$ 上的全局最大值在其某个顶点处取得。因此，若
+\begin{align}
+\label{c3:eq:vertices_box_condition}
+\textstyle\max_{\vw \in \mathcal{V}(H)} f(\vw) \le 0,
+\end{align}
+则对所有 $\vw \in H$ 有 $f(\vw) \le 0$，从而底层分裂函数满足 $g(\vw) \le 0$。这里，$\mathcal{V}(H)$ 是 $H$ 的顶点集。
+\end{theorem}
+\end{constructionbox}
+
+利用验证函数的这些理论性质，我们构造奖励模型来计算 Steiner 比的下界。下文给出核心算法，完整的伪代码与详细解释见第~\ref{c3:sec:appendix_reward_model_alg_detail}~节。
+
+\noindent\textbf{奖励模型算法。} 为确定最大的有效下界，奖励模型采用二分搜索，并使用基于定理~\ref{c3:thm:vertex_max} 的可行性预言机（feasibility oracle）。该预言机将连续参数空间 $\mathcal{W}$ 递归地划分为超矩形，并通过以下步骤认证每个区域：
+
+(1) \emph{区域划分。} 我们将无限参数空间递归地划分为超矩形区域。(2) \emph{顶点验证。} 对有界区域，我们选取一个验证函数 $f$ 并应用顶点最大值性质。通过验证 $f(\vw)\le 0$ 在所有顶点处成立，我们在数学上保证该不等式对该区域内每一点 $\vw$ 都成立。(3) \emph{无界区域的单调性检查。} 对无界区域，我们首先验证 $f$ 沿这些无界维非增，从而保证最大值在有限的下边界（该区域的一个“切片”）处取得。随后对这一有界切片应用顶点验证。单调性检查的细节见第~\ref{c3:sec:appendix_mono_check_detail}~节。(4) \emph{通过细分精化。} 未通过验证的区域沿某一维细分为两半，并递归地尝试对其进行验证。
+
+当所有区域都能在区域数量阈值内得到认证时，过程终止，此时候选 $\rho$ 被宣布为\emph{可行}；当预算耗尽而仍有未认证区域时，过程也终止，此时 $\rho$ 被报告为\emph{不可行}。
+
+\subsection{LLM 智能体}
+\label{c3:sec:llm_agent}
+
+识别能够给出紧下界的有效验证函数仍具挑战性，因为这需要深刻的几何直觉、创造性的引理构造以及对函数性质的细致分析。人类数学家在这一任务中可能难以系统地搜索与探索可能有用的几何引理。为应对这一挑战，我们开发了一个 LLM 智能体（LLM agent），以实现并扩展这一发现过程的自动化。
+
+我们证明，寻找验证函数可归约为识别两类较简单的几何引理：（1）被困正则点引理（Trapped Regular Point Lemma）；（2）有效四点 Steiner 树引理（Valid 4-Point Steiner Tree Lemma）。（这一等价关系如图~\ref{c3:fig:interact} 所示，并在定理~\ref{c3:thm:lemma_verification_function}（第~\ref{c3:sec:appendix_proof_thms_sec_3}~节）中得到形式化证明。）在我们的框架内，LLM 以结构化代码片段的形式生成候选引理。该方法大幅简化了生成过程，并便于严格验证。后续各小节详细说明我们如何利用 LLM 发现这些引理。
+
+\subsubsection{寻找被困正则点引理}
+\label{c3:sec:find_regular_point_lemma}
+
+本小节详细说明利用 LLM 发现被困正则点引理的方法。我们定义两类不同的规则：A 类规则刻画任何 Steiner 最小树（SMT）都必须满足的必要性质，而 B 类规则给出保证存在某个隐式正则点的充分条件。鉴于规则交互的组合空间极为庞大——这使得人工探索不可行（详见第~\ref{c3:sec:appendix_prompt}~节）——我们使用集成了本地工具（例如 Mathematica）的 LLM。通过迭代验证假设，LLM 发现有效的规则组合，并综合出可推出正则性的条件。模型随后对这些条件进行化简，从而导出新的几何引理。
+
+\noindent\textbf{理论基础。} 考虑在 Steiner 树上沿一条路径行进。在每个中间 Steiner 点处，我们总是选择对应顺时针转 $60^\circ$（“向右转”）的分支。这一行进过程描绘出一条极大的顶点链 $A_0, A_1, \ldots, A_n$，其中 $A_n$ 是正则点，$A_1, \dots, A_{n-1}$ 是 Steiner 点。
+
+由于引理~\ref{c3:lm:basic_property} 所建立的几何约束，该链上每个内角 $\angle A_{i-1} A_i A_{i+1}$ 都恰好为 $120^\circ$。我们将该构型抽象为\textbf{Steiner 螺旋链}（Steiner Spiral Chain），如图~\ref{c3:fig:A_B_condition} 所示。为便于分析，记边长为 $a_i = |A_{i-1} A_{i}|$（$i = 1, \ldots, n$），并归一化系统使得 $a_1 = 1$。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.4\textwidth]{figs/ke/polygon.pdf}
+    \caption{\emph{Steiner 螺旋链结构}}
+    \label{c3:fig:A_B_condition}
+\end{figure}
+
+关键的是，该链不自交，并且构成顶点集 $\{A_0, \ldots, A_n\}$ 的 Steiner 最小树。我们的目标是推导 $A_n$ 被困在有界多边形内的条件。我们构造一个由公理化模板组成的离散\textbf{结构化推理空间}（Structured Reasoning Space）。我们用两组谓词形式化 Steiner 螺旋的约束，分别记为 $\gC^{A}$ 与 $\gC^{B}$；它们充当 LLM 智能体的原子动作。
+
+\begin{constructionbox}{A/B 类条件}
+\begin{lemma}[A 类：内在性质]
+\label{c3:lem:type_a}
+对任意 $0 \le u < s \le v \le n$，不等式 $|A_u A_v| \ge a_s$（记作 $C^{A}_{u,v,s}$）恒成立。
+\end{lemma}
+
+\begin{lemma}[B 类：充分捕获条件]
+\label{c3:lem:type_b}
+对 $0 \le u < s \le v < \min(6, n)$，令 $H$ 为 $A_u$ 到直线 $A_v A_{v+1}$ 的正交投影。定义谓词 $C^{B}_{u,v,s}$ 为：(1) $H$ 位于射线 $A_v A_{v+1}$ 上；(2) $|A_u H| < a_s$。若 $C^{B}_{u,v,s}$ 成立，则 $A_n$ 被困在多边形 $A_u \ldots A_v H A_u$ 内。
+\end{lemma}
+\end{constructionbox}
+
+这些谓词对应于关于 $\vw$ 的代数不等式（例如，$C^{B}_{0,2,1} \iff (a_2 \le 1) \land (\sqrt{3}/2 \cdot (1 + a_2) \le 1)$）。完整推导见第~\ref{c3:sec:appendix_AB_condition}~节。
+
+\begin{constructionbox}{被困正则点定理}
+\begin{theorem}
+\label{c3:thm:finding_regular_point}
+设 $\{C^{A}_{i}\}_{i=1}^{k} \subseteq \gC^{A}$ 与 $\{C^{B}_{j}\}_{j=1}^{l} \subseteq \gC^{B}$ 为条件子集。假设关于 $\vw$ 的线性约束 $C$ 满足蕴含关系：
+$\textstyle C \land \left( \bigwedge_{i=1}^{k} C^{A}_{i} \right) \implies \bigvee_{j=1}^{l} C^{B}_{j}.$
+那么，若 $\vw$ 满足 $C$，则正则点 $A_n$ 被困在相应的多边形区域内。
+\end{theorem}
+\end{constructionbox}
+
+\noindent\textbf{LLM 引导的引理生成。} 该模块通过 LLM 智能体综合合法约束，从而将定理~\ref{c3:thm:finding_regular_point} 付诸实现。下面描述引导 LLM 识别被困正则点引理的过程。详尽细节见第~\ref{c3:sec:appendix_prompt}~节。
+
+$\bullet$ \emph{准备：几何定义。} 我们首先向 LLM 提供坐标系与多边形链结构的几何定义。
+
+$\bullet$ \emph{约束选择。} 由于在完整集合 $\mathcal{C}^{A}$ 与 $\mathcal{C}^{B}$ 上推理在计算上不可行，我们将 A 类与 B 类条件的完整集合提供给 LLM，并要求 LLM 选取一个精简的相关条件子集（通常为 1--3 项）。目标是找出能够共同保证捕获条件的约束。
+
+$\bullet$ \emph{推导与化简。} 智能体首先使用 Mathematica 的 \texttt{Reduce} 函数，计算满足蕴含 $\bigwedge C^{A}_{i} \implies \bigvee C^{B}_{j}$ 的 $\vw$ 的可行域。然而，Mathematica 导出的原始区域通常复杂且非线性，因而与我们的奖励模型不兼容。因此，我们要求 LLM 将该区域化简为显式的\textit{线性约束}，随后使用 Mathematica 执行验证步骤。
+
+\noindent\includegraphics[width=\linewidth, trim={0cm 3cm 0cm 3cm}, clip]{figs/ke/prompt.pdf}
+
+$\bullet$ \emph{编码与输出。} 最后，我们指示 LLM 将推导出的约束封装为两个代码片段：布尔函数 \texttt{X\_cond} 检查 $\vw$ 是否满足推导出的线性约束，而浮点函数 \texttt{AX\_upper\_bound} 计算从 $A_0$ 到被困点 $A_n$ 的距离上界。随后，它们被转换为验证函数并加入 $\mathcal{F}_{\text{ver}}$。
+下面给出一个由 LLM 生成的被困正则点引理示例，及其对应的结构化代码片段。
+
+\noindent\includegraphics[width=\linewidth]{figs/ke/generate_trapped.png}
+
+\subsubsection{寻找有效四点 Steiner 树引理}
+
+本小节聚焦于发现有效的四点 Steiner 树引理。我们的目标是识别参数空间中保证某一特定拓扑存在且可计算的区域。与第~\ref{c3:sec:find_regular_point_lemma}~节类似，我们的核心策略是构造一个结构化推理空间，由 LLM 在其中进行推理与推导。
+
+\noindent\textbf{理论基础。} 考虑按顺时针顺序构成凸四边形的四个点 $A$、$B$、$C$、$D$。我们关注 $(AB)$-$(CD)$ 拓扑，其定义如下：
+
+\begin{responsebox}{Steiner 树类型}
+\begin{definition}[Steiner 树类型]
+\label{c3:def:steiner_tree_type}
+$(AB)$-$(CD)$ 型 Steiner 树由两个 Steiner 点 $S$ 与 $T$ 以及五条边 $(A,S), (B,S), (S,T), (T,C), (T,D)$ 组成。与每个 Steiner 点关联的边以 $120^\circ$ 角相交，如图~\ref{c3:fig:steiner_type} 所示。
+\end{definition}
+\end{responsebox}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.35\textwidth]{figs/ke/4point.pdf}
+    \caption{\emph{$(AB)$-$(CD)$ 型 Steiner 树。}}
+    \label{c3:fig:steiner_type}
+\end{figure}
+
+我们采用 Du 等~\cite{c3:du1987steiner} 的有效四点 Steiner 树定理（Valid 4-Point Steiner Tree Theorem）来判定 $(AB)$-$(CD)$ 拓扑的存在性。该定理的细节作为定理~\ref{c3:thm:4point_validity} 列于第~\ref{c3:app:4-point}~节。LLM 智能体的任务是将该定理的几何条件翻译为参数空间 $\vw$ 上的代数约束，并对其进行化简，使其满足奖励模型所要求的正交凸（orthogonally convex）性质，以便后续转换为验证函数。
+
+\noindent\textbf{LLM 引导的引理生成。} LLM 智能体的任务是将涉及四个特定点的 Steiner 树存在条件转换为可用于验证函数的形式。过程如下：
+
+$\bullet$ \emph{翻译：} 给定一组特定的四个端点（terminal），LLM 将定理~\ref{c3:thm:4point_validity} 的几何条件翻译为参数 $\vw$ 上的代数约束。
+
+$\bullet$ \emph{化简：} 在翻译步骤之后，所得的原始代数约束通常复杂且非凸。为此，LLM 进行启发式化简，找出一个可处理且能推出原复杂条件的约束集合。
+
+$\bullet$ \emph{验证：} 最后，LLM 必须验证所得条件为\textit{正交凸}的，并且能推出有效性条件。验证通过后，以该特定拓扑作为 $S^+$ 的新验证函数将被加入 $\gF_{\text{ver}}$。
+
+$\bullet$ \emph{编码与输出。} 我们指示 LLM 将推导出的约束封装为两个代码片段：布尔函数 \texttt{steiner\_cond} 检查 $\vw$ 是否满足推导出的约束，而浮点函数 \texttt{steiner\_length} 计算四点 Steiner 树长度。随后，它们被转换为验证函数并加入 $\mathcal{F}_{\text{ver}}$。
+下面给出一个由 LLM 生成的四点 Steiner 树引理示例，及其对应的结构化代码片段。
+
+\noindent\includegraphics[width=\linewidth]{figs/ke/generate_4point.png}
+
+\subsection{迭代过程}
+\label{c3:iterative_process}
+
+本小节描述 LLM 智能体与奖励模型之间的迭代闭环交互。尽管自我反思机制在求解竞赛级数学问题中已被证明至关重要~\cite{c3:jaech2024openai,c3:singh2025openai,c3:lai2025mini}——使模型能够回顾生成历史、发现错误并迭代提升准确性——但它们不能直接应用于此。在我们的系统中，目标不是直接求解 Gilbert--Pollak 猜想，而是综合出中间的引理。因此，通用的反思策略并不充分。相反，我们设计了一种有针对性的监督信号，显式指出需要改进的区域，引导 LLM 在精化过程中克服特定瓶颈。
+
+一旦 LLM 生成引理，它们就被转换为验证函数以计算当前下界。为迭代收紧该下界，奖励模型尝试认证一个递增后的候选值 $\rho+\delta$。若验证过程失败，残留一组未认证的子区域 $\{B_1, \dots, B_k\}$，则模型进行几何抽象，计算包围这些子区域的最小轴对齐超矩形 $B^\star$。我们称 $B^\star$ 为瓶颈区域（bottleneck region）。该区域通过向 LLM 显式提供 $B^\star$ 中每一维的坐标区间，被转换为结构化提示词。于是，LLM 被指示专门针对该区域生成引理，从而能够构造新的验证函数以弥合差距。下面正式描述包含这一瓶颈反思机制的整个迭代过程。
+
+$\bullet$  \textbf{评估。} 奖励模型使用当前验证函数集评估可行下界。
+
+$\bullet$ \textbf{反思。} 从验证过程中提取瓶颈区域，并将其反馈给 LLM 智能体。
+
+$\bullet$ \textbf{提出。} 在当前瓶颈区域的引导下，LLM 智能体针对参数空间中起限制作用的部分提出新引理，以克服当前的优化瓶颈。
+
+$\bullet$ \textbf{转换。} 所提出的引理经人工验证正确后，被转换为奖励模型可使用的验证函数，从而得到扩充的验证函数集。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/ke/interact.png}
+    \caption{奖励模型与 LLM 智能体之间的交互}
+    \label{c3:fig:interact}
+\end{figure}
+
+\noindent\textbf{证明正确性的验证。} 我们通过双重验证策略确保结果的可靠性。首先，LLM 仅充当推理引擎，所有验证任务都交由 Mathematica 执行精确计算。这显著减少了生成引理中的幻觉。其次，我们对生成的证明进行了独立的人工验证，以确认整体逻辑论证的严密性。因此，最终的下界是一个标准的数学证明，其成立不依赖于生成式 AI 流程。
+
+\section{实验与结果}
+
+我们从若干关键维度评估系统：引理质量、跨不同 LLM 基座（LLM backbone）的鲁棒性、反思在迭代推理中的作用，以及 Steiner 比下界的最终改进。
+
+\noindent\textbf{引理质量。} 在约 $100$ 轮实验中，超过 $80\%$ 的由 LLM 提出的引理在实例化为验证函数后是有效的（既在数学上正确，又有助于提高当前步骤的下界）。这一高成功率凸显了在\textit{狭窄推理空间}中工作并采用\textit{局部化的、引理驱动的方法}的优势，而非试图在完整参数空间上进行端到端优化。
+
+\noindent\textbf{跨 LLM 基座的鲁棒性。} 我们使用 GPT-5 与 Gemini 3 Pro 进行了实验。在所有情形中，LLM 都成功提出了有效引理；大约十几轮迭代之后，系统一致收敛到约 $0.8559$ 的 Steiner 比下界。这些结果表明该框架具有鲁棒性，且对 LLM 基座的选择基本不敏感。
+
+\noindent\textbf{反思消融。} 为评估反思机制的重要性，我们进行了消融（ablation）实验，其中移除了反思瓶颈。在此设定下，系统在 10 轮迭代中未能改进下界，证实反思对于引导引理发现和实现改进至关重要。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/ke/iter_steps.pdf}
+    \caption{\emph{各迭代步骤中比值的变化以及与以往工作最佳结果的比较示意图。}}
+    \label{c3:fig:sota_comparison}
+\end{figure}
+
+\noindent\textbf{典型轨迹与最终结果。} 图~\ref{c3:fig:sota_comparison} 概括了系统的一条代表性轨迹。通过 LLM 智能体与奖励模型之间的迭代交互，下界逐步提高并稳定在 $0.8559$。重要的是，该下界已在全参数空间上得到严格验证，且沿此轨迹提出的所有引理均已人工检查正确性，从而确保整体证明的有效性不依赖于特定的生成式 AI 流程。在这一轨迹中，LLM 消耗约 $0.5$M 个 token（每轮 $\sim 35$K），推理耗时约 $4.6$ 小时，而奖励模型的计算耗时约 $11.7$ 小时。各改进步骤的详细内容见第~\ref{c3:app:full_proof}~节。
+
+\section{结论}
+
+我们提出一种基于 LLM 的系统，旨在推进 Gilbert--Pollak 猜想的研究。通过引导 LLM 生成结构化的几何引理并将其实例化为验证函数，系统在局部化搜索空间中迭代精化其推理，使 Steiner 比的先前下界得到显著改进。我们的实验表明，该方法在不同 LLM 基座上均具鲁棒性，且仅依赖少量模型调用，凸显了其作为利用 LLM 进行数学研究之可扩展范式的潜力。
+
+我们认为，系统中有两条设计原则可以迁移到其他数学发现问题上。
+
+\noindent\textbf{构造结构化的推理空间。} 我们不要求 LLM 给出端到端的证明，而是将搜索分解为参数化引理的组合空间。LLM 提出并化简候选引理，符号工具逐一验证。这种分工发挥了 LLM 在创造性搜索方面的优势，同时将形式正确性托付给不会产生幻觉的工具。
+
+\noindent\textbf{对局部化的验证器失败进行反思。} 我们将每次验证器失败归纳为一个结构化反思信号——当前引理集不足的搜索空间中的最小子区域——并将其反馈给 LLM。这一“搜索—验证—反思”循环应当可推广到任何具备精确验证器、且其失败可局部化为有界子问题的情形。
+
+\section{局限与未来工作}
+
+我们指出当前框架的两点局限，每一点都指向未来工作的具体方向。
+
+\noindent\textbf{符号验证难以良好扩展。} 我们的验证器依赖柱形代数分解（Cylindrical Algebraic Decomposition，CAD），其代价随变量数量与约束的代数次数迅速增长。因此，我们采取保守策略：将高复杂度的四点引理排除在参数无界的区域之外，因为在参数可变时 CAD 会变得不可处理。将归纳结构扩展到更多边与点——或转向五点及更大规模的 Steiner 树拓扑——会放大这一瓶颈。更轻量的证书（certificate），例如区间算术、平方和松弛，或仅在困难子区域调用 CAD 的学习所得证明草图，是自然的下一步。
+
+\noindent\textbf{人工验证仍在环路中。} 尽管最终下界已由符号工具在数学上认证，但每条由 LLM 提出的引理在实例化为验证函数之前都经过人工检查其正确性。因此，该框架并非完全自主。为减少这种依赖——例如借助 Lean 等形式化证明助手，或借助更强的自动引理核查器——是实现端到端自主数学发现的必要条件。
+
+\section{相关工作}
+
+\noindent\textbf{Gilbert--Pollak 猜想。} 该猜想由 Gilbert 与 Pollak~\cite{c3:gilbert1968steiner} 最初提出，断言 Steiner 比为 $\rho = \sqrt{3}/2$。除在组合优化中的理论重要性外，该猜想对\textbf{超大规模集成电路（Very Large Scale Integration，VLSI）}设计与\textbf{网络优化}~\cite{c3:kahng1994optimal,c3:du2008steiner} 也具有重大意义。Gilbert 与 Pollak 验证了 $n=3$ 的情形，而后续工作确认了以下特定情形：$n=4$ 由 Pollak~\cite{c3:pollak1978some} 确认，$n=5$ 由 Du 等~\cite{c3:du1985steiner} 确认，$n=6$ 由 Rubenstein 与 Thomas~\cite{c3:rubenstein1991steiner} 确认。关于对任意 $n$ 的通用下界，大量努力已将该值从最初的 $0.5$ 推进到 $0.57$~\cite{c3:graham1976remarks}、$0.74$~\cite{c3:chung1978lower}、$0.8$~\cite{c3:du1983new}，最终达到 $0.824$~\cite{c3:chung1985new}。然而，由于搜索空间的复杂度令人却步，自 1985 年以来进一步改进该下界一直是一个未解挑战。
+
+\noindent\textbf{利用 LLM 求解数学问题。} LLM 的最新进展已在数学推理方面展现出显著潜力，从标准基准延伸至竞赛级挑战。在专门领域，Trinh 等~\cite{c3:trinh2024solving} 提出了 AlphaGeometry，这是一个无需人类示范即可求解 IMO 几何问题的神经符号系统。为应对更广泛的形式推理，HyperTree Proof Search~\cite{c3:lample2022hypertree} 率先将基于 Transformer 的策略与蒙特卡洛树搜索（Monte-Carlo Tree Search，MCTS）相结合。沿着这一方向，近期工作利用形式环境中的强化学习（Reinforcement Learning，RL）：AlphaProof~\cite{c3:deepmind2024alphaproof} 在 Lean 中达到银牌标准，而 DeepSeek-Prover~\cite{c3:xin2024deepseek,c3:xin2024qiushi} 利用 RL 在开放式定理证明中建立了最先进的性能。为提升推理的可靠性，InternLM-Math~\cite{c3:ying2024internlm} 利用过程监督来验证中间步骤。在基础设施方面，Yang 等~\cite{c3:yang2023leandojo} 开发了 LeanDojo，这是一个支持对这些系统进行大规模训练的开放环境。最近，Goedel-Prover~\cite{c3:lin2025goedel,c3:lin2025goedel2} 作为前沿模型被提出，在 MiniF2F 基准上取得了开放权重模型中的最佳性能。
+
+\noindent\textbf{面向科学发现的 AI。} 人工智能已在多个科学学科中引发范式转变。在生物学中，AlphaFold~\cite{c3:jumper2021highly,c3:jumper2020alphafold,c3:krokidis2025alphafold3} 通过以原子级精度预测蛋白质结构，革新了结构生物学。在材料科学中，Merchant 等~\cite{c3:merchant2023scaling} 利用图神经网络发现了 220 万种新晶体（GNoME），极大地拓展了人类已知稳定材料的规模。类似地，GraphCast~\cite{c3:lam2023learning} 表明 AI 能够对复杂物理动力学建模，并优于传统天气预报。在算法发现方面，AlphaTensor~\cite{c3:fawzi2022discovering} 利用强化学习发现了超越人类设计启发式的矩阵乘法算法。最近，研究焦点已转向全自动研究框架；例如，Lu 等与 Yamada 等~\cite{c3:lu2024ai,c3:yamada2025ai} 提出了“The AI Scientist”，其中基于 LLM 的智能体独立生成想法、执行实验并撰写论文手稿。沿着这一轨迹，我们将 AI 的探索能力扩展到理论数学领域，特别针对组合优化问题。
+
+\section*{致谢}
+
+LW 受国家自然科学基金（NSFC92470123、NSFC62276005）与通用人工智能国家重点实验室资助。
+
+\section*{影响声明}
+
+本文推进了机器学习在开放数学研究中的应用。我们的实验成本不高——每次发现约为数百美元——这表明 LLM 辅助的理论研究对于计算预算不高的研究人员同样可及。我们指出两点更广泛的考量。第一，当自主推理智能体被扩展到并行处理许多问题时，其累积的计算与能源足迹将不可忽视，值得明确核算。第二，由 LLM 提出结构化产物、再由精确验证器检查的范式，在任何具有强验证器的领域（形式化定理证明、软件验证、程序综合）都具有双重用途；我们鼓励未来工作保持透明：哪些步骤经过机械验证，哪些仍依赖人工判断。
+
+

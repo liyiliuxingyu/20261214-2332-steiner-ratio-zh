@@ -1,0 +1,6 @@
+lean/S43       files=  19 lines=  3928 sorry=2 admit=0 axiom=0 native_decide=0 partial=0
+lean/S43Core   files=   8 lines=  1005 sorry=0 admit=0 axiom=0 native_decide=0 partial=1
+lean/S43Data   files= 491 lines=  5495 sorry=0 admit=0 axiom=0 native_decide=494 partial=0
+lean/S43Pilot  files=  24 lines=   328 sorry=0 admit=0 axiom=0 native_decide=28 partial=0
+lean           files=   3 lines=    50 sorry=0 admit=0 axiom=0 native_decide=2 partial=0
+lean_kernel    files=  60 lines= 15912 sorry=2 admit=0 axiom=0 native_decide=0 partial=0

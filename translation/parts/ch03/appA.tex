@@ -1,0 +1,140 @@
+\section{数学预备知识}
+\subsection{Gilbert--Pollak 猜想的背景}
+\label{c3:app:background}
+
+\subsubsection{Steiner 最小树的基本性质}
+\label{c3:app:properties}
+设 $V$ 为欧几里得平面中的有限点集。将 $V$ 上的 Steiner 最小树（Steiner minimal tree，SMT）与最小生成树（minimum spanning tree，MST）的长度分别记为 $L_S(V)$ 与 $L_m(V)$。对任意几何图 $G$，记 $L_G$ 为其各边欧几里得长度之和。
+我们首先回顾 SMT 的基本几何性质。
+
+\begin{quote}
+\textbf{Steiner 最小树的基本性质}
+
+\begin{lemma}[Gilbert 和 Pollak~\cite{c3:gilbert1968steiner}]
+\label{c3:lm:basic_property}
+设 $S$ 为点集 $V$ 的 Steiner 最小树。则以下性质成立：
+    \begin{enumerate}[topsep=0pt,leftmargin=10pt]\setlength{\itemsep}{0pt}
+        \item $S$ 中每个 Steiner 点的度恰为 $3$，且与其关联的三条边两两成 $120^\circ$ 角。
+        \item 若 $|V| = n$，则 $S$ 至多包含 $n - 2$ 个 Steiner 点。恰有 $n - 2$ 个 Steiner 点的树称为\emph{满 Steiner 树}（Full Steiner Tree，FST）。
+        \item 任一 SMT 均可分解为若干边不相交的满 Steiner 树之并。因此，在证明 Steiner 比的下界时，只需考虑满 Steiner 树。
+    \end{enumerate}
+\end{lemma}
+\end{quote}
+
+基于引理~\ref{c3:lm:basic_property}，不失一般性，我们将分析限制在满 Steiner 树上。满 Steiner 树的一个定义性拓扑特征是：所有正则点（端点）都是度为 $1$ 的叶。我们使用\textbf{归纳法}建立下界。$|V|\le 4$ 的基础情形由 Pollak~\cite{c3:pollak1978some} 给出。因此，可设 $|V|\ge 5$。
+
+设 $V$ 为正则点的集合，$S$ 为 $\mathrm{SMT}(V)$。为完成归纳步，我们聚焦于 $S$ 的一个端点子结构。考虑 $S$ 中处于最大深度（任取一点为根）的叶 $A$。设 $X$ 为 $A$ 的父节点。由于 $A$ 处于最大深度，$A$ 的兄弟节点也必为端点，记为 $B$。设 $Y$ 为 $X$ 的父节点。与 $Y$ 关联的兄弟分量 $D$ 的高度不可能超过 $X$ 的高度；因此，$D$ 只能是单个端点，或连接两个端点的 Steiner 点。
+
+这导致图~\ref{c3:fig:subtree} 所示的两种情形：左图中，$D$ 为单个正则点；右图中，$D$ 为连接两个正则点 $U$ 与 $V$ 的 Steiner 点。记号 $(R)$ 与 $(Q)$ 表示分别在节点 $R$ 与 $Q$ 处连接到主结构的剩余子树。边上的标记表示其欧几里得长度。由于 Steiner 比具有尺度不变性，我们归一化树的尺度，使边 $AX$ 的长度为 $1$（$|AX|=1$）。
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\linewidth]{figs/ke/subtree.pdf}
+    \caption{Steiner 最小树的局部子结构。}
+    \label{c3:fig:subtree}
+\end{figure}
+
+\begin{definition}\label{c3:def:parameter_space}
+    给定图~\ref{c3:fig:subtree} 中的一个局部结构，设 $n$ 为除归一化边 $AX$ 之外的边数。\textbf{参数空间} $\mathcal W$ 定义为 $[0, +\infty)^n$，其中第 $i$ 个分量表示第 $i$ 条边的长度。（因此 $\vw \in \mathcal W$ 形如 $(b, c, d, s, \cdots)$。）
+\end{definition}
+
+由于只考虑满 Steiner 树，对任意 $\vw\in\mathcal{W}$，局部结构中所有点的位置均唯一确定，并且仿射依赖于 $\vw$。
+
+\subsubsection{核心引理}
+\label{c3:app:induction}
+
+本节详细给出定理~\ref{c3:thm:equivalent_formulation} 背后的归纳论证的表述。我们首先将第~\ref{c3:sec:framework}~节中非正式引入的\emph{分裂}概念形式化，然后以这一概念表述 Du 和 Hwang~\cite{c3:du1983new} 的归约论证。
+
+\begin{definition}
+    \label{c3:def:splitting}
+    给定点集 $V$ 的一棵 Steiner 树 $S$，若元组 $\tau=(V^*,S^-, S^+, t^*)$ 满足以下条件，则称其为\textbf{分裂}：
+    \begin{enumerate}[topsep=0pt]
+    \setlength{\itemsep}{0pt}
+        \item $V^*\subsetneq V$ 是 $V$ 的非空子集。
+        \item $S^-$ 是 $S$ 的边集的子集。令 $S_{rem}=S\setminus S^-$。$V^*$ 中没有任何点与 $S_{rem}$ 关联。
+        \item $S^+$ 是一个图（可包含不在 $S$ 中的辅助顶点），使得 $S^+\cup S_{rem}$ 构成 $V\setminus V^*$ 的一棵有效 Steiner 树。
+        \item $t^*$ 是一个仅使用 $V$ 中顶点、连接 $V^*$ 与 $V\setminus V^*$ 的森林。它必须满足：(a) 对每个 $x \in V^*$，$t^*$ 中存在一条连接 $x$ 到某个 $y \in V \setminus V^*$ 的路；(b) $t^*$ 中不存在连接任意两个不同点 $y_1, y_2 \in V \setminus V^*$ 的路。
+    \end{enumerate}
+\end{definition}
+
+\begin{quote}
+\textbf{Du 和 Hwang~\cite{c3:du1983new} 的引理 3}
+
+\begin{lemma}
+\label{c3:lm:split_function}
+  设 $S = \mathrm{SMT}(V)$ 为 $n$ 个点的集合 $V$ 的 Steiner 最小树。假设对所有点数少于 $n$ 的点集，Steiner 比至少为 $\rho'$。若存在满足 $(L_{S^-} - L_{S^+})/L_{t^*} \ge \rho'$ 的分裂 $\tau = (V^*, S^-, S^+, t^*)$，则 $V$ 的 Steiner 比也满足 $L_S(V) / L_m(V) \ge \rho'$。
+\end{lemma}
+\end{quote}
+
+基于引理~\ref{c3:lm:split_function}，我们将 Steiner 比候选下界 $\rho$ 的验证重新表述为一个极小极大条件。
+
+\begin{quote}
+\textbf{Steiner 比下界的充分条件}
+
+\begin{corollary}[定理~\ref{c3:thm:equivalent_formulation} 重述]
+\label{c3:cor:equivalent_formulation}
+对任意分裂 $\tau = (V^*, S^-, S^+, t^*)$ 与几何构型 $\vw \in \mathcal{W}$，我们定义\emph{分裂函数} $F_{\tau}(\vw, \rho)$ 如下：
+\[
+    F_{\tau}(\vw, \rho) = \rho \cdot L_{t^*} + L_{S^+} - L_{S^-}.
+\]
+令 $\mathcal{F}=\{F_\tau:\tau \text{ 为分裂}\}$ 表示所有分裂函数的集合。若下式成立，则建立下界 $\rho_{\text{Steiner}} \geq \rho$：
+\begin{align}
+    \label{c3:eq:splitting_function_feasibility}
+    \textstyle \max_{\vw \in \mathcal{W}} \min_{F \in \mathcal{F}} F(\vw, \rho) \le 0.
+\end{align}
+若条件~\eqref{c3:eq:splitting_function_feasibility} 成立，则称值 $\rho$ 是\emph{可行的}。
+\end{corollary}
+\end{quote}
+
+直观地说，\eqref{c3:eq:splitting_function_feasibility} 表明：对树的\emph{任意}可能几何构型（$\max_{\vw}$），必须存在\emph{至少一种}有效的树分裂策略（$\min_{F}$），使分裂函数非正。
+
+\subsection{四点 Steiner 树的几何性质}
+\label{c3:app:4-point}
+
+设 $U$ 为等边三角形 $\triangle ABU$ 的顶点，其构造使 $A, B, U$ 按逆时针顺序排列。
+类似地，设 $V$ 为等边三角形 $\triangle CDV$ 的顶点，其构造使 $C, D, V$ 按逆时针顺序排列。
+$(AB)$-$(CD)$ 拓扑的存在性由以下条件决定：
+
+\begin{quote}
+\textbf{有效四点 Steiner 树定理}
+
+\begin{theorem}[Du 等~\cite{c3:du1987steiner} 定理 6] \label{c3:thm:4point_validity}
+  称 $(AB)$-$(CD)$ 型 Steiner 树是有效的，若其满足：(1) $A, B, C$ 与 $D$ 构成凸四边形；(2) $\max(\angle UCD, \angle UDC, \angle VAB, \angle VBA) \le 120^\circ$；(3) 对角线夹角 $\angle AOB$ 至多为 $120^\circ$，其中 $O$ 为 $AC$ 与 $BD$ 的交点。
+\end{theorem}
+\end{quote}
+
+当这些条件满足时，树的长度由一个简洁公式给出：
+
+\begin{quote}
+\textbf{$(AB)$-$(CD)$ 型 Steiner 树的长度}
+
+\begin{lemma}
+\label{c3:lem:length_four_pt_ST}
+$(AB)$-$(CD)$ 型 Steiner 树的长度恰为 $|UV|$，其中 $U$ 表示线段 $AB$ 绕点 $A$ 逆时针旋转 $60^\circ$ 后点 $B$ 的位置，$V$ 表示线段 $CD$ 绕点 $C$ 逆时针旋转 $60^\circ$ 后点 $D$ 的位置。
+\end{lemma}
+\end{quote}
+\begin{proof}
+    由构造，点 $A$、$U$、$B$ 按顺时针顺序排列并构成等边三角形，点 $C$、$V$、$D$ 亦然。因此，$\triangle ABU$ 与 $\triangle CVD$ 均为等边三角形。
+
+    回顾定义~\ref{c3:def:steiner_tree_type}。该几何的一个关键性质是：在 Steiner 点处，连接到非桥端点的线段之间的夹角为 $120^\circ$。因此，有 $\angle ASB = 2\pi/3$。由于 $\triangle ABU$ 为等边三角形，$\angle AUB = \pi/3$。四边形 $AUBS$ 中这两个对角之和为 $\angle ASB + \angle AUB = 2\pi/3 + \pi/3 = \pi$。这表明点 $A, U, B, S$ 共圆。
+
+    由于这些点共圆，$\angle ASU$ 与 $\angle ABU$ 对同一段弧 $AU$，故 $\angle ASU = \angle ABU = \pi/3$。由 Steiner 点 $S$ 的定义，线段 $SA$、$SB$ 与 $ST$ 两两成 $120^\circ$ 角；具体而言，$\angle AST = 2\pi/3$。于是 $\angle ASU + \angle AST = \pi/3 + 2\pi/3 = \pi$，这证明了点 $U, S, T$ 共线。对点 $C, V, D, T$ 作类似论证，可证 $V, T, S$ 也共线。结合这些结果，我们断定四点 $U, S, T, V$ 按此顺序位于同一直线上。
+
+    对圆内接四边形 $AUBS$ 应用托勒密定理，得：
+    \[
+    |AB| \cdot |US| = |AU| \cdot |BS| + |BU| \cdot |AS|.
+    \]
+    由于 $\triangle ABU$ 为等边三角形，$|AU| = |BU| = |AB|$。将其代入上式并除以 $|AB|$，得：
+    \[
+    |US| = |AS| + |BS|.
+    \]
+    类似地，对圆内接四边形 $CVDT$ 应用托勒密定理，得：
+    \[
+    |VT| = |CT| + |DT|.
+    \]
+    由于点 $U, S, T, V$ 共线，线段 $|UV|$ 的长度等于各组成线段长度之和：
+    \[
+    |UV| = |US| + |ST| + |TV| = (|AS| + |BS|) + |ST| + (|CT| + |DT|).
+    \]
+    该和恰为 $(AB)$-$(CD)$ 型 Steiner 树各边长度之和。
+\end{proof}

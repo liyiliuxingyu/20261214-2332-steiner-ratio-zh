@@ -1,0 +1,96 @@
+\chapter{文献来源与版本说明}
+\label{app:sources}
+
+本卷收录五篇文献，均据公开版本翻译。检索、下载与核对日期为 2026 年 12 月 14 日。下表列出出处、版本与获取状态；随后说明各章的版本选择、转写方式与已知差异。
+
+\section*{一、文献清单}
+
+{\small
+\begin{longtable}{@{}p{0.05\linewidth}p{0.34\linewidth}p{0.34\linewidth}p{0.18\linewidth}@{}}
+\caption{五篇文献的出处与获取方式}\label{tab:sources}\\
+\toprule
+\# & 文献 & 版本／出处 & 获取状态 \\
+\midrule
+\endfirsthead
+\toprule
+\# & 文献 & 版本／出处 & 获取状态 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & D.-Z. Du, F. K. Hwang, \emph{The Steiner ratio conjecture of Gilbert and Pollak is true} & \emph{Proc. Natl. Acad. Sci. USA} \textbf{87}(23) (1990), 9464--9466；doi:10.1073/pnas.87.23.9464；PMC55186 & PMC 扫描 PDF（3 页） \\
+2 & A. O. Ivanov, A. A. Tuzhilin, \emph{Du--Hwang Characteristic Area: Catch-22} & arXiv:1402.6079v1（2014-02-25），4 页 & arXiv LaTeX 源 \\
+3 & Y. Ke, T. Huang, Y. Shu, D. He, J. Gai, L. Wang, \emph{Towards Solving the Gilbert--Pollak Conjecture via Large Language Models} & arXiv:2601.22365v3（2026-09-02）；ICML 2026, PMLR \textbf{306}, 56442--56498; 56 页 & arXiv LaTeX 源 \\
+4 & T. S. Tomar, \emph{The Steiner ratio is at least 0.8564} & hexagon math \textbf{2611.00379v2}（2026-11-12），19 页；CC BY 4.0 & hexagon LaTeX 源 \\
+5 & J. Zeng, \emph{On the Steiner ratio conjecture of Gilbert and Pollak} & hexagon math \textbf{2612.01790v1}（2026-12-13），12 页；CC BY 4.0；未经同行评审的预印本 & hexagon LaTeX 源 \\
+\bottomrule
+\end{longtable}
+}
+
+\section*{二、各章版本与转写说明}
+
+\subsection*{第 1 章：Du--Hwang（1990）}
+原文为 PNAS 的扫描页，没有可用的 LaTeX 或文本源。本卷以 PMC 提供的 3 页扫描 PDF 为准，用 \texttt{pdftotext -layout} 得到初步文本，再逐页对照页面图像核对公式、上下标与符号后转写为 LaTeX。转写遵循以下原则：
+\begin{itemize}[leftmargin=1.6em,itemsep=0.15em]
+\item 文字与公式照原文；明显的 OCR 错误（如下标 $s$ 被识成逗号、$\sqrt3/2$ 被识成「032」）按页面图像恢复。
+\item 原文的排版习惯（如引理、定理编号）在译文中改为本卷的章内编号；正文中的引理引用改用 \texttt{\textbackslash ref}，因此编号与本卷实际排版一致，可能与原刊的编号不同。
+\item 原文中若干拼写／语法小疵（如 Such three、belongs、minimal inner spanning）按语义译为中文，不另作说明。
+\item 原文明言「压缩证明」，且 Lemma~2 只给结论、未给完整证明；译文照此保留，不补证。第 2 章与第 5 章分别从不同角度讨论该证明的缺口与后续方案。
+\item 第 11 个引理前「每条欧几里得边可替换为两条六边形边、长度至多增加 $\sqrt3/2$ 倍」一句，由下文不等式反推应为 $2/\sqrt3$ 倍；译文照原文并在脚注中说明。
+\end{itemize}
+
+\subsection*{第 2 章：Ivanov--Tuzhilin（2014）}
+原文为 arXiv:1402.6079v1 的 LaTeX 源，4 页。本卷完整译出正文、两个图组（图 1 含 2 幅、图 2 含 3 幅）与 10 条参考文献。原图的 EPS 文件已转为 PDF 并排入正文；图注按原文译出。原文中“the characteristic area of the larger one contains as the characteristic area of the smaller one, so as the characteristic area of the initial non-full Steiner tree”一句语法不清；根据上下文（它要说明单调性失败）及图 2，译为「较大分量的特征面积既包含较小分量的特征面积，也包含初始非满 Steiner 树的特征面积」。读者若需核对，可查原文与图 2。
+
+\subsection*{第 3 章：Ke 等（2026）}
+原文为 arXiv:2601.22365v3（2026-09-02 修订），即 ICML 2026 接收版；本卷按 v3 的 LaTeX 源翻译，包含正文、附录 A--H 与全部参考文献（35 条）。几点说明：
+\begin{itemize}[leftmargin=1.6em,itemsep=0.15em]
+\item 原刊为双栏 ICML 版式；本卷改为单栏，图、表、算法随文重排。章节层级、段序与编号引用保持；原刊中硬编码的内部编号（如“Theorem 4 of the main text”）已改为对相应引用的 \texttt{\textbackslash ref}，以免与本卷编号不一致。
+\item 原文正文的 \texttt{\textbackslash citet}、\texttt{\textbackslash citep} 改为数字引用 \texttt{\textbackslash cite}；原刊为作者—年份样式，本卷为数字样式。
+\item 原附录 G 的两段实验提示词是 LLM 系统的输入，具有可复现性要求。本卷将标题与说明译为中文，把提示词正文按原文照录（英文）并放在代码清单中；未改动其内容。
+\item 原附录 H（面向数学家的简化版）与主文有部分重复结果；本卷按原文保留为附录 H，label 统一由 LaTeX 管理。
+\item 第 3 章配套代码仓库为 \url{https://github.com/keyisi2006/Steiner-Ratio}（提交 \texttt{8f19604}），不是 Lean 工程；本卷未重新运行其完整管线。第 4 章作者指出 Ke 等人的两处几何证明存在缺口，并补全了相关引理。
+\end{itemize}
+
+\subsection*{第 4 章：Tomar（2026）}
+原文为 hexagon math 2611.00379v2（2026-11-12），19 页；本卷按 LaTeX 源完整译出。原文的章内附录（检查程序、内核检查、Concluding remarks、Data availability）在本卷中并入第 4 章正文，按节排列。原表的数值、TikZ 图与 Lean 宏均保留；参考文献 21 条由主编统一生成。Lean 工程的核查见附录~\ref{app:lean}。
+
+\subsection*{第 5 章：Zeng（2026）}
+原文为 hexagon math 2612.01790v1（2026-12-13），12 页。hexagon 页面标注「Primarily AI-generated text / Human understanding: no parts」，作者自述「The argument was discovered by ChatGPT」，并在评论中称「I will de-slop this and post on arxiv later」。本卷照译全文，不作学术背书；该文的证明方案是否正确、是否构成完整证明，须由专家审查。原图（TikZ）与 9 条参考文献保留。
+
+\section*{三、配套代码与数据}
+
+{\small
+\begin{longtable}{@{}p{0.16\linewidth}p{0.40\linewidth}p{0.38\linewidth}@{}}
+\caption{代码与形式化资产}\label{tab:code}\\
+\toprule
+论文 & 仓库／数据 & 说明 \\
+\midrule
+\endfirsthead
+\toprule
+论文 & 仓库／数据 & 说明 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+第 3 章 & \url{https://github.com/keyisi2006/Steiner-Ratio}（提交 \texttt{8f19604}） & Python/C++ 证书、LLM 管线；非 Lean \\
+第 4 章 & \url{https://github.com/tejasvi/steiner-ratio-bound}（标签 \texttt{v4}，提交 \texttt{99f1d73}） & Lean 4 工程；\texttt{lean/}、\texttt{lean\_kernel/}、\texttt{checker/}、\texttt{generator/} 等 \\
+第 4 章 & Zenodo DOI \texttt{10.5281/zenodo.23716011}（数据可用性声明） & 证书数据（未压缩约 94 GB）；本卷未下载 \\
+第 4 章 & Zenodo DOI \texttt{10.5281/zenodo.23582438}（Lean README 所引） & 四个族的数据归档；本卷未下载 \\
+\bottomrule
+\end{longtable}
+}
+
+\section*{四、版权与使用说明}
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.2em]
+\item 第 1 章：PNAS 1990 年版权归美国国家科学院所有；本文通过 PubMed Central（PMC55186）获取。本卷译文仅供研究参考，不用于商业用途。
+\item 第 2 章：arXiv:1402.6079v1，arXiv 非独占分发许可（arXiv.org/licenses/nonexclusive-distrib/1.0/）。
+\item 第 3 章：arXiv:2601.22365v3，CC BY 4.0；ICML 2026 正式版由 PMLR 出版。
+\item 第 4、5 章：hexagon math 预印本，CC BY 4.0。
+\item 本卷的翻译、注释、排版与附录为独立工作；原文的一切权利归原作者与出版方所有。译文仅供研究参考，一切以原文为准。
+\end{itemize}
+
+\section*{五、致谢与工具说明}
+
+本卷使用 XeLaTeX（TeX Live 2023）与 ctexbook 排版；图 2 的 EPS 由 Ghostscript 转换为 PDF；Lean 源码的静态审计由 Python 脚本完成。第 4 章图 1（局部构型）与第 5 章的 TikZ 图保留原文代码。感谢 OpenAlex、Semantic Scholar、PubMed Central 与 arXiv 提供的公开元数据与文献访问；感谢 Ke 等人、Tomar、Ivanov 与 Tuzhilin、Du 与 Hwang、Zeng 的公开写作与代码。

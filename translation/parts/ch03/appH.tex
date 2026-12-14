@@ -1,0 +1,487 @@
+\section{面向数学家的简化版}
+\label{c3:app:math_version}
+
+若你只关心本文的数学结果，而不关注与 LLM 相关的内容，可以直接阅读本节。我们将以尽可能简洁的方式给出数学证明的完整逻辑结构。
+
+\subsection{预备知识}
+
+\subsubsection{定义与记号}
+
+首先引入必要的定义与记号。
+
+\textbf{定义~\ref{c3:def_mst}}（最小生成树）。
+\textit{考虑欧几里得平面 $\mathbb{R}^2$ 中由 $n$ 个点组成的集合 $V$。$V$ 上的生成树是以 $V$ 为顶点集的连通无环图。当每条边的长度定义为其两端点间的欧几里得距离时，总长度最小的生成树称为\textbf{最小生成树}。}
+
+\textbf{定义~\ref{c3:def_smt}}（Steiner 最小树）。
+\textit{考虑欧几里得平面中由 $n$ 个点组成的集合 $V$。在所有连接 $V$ 中所有点的网络中，若每条边的长度按欧几里得距离度量，则最短者必为一棵树，称为\textbf{Steiner 最小树}。Steiner 最小树可以包含不在 $V$ 中的辅助顶点。这些额外顶点称为\textbf{Steiner 点}，而 $V$ 中的点称为\textbf{正则点}。}
+
+随后我们形式地定义 Steiner 比与 Steiner 比猜想。
+
+\textbf{定义~\ref{c3:def_steiner_ratio}}（Steiner 比）。
+\textit{Steiner 比定义为：在所有有限点集 $V$ 上，Steiner 最小树长度与欧几里得最小生成树长度之比的下确界：
+\[
+\textstyle\rho_{\text{Steiner}} = \inf_{V}L_S(V)/L_m(V),
+\]
+其中 $L_S(V)$ 与 $L_m(V)$ 分别表示 Steiner 最小树与最小生成树的长度。}
+
+\textbf{猜想（Gilbert--Pollak）。}
+Gilbert 和 Pollak~\cite{c3:gilbert1968steiner} 著名地猜想该比值以如下常数为下界：$\rho_{\text{Steiner}} = \sqrt{3}/2\approx 0.866$。
+
+\subsubsection{基本性质}
+
+设 $V$ 为欧几里得平面中的有限点集。将 $V$ 上的 Steiner 最小树（Steiner minimal tree，SMT）与最小生成树（minimum spanning tree，MST）的长度分别记为 $L_S(V)$ 与 $L_m(V)$。对任意几何图 $G$，记 $L_G$ 为其各边欧几里得长度之和。
+
+我们首先回顾 SMT 的若干基本几何性质。
+
+\textbf{引理~\ref{c3:lm:basic_property}}（Gilbert 和 Pollak~\cite{c3:gilbert1968steiner}，SMT 的基本性质）。
+\textit{设 $S$ 为点集 $V$ 的 Steiner 最小树。则以下性质成立：
+\begin{enumerate}[topsep=0pt,leftmargin=10pt]\setlength{\itemsep}{0pt}
+    \item $S$ 中每个 Steiner 点的度恰为 $3$，且与其关联的三条边两两成 $120^\circ$ 角。
+    \item 若 $|V| = n$，则 $S$ 至多包含 $n - 2$ 个 Steiner 点。恰有 $n - 2$ 个 Steiner 点的树称为\textbf{满 Steiner 树}（FST）。
+    \item 任一 SMT 均可分解为若干边不相交的满 Steiner 树之并。因此，在证明 Steiner 比的下界时，只需考虑满 Steiner 树。
+\end{enumerate}
+}
+
+\subsubsection{基于归纳的方法}
+
+本节介绍证明 Steiner 比下界的归纳方法。建议读者阅读第~\ref{c3:sec:framework}~节，以获得对该方法更非正式但更直观的说明。
+
+基于引理~\ref{c3:lm:basic_property}，不失一般性，我们将分析限制在满 Steiner 树上。满 Steiner 树的一个定义性拓扑特征是：所有正则点（端点）都是度为 $1$ 的叶。我们使用\textbf{归纳法}建立下界。$|V|\le 4$ 的基础情形由 Pollak~\cite{c3:pollak1978some} 给出。因此，可设 $|V|\ge 5$。
+
+设 $V$ 为正则点的集合，$S$ 为 $\mathrm{SMT}(V)$。为完成归纳步，我们聚焦于 $S$ 的一个端点子结构。考虑 $S$ 中处于最大深度（任取一点为根）的叶 $A$。设 $X$ 为 $A$ 的父节点。由于 $A$ 处于最大深度，$A$ 的兄弟节点也必为端点，记为 $B$。设 $Y$ 为 $X$ 的父节点。与 $Y$ 关联的兄弟分量 $D$ 的高度不可能超过 $X$ 的高度；因此，$D$ 只能是单个端点，或连接两个端点的 Steiner 点。
+
+这导致图~\ref{c3:fig:subtree} 所示的两种情形：左图中，$D$ 为单个正则点；右图中，$D$ 为连接两个正则点 $U$ 与 $V$ 的 Steiner 点。记号 $(R)$ 与 $(Q)$ 表示分别在节点 $R$ 与 $Q$ 处连接到主结构的剩余子树。边上的标记表示其欧几里得长度。由于 Steiner 比具有尺度不变性，我们归一化树的尺度，使边 $AX$ 的长度为 $1$（$|AX|=1$）。
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\linewidth]{figs/ke/subtree.pdf}
+
+    图~\ref{c3:fig:subtree}。Steiner 最小树的局部子结构。
+\end{figure}
+
+\textbf{定义~\ref{c3:def:parameter_space}}（参数空间）。
+\textit{给定图~\ref{c3:fig:subtree} 中的一个局部结构，设 $n$ 为除归一化边 $AX$ 之外的边数。\textbf{参数空间} $\mathcal W$ 定义为 $[0, +\infty)^n$，其中第 $i$ 个分量表示第 $i$ 条边的长度。（因此 $\vw \in \mathcal W$ 形如 $(b, c, d, s, \cdots)$。）}
+
+由于只考虑满 Steiner 树，对任意 $\vw\in\mathcal{W}$，局部结构中所有点的位置均唯一确定，并且仿射依赖于 $\vw$。
+
+接下来，我们将第~\ref{c3:sec:framework}~节中非正式引入的\emph{分裂}概念形式化，然后以这一概念表述 Du 和 Hwang~\cite{c3:du1983new} 的归约论证。
+
+\textbf{定义~\ref{c3:def:splitting}}（分裂）。
+\textit{给定点集 $V$ 的一棵 Steiner 树 $S$，若元组 $\tau=(V^*,S^-, S^+, t^*)$ 满足以下条件，则称其为\textbf{分裂}：\begin{enumerate}[topsep=0pt]
+    \setlength{\itemsep}{0pt}
+        \item $V^*\subsetneq V$ 是 $V$ 的非空子集。
+        \item $S^-$ 是 $S$ 的边集的子集。令 $S_{rem}=S\setminus S^-$。$V^*$ 中没有任何点与 $S_{rem}$ 关联。
+        \item $S^+$ 是一个图（可包含不在 $S$ 中的辅助顶点），使得 $S^+\cup S_{rem}$ 构成 $V\setminus V^*$ 的一棵有效 Steiner 树。
+        \item $t^*$ 是一个仅使用 $V$ 中顶点、连接 $V^*$ 与 $V\setminus V^*$ 的森林。它必须满足：(a) 对每个 $x \in V^*$，$t^*$ 中存在一条连接 $x$ 到某个 $y \in V \setminus V^*$ 的路；(b) $t^*$ 中不存在连接任意两个不同点 $y_1, y_2 \in V \setminus V^*$ 的路。
+    \end{enumerate}
+}
+
+\textbf{引理~\ref{c3:lm:split_function}}（Du 和 Hwang~\cite{c3:du1983new} 的引理 3）。
+\textit{设 $S = \mathrm{SMT}(V)$ 为 $n$ 个点的集合 $V$ 的 Steiner 最小树。假设对所有点数少于 $n$ 的点集，Steiner 比至少为 $\rho'$。若存在满足 $(L_{S^-} - L_{S^+})/L_{t^*} \ge \rho'$ 的分裂 $\tau = (V^*, S^-, S^+, t^*)$，则 $V$ 的 Steiner 比也满足 $L_S(V) / L_m(V) \ge \rho'$。}
+
+基于引理~\ref{c3:lm:split_function}，我们将 Steiner 比候选下界 $\rho$ 的验证重新表述为一个极小极大条件。
+
+\textbf{推论~\ref{c3:cor:equivalent_formulation}}（下界的等价表述）。
+\textit{对任意分裂 $\tau = (V^*, S^-, S^+, t^*)$ 与几何构型 $\vw \in \mathcal{W}$，我们定义\textbf{分裂函数} $F_{\tau}(\vw, \rho)$ 如下：
+\[
+    F_{\tau}(\vw, \rho) = \rho \cdot L_{t^*} + L_{S^+} - L_{S^-}.
+\]
+令 $\mathcal{F}=\{F_\tau:\tau \text{ 为分裂}\}$ 表示所有分裂函数的集合。若下式成立，则建立下界 $\rho_{\text{Steiner}} \geq \rho$：
+\begin{align}
+    \label{c3:eq:splitting_function_feasibility_mathver}
+    \textstyle \max_{\vw \in \mathcal{W}} \min_{F \in \mathcal{F}} F(\vw, \rho) \le 0.
+\end{align}
+}
+
+若条件~\eqref{c3:eq:splitting_function_feasibility_mathver} 成立，则称值 $\rho$ 是\emph{可行的}。
+
+直观地说，式~\ref{c3:eq:splitting_function_feasibility_mathver} 表明：对树的\emph{任意}可能几何构型（$\max_{\vw}$），必须存在\emph{至少一种}有效的树分裂策略（$\min_{F}$），使分裂函数非正。
+
+\subsection{验证函数与算法}
+
+\subsubsection{验证函数}
+
+为验证候选下界 $\rho$ 的可行性，需要检查推论~\ref{c3:cor:equivalent_formulation} 中的条件。然而，由于参数空间 $\mathcal{W}$ 的高维性以及分裂函数的复杂性，直接验证该条件颇具挑战。为此，我们引入一个\emph{验证函数}，它作为分裂函数的最小值的最大值的上界。
+
+\textbf{定义~\ref{c3:def:verification_function}}（验证函数）。
+\textit{若函数 $f: \mathcal{W} \to \mathbb{R} \cup \{+\infty\}$ 满足以下两个条件，则称其为\textbf{验证函数}：
+    \begin{enumerate}[topsep=0pt,leftmargin=10pt]\setlength{\itemsep}{0pt}
+        \item \textbf{形状约束：} $f$ 限制在任意一条平行于坐标轴的直线上是单峰的（先非增后非减）。
+        \item \textbf{界约束：} 存在分裂函数（定义见定理~\ref{c3:thm:equivalent_formulation}）$g \in \mathcal{F}$，使得 $g(\vw) \leq f(\vw)$，$\forall \vw \in \mathcal{W}$。
+    \end{enumerate}
+    我们将所有验证函数构成的集合记为 $\mathcal{F}_{\text{ver}}$。}
+
+
+\textit{注：} 在每个超矩形内验证 $f(\vw) \le 0$ 的核心挑战在于，在连续区域上逐点穷举检查不可行。下面的定理通过断言验证函数的最大值在顶点处取得，解决了这一挑战。该性质将验证问题有效地归约为有限个顶点检查。下面陈述该定理：
+
+\textbf{定理~\ref{c3:thm:vertex_max}}（顶点最大值性质）。
+\textit{设 $H \subset \mathcal{W}$ 为有界轴对齐超矩形，$f$ 为 $\mathcal{F}_{\text{ver}}$ 中任一函数。一个关键性质是：$f$ 在 $H$ 上的全局最大值在某个顶点处取得。因此，若}
+\[
+\textstyle\max_{\vw \in \mathcal{V}(H)} f(\vw) \le 0,
+\]
+\textit{则对所有 $\vw \in H$ 有 $f(\vw) \le 0$，这意味着其底层的分裂函数满足 $g(\vw) \le 0$。注意 $\mathcal{V}(H)$ 为 $H$ 的顶点集。}
+
+稍后我们将讨论如何构造验证函数。现在先给出利用验证函数验证下界的算法。
+
+\subsubsection{验证下界的算法}
+
+为使验证易于处理，我们采用分支定界（Branch-and-Bound）策略，将连续参数空间 $\mathcal{W}$ 递归地划分为更小的超矩形，二维情形如图~\ref{c3:fig:partition} 所示。对每个超矩形，我们的目标是找出单个函数 $f\in\mathcal{F}$，它在子区域内处处保证 $f(\vw) \le 0$。
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.3]{figs/ke/partition.png}
+
+    图~\ref{c3:fig:partition}。二维平面上的分支定界。
+\end{figure}
+
+下面给出核心算法，完整的伪代码与详细说明留待第~\ref{c3:sec:appendix_reward_model_alg_detail}~节。
+为确定最大有效下界，我们采用基于定理~\ref{c3:thm:vertex_max} 的可行性预言机进行二分搜索。该预言机递归地将连续参数空间 $\mathcal{W}$ 划分为超矩形，并通过以下步骤验证每个区域：
+
+(1) \emph{区域划分。} 我们将无限参数空间递归划分为轴对齐的超矩形区域。
+
+(2) \emph{顶点验证。} 对有界区域，选取验证函数 $f$ 并应用顶点最大值性质。通过在所有顶点处验证 $f(\vw)\le 0$，可从数学上保证该不等式对区域内每一点 $\vw$ 成立。
+
+(3) \emph{无界区域的单调性检查。} 对无界区域，先验证 $f$ 沿这些无界维数非增，从而确保最大值出现在有限的低下界处（该区域的一个「切片」）。然后对该有界切片应用顶点验证。单调性检查的细节见第~\ref{c3:sec:appendix_mono_check_detail}~节。
+
+(4) \emph{通过细分精化。} 对未验证的区域沿某一维细分为两半，并递归地尝试验证。
+
+当所有区域在区域数量阈值内都得到验证时，过程终止，此时候选值 $\rho$ 被宣布为\emph{可行的}；或者当预算耗尽而仍有未验证区域时，过程终止，此时 $\rho$ 被报告为\emph{不可行的}。
+
+
+\subsection{验证函数的构造}
+
+本节详细介绍验证函数的构造。首先介绍如何预先准备分裂函数列表，以及如何直接由分裂函数导出一些「平凡」验证函数；然后给出构成更复杂验证函数基础的两类几何引理；最后列出验证过程中使用的具体几何引理。
+
+\subsubsection{分裂函数的预先准备}
+
+为生成丰富的候选分裂函数集，我们对拓扑有效的分裂进行算法枚举。该过程的细节见第~\ref{c3:sec:enumeration}~节。
+
+我们在第~\ref{c3:sec:appendix_convex}~节 中证明：对任意满足分量 $S^+$ 连接至多 3 个端点的分裂（即 $|S^+| \le 3$），所得分裂函数 $F(\vw, \rho)$ 是几何参数 $\vw$ 的凸函数。
+
+回顾分裂函数的定义：
+\[
+    F(\vw, \rho) = \rho \cdot L_{t^*}(\vw) + L_{S^+}(\vw) - L_{S^-}(\vw).
+\]
+我们逐项分析各部分的凸性。我们将证明分裂函数 $F(\vw, \rho)$ 是一个凸项（$\rho L_{t^*}$）、一个凸项（$L_{S^+}$）与一个仿射项（$-L_{S^-}$）之和。由于凸函数之和为凸函数，$F(\vw, \rho)$ 关于 $\vw$ 是凸的。由于这些函数天然满足定理~\ref{c3:thm:vertex_max} 所要求的约束，它们构成验证集 $\mathcal{F}_{\text{ver}}$ 的初始成员。
+
+\subsubsection{两类几何引理}
+
+我们将说明，寻找更复杂的验证函数可归约为识别两类更简单的几何引理：\textbf{（1）被困正则点引理}与\textbf{（2）有效四点 Steiner 树引理}。
+
+\textbf{被困正则点引理。} 考虑在 Steiner 树上沿一条路径行进。在每个中间 Steiner 点处，我们始终选择对应于顺时针转 $60^\circ$（「右转」）的分支。这一行进过程描绘出一条极大的顶点链 $A_0, A_1, \ldots, A_n$，其中 $A_n$ 为正则点，$A_1, \dots, A_{n-1}$ 为 Steiner 点。
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[scale=0.6]{figs/ke/polygon.pdf}
+    \vspace{-10pt}
+
+    图~\ref{c3:fig:A_B_condition}。Steiner 螺旋链结构。
+\end{figure}
+
+由引理~\ref{c3:lm:basic_property} 所建立的几何约束，该链上每个内角 $\angle A_{i-1} A_i A_{i+1}$ 恰为 $120^\circ$。我们将这一构型抽象为\textbf{Steiner 螺旋链}，如图~\ref{c3:fig:A_B_condition} 所示。为便于分析，将边长记为 $a_i = |A_{i-1} A_{i}|$（$i = 1, \ldots, n$），并归一化使 $a_1 = 1$。
+
+关键在于，该链不自交，并且构成顶点集 $\{A_0, \ldots, A_n\}$ 的 Steiner 最小树。我们的目标是推导出使 $A_n$ 被困在某个有界多边形内的条件。
+
+\textbf{有效四点 Steiner 树引理。} 考虑按顺时针顺序构成凸四边形的四点 $A$、$B$、$C$、$D$。我们聚焦于 $(AB)$-$(CD)$ 拓扑，其定义如下：
+
+\textbf{定义~\ref{c3:def:steiner_tree_type}}（Steiner 树类型）。
+  \textit{$(AB)$-$(CD)$ 型 Steiner 树由两个 Steiner 点 $S$ 与 $T$ 以及五条边 $(A,S), (B,S), (S,T), (T,C), (T,D)$ 组成。与每个 Steiner 点关联的边两两成 $120^\circ$ 角，如图~\ref{c3:fig:steiner_type} 所示。}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale=0.4]{figs/ke/4point.pdf}
+
+    图~\ref{c3:fig:steiner_type}。$(AB)$-$(CD)$ 型 Steiner 树。
+\end{figure}
+
+我们采用 Du 等~\cite{c3:du1987steiner} 的有效四点 Steiner 树定理来判定 $(AB)$-$(CD)$ 拓扑的存在性。设 $U$ 为等边三角形 $\triangle ABU$ 的顶点，其构造使 $A, B, U$ 按逆时针顺序排列。
+类似地，设 $V$ 为等边三角形 $\triangle CDV$ 的顶点，其构造使 $C, D, V$ 按逆时针顺序排列。
+$(AB)$-$(CD)$ 拓扑的存在性由以下条件决定：
+
+\textbf{定理~\ref{c3:thm:4point_validity}}（$(AB)$-$(CD)$ 型 Steiner 树的有效性）。
+  \textit{称 $(AB)$-$(CD)$ 型 Steiner 树是有效的，若其满足：
+  \begin{enumerate}[topsep=0pt,leftmargin=10pt]\setlength{\itemsep}{0pt}
+    \item $A, B, C$ 与 $D$ 构成凸四边形；
+    \item $\max(\angle UCD, \angle UDC, \angle VAB, \angle VBA) \le 120^\circ$；
+    \item 对角线夹角 $\angle AOB$ 至多为 $120^\circ$（其中 $O$ 为 $AC$ 与 $BD$ 的交点）。
+  \end{enumerate}
+  }
+
+当这些条件满足时，树的长度由一个简洁公式给出：
+
+\textbf{引理~\ref{c3:lem:length_four_pt_ST}}（$(AB)$-$(CD)$ 型 Steiner 树的长度）。
+\textit{$(AB)$-$(CD)$ 型 Steiner 树的长度恰为 $|UV|$，其中 $U$ 表示线段 $AB$ 绕点 $A$ 逆时针旋转 $60^\circ$ 后点 $B$ 的位置，$V$ 表示线段 $CD$ 绕点 $C$ 逆时针旋转 $60^\circ$ 后点 $D$ 的位置。}
+
+最后，我们正式陈述从这些几何引理到验证函数的转换过程。
+
+\textbf{定理~\ref{c3:thm:lemma_verification_function}}（从几何引理到验证函数）。
+\textit{可以通过建立以下两类引理之一来导出一系列 $F \in \mathcal{F}_{\text{ver}}$：}
+\begin{enumerate}[topsep=0pt,leftmargin=10pt]\setlength{\itemsep}{3pt}
+  \item \textit{\textbf{被困正则点引理：} 断言当参数 $\vw$ 满足某些\textbf{线性}约束时，某个隐式正则点必位于一个特定的有界多边形区域内。}
+
+  \textit{形式地，设 $v_0$ 表示引理中的被困正则点。则对每个分裂 $\tau = (V^*, S^-, S^+, t^*)$，只要 $t^*$ 以 $v_0$ 作为某条边的端点，便可由分裂函数 $F_\tau$ 导出验证函数 $\tilde{F}_\tau$。}
+  
+  \item \textit{\textbf{有效四点 Steiner 树引理：} 断言当 $\vw$ 满足某些\textbf{正交凸}条件时，某个特定的四点 Steiner 树结构是有效的。}
+
+  \textit{形式地，设 $X_1, X_2, X_3, X_4$ 表示引理中的 4 个点。则对每个分裂 $\tau = (V^*, S^-, S^+, t^*)$，只要 $S^+ = \text{SMT}(X_1, X_2, X_3, X_4)$，便可由分裂函数 $F_\tau$ 导出验证函数 $\tilde{F}_\tau$。}
+\end{enumerate}
+
+\subsubsection{几何引理的逻辑判据}
+\label{c3:sec:logical_criteria_geometric_lemmas}
+
+上述定理将新验证函数的构造归约为两类几何引理的证明。下面记录用于获得此类引理的逻辑判据。以下陈述纯属几何：它们只涉及局部参数约束之间的蕴涵关系。
+
+\paragraph{被困正则点的判据。}
+我们沿用 Steiner 螺旋链的记号
+\[
+    A_0,A_1,\ldots,A_n,
+\]
+其中 $A_0,A_n$ 为正则点，$A_1,\ldots,A_{n-1}$ 为 Steiner 点，且 $a_i=|A_{i-1}A_i|$，$a_1=1$。
+
+\textbf{引理~\ref{c3:lem:type_a}}（A 类：内在性质）
+\textit{对任意 $0 \le u < s \le v \le n$，不等式
+\[
+    |A_uA_v|\ge a_s
+\]
+恒成立。将该条件记为 $C^A_{u,v,s}$。}
+
+\textbf{引理~\ref{c3:lem:type_b}}（B 类：充分捕获条件）
+\textit{对 $0 \le u < s \le v < \min(6,n)$，设 $H$ 为 $A_u$ 在直线 $A_vA_{v+1}$ 上的正交投影。定义 $C^B_{u,v,s}$ 为以下两个条件的合取：
+\[
+    H\in \overrightarrow{A_vA_{v+1}},
+    \qquad
+    |A_uH|<a_s .
+\]
+若 $C^B_{u,v,s}$ 成立，则 $A_n$ 被困在多边形区域
+\[
+    A_uA_{u+1}\cdots A_vHA_u
+\]
+内。}
+
+设 $\mathcal C^A$ 与 $\mathcal C^B$ 分别表示所有 A 类与 B 类谓词的集合。
+
+\textbf{定理~\ref{c3:thm:finding_regular_point}}（捕获判据）
+\textit{设 $\{C^A_i\}_{i=1}^k\subseteq \mathcal C^A$ 与
+$\{C^B_j\}_{j=1}^\ell\subseteq \mathcal C^B$ 为有限子族。假设局部参数向量 $\vw$ 上的线性约束 $C$ 满足
+\[
+    C(\vw)\wedge \left(\bigwedge_{i=1}^k C^A_i\right)
+    \Longrightarrow
+    \bigvee_{j=1}^{\ell} C^B_j .
+\]
+则若 $\vw$ 满足 $C$，正则点 $A_n$ 就被困在相应的多边形区域内。}
+
+因此，为证明一个被困正则点引理，只需给出线性条件 $C$ 并验证定理~\ref{c3:thm:finding_regular_point} 中的蕴涵。若 $P_1,\ldots,P_\ell$ 为相应的捕获多边形，则对比较森林 $t^*$ 中出现的任意固定点 $x$，可得距离界
+\[
+    |xA_n|
+    \le
+    \max_{1\le j\le \ell}\ \max_{p\in \mathcal V(P_j)} |xp|,
+\]
+其中 $\mathcal V(P_j)$ 表示 $P_j$ 的顶点集。该界随后用作 $L_{t^*}$ 中相关边长的显式上界。
+
+\paragraph{有效四点 Steiner 树的判据。}
+第二类引理涉及一个给定四点 Steiner 拓扑的有效性。设
+\[
+    T=(X_1X_2)-(X_3X_4)
+\]
+为这样的拓扑，其中点 $X_1,X_2,X_3,X_4$ 由局部参数 $\vw$ 确定。令 $\mathcal Q_T(\vw)$ 表示定理~\ref{c3:thm:4point_validity} 中三个有效性条件应用于有序四元组 $(X_1,X_2,X_3,X_4)$ 后的合取。
+
+因此，为证明一个有效四点 Steiner 树引理，只需找到正交凸条件 $C(\vw)$ 使得
+\[
+    C(\vw)\Longrightarrow \mathcal Q_T(\vw).
+\]
+事实上，在该蕴涵下，定理~\ref{c3:thm:4point_validity} 保证拓扑 $T$ 在 $C$ 所定义的区域内处处有效。此外，由引理~\ref{c3:lem:length_four_pt_ST}，若 $\widehat U_T$ 与 $\widehat V_T$ 分别是对应于 $X_1X_2$ 与 $X_3X_4$ 的两个等边三角形顶点，则该四点 Steiner 树的长度为 $|\widehat U_T\widehat V_T|$。
+
+因此，在区域 $C$ 上，相应分裂函数中的项 $L_{S^+}$ 可由该显式公式计算。由定理~\ref{c3:thm:lemma_verification_function}，只要分裂的重构部分 $S^+$ 为此四点拓扑，此类引理就产生新的验证函数。
+
+下面列出的具体引理是这两条判据的实例：被困点引理由形如
+\(
+    C\wedge A_{\mathrm{sel}}\Longrightarrow B_{\mathrm{sel}}
+\)
+的蕴涵得到，而四点引理则由形如
+\(
+    C\Longrightarrow \mathcal Q_T
+\)
+的蕴涵得到。
+
+\subsubsection{几何引理列表}
+
+本节列出所用的几何引理（由 LLM 智能体生成并经人工验证）。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{figs/ke/subtree.pdf}
+
+    图~\ref{c3:fig:subtree}。局部子结构的两种情形。
+\end{figure}
+
+边长采用图~\ref{c3:fig:subtree} 中的记号。例如，$|AY| = \sqrt{1 + s + s^2}$ 且 $|AZ| = \sqrt{1 + s + s^2 - c + cs + c^2}$。
+
+\textbf{引理~\ref{c3:lem:step0A}}（第 1 步，$A$ 侧）。
+  \textit{若 $c \le 1$，则存在正则点 $E$ 使得 $|AE| \le \max\{|AY|, |AZ|\}$。}
+
+\textbf{引理~\ref{c3:lem:step0B}}（第 1 步，$D$ 侧）。
+  \textit{若 $f \le d$，则存在正则点 $F$ 使得 \begin{itemize}[topsep=0pt]
+      \setlength{\itemsep}{0pt}
+      \item 当 $D$ 为正则点时，$|DF| \le \max\{|DZ|, |DQ|\}$；
+      \item 当 $D$ 为 Steiner 点时，$|VF|\le \max\{|VY|, |VZ|, |VQ|\}$。
+  \end{itemize} }
+
+\textbf{引理~\ref{c3:lem:step1}}（第 2 步）。
+  \textit{若 $e < 1 - c + 2/\sqrt{3} \cdot s$ 且 $c + e > 1$，则存在正则点 $E$ 使得 $|AE| \le \max\{1, |AY|, |AZ|, |AR|, \sqrt{3}/2 \cdot (c + e - 1)\}$。}
+
+\textbf{引理~\ref{c3:lem:step2}}（第 3 步）。
+  \textit{若 $e < 1 + (2/\sqrt{3} - 1) \cdot c$ 且 $c + e > 1$，则存在正则点 $E$ 使得 $|AE| \le \max\{1, |AY|, |AZ|, |AR|, \sqrt{3}/2 \cdot (c + e - 1)\}$。}
+
+\textbf{引理~\ref{c3:lem:step3}}（第 4 步）。
+  \textit{由下述不等式组 $\mathcal{S}$ 定义的区域是\emph{正交凸集}。此外，对该区域内任意满足 $f=d$ 的 $\vw$，$(RA)$-$(DQ)$ 型 Steiner 树是有效的。}
+  \[
+  \mathcal{S}: \begin{cases}
+  I_1: & e+c \ge 1\\
+  I_2: & e \le s+c+d+2\\
+  I_3: & e \ge 2-c-d+s\\
+  I_4: & e \le 3s\\
+  I_5: & (2+c^2+3d+2s+3cs+3ds+2s^2)-(2+c+3d+s)e \ge 0\\
+  I_6: & 2(\vec{RD}\cdot \vec{AQ}) + |\vec{RD}||\vec{AQ}| \ge 0\\
+  I_7: & 2(\vec{RV}\cdot \vec{RA}) + |\vec{RV}||\vec{RA}| \ge 0\\
+  I_8: & 2(\vec{AV}\cdot \vec{AR}) + |\vec{AV}||\vec{AR}| \ge 0
+  \end{cases}
+  \]
+
+\textbf{引理~\ref{c3:lem:step4}}（第 5 步）。
+  \textit{若 $c \ge 1$、$e \ge 1$ 且 $f=d$，则 $(AD)$-$(QR)$ 型 Steiner 树是有效的。}
+
+\textbf{引理~\ref{c3:lem:step5}}（第 6 步）。
+  \textit{若 $e < (2 / \sqrt{3} - 1) \cdot c$，则多边形 $YZRH$ 内存在正则点 $E$，其中 $H$ 为 $Y$ 在以 $R$ 为起点、倾角为 $+120^\circ$ 的射线上的正交投影。因此，$|AE| \le \max\{|AY|, |AZ|, |AR|, |AH|\}$，并且 \begin{itemize}[topsep=0pt]
+      \setlength{\itemsep}{0pt}
+      \item 当 $D$ 为正则点时，$|DE| \le \max\{|DY|, |DZ|, |DR|, |DH|\}$；
+      \item 当 $D$ 为 Steiner 点时，$|UE|\le \max\{|UY|, |UZ|, |UR|, |UH|\}$ 且 $|VE|\le \max\{|VY|, |VZ|, |VR|, |VH|\}$。
+  \end{itemize}}
+
+\textbf{引理~\ref{c3:lem:step6}}（第 7 步）。
+  \textit{若 $d \ge b$ 且 $f=d$，则 $(BD)$-$(QR)$ 型 Steiner 树是有效的。}
+
+\textbf{引理~\ref{c3:lem:step7}}（第 8 步）。
+  \textit{由下述不等式组 $\mathcal{S}$ 定义的区域是\emph{正交凸集}。此外，对该区域内任意满足 $f=d$ 的 $\vw$，$(AD)$-$(QR)$ 型 Steiner 树是有效的。}
+  \[
+  \mathcal{S}: \begin{cases}
+  I_1: & d(c+e-1)+e(s+c)\ge 0\\
+  I_2: & e\ge\frac{1}{2}\left(\sqrt{(c+s+2d)^2+4d}-(c+s+2d)\right)\\
+  I_3: & -(1+s/2-c/2+d/2)(c/2+e+d)+\frac{3}{4} c(s+c+d)\ge 0\\
+  I_4: & s+e\ge 1\\
+  I_5: & c\le 1+d+s/2+e/2
+  \end{cases}
+  \]
+
+\textbf{引理~\ref{c3:lem:step8}}（第 9 步）。
+  \textit{若 $e < s + 1$，则存在正则点 $E$ 使得 $|AE| \le \max\{|AY|, |AZ|, |AR|, e + c - 1\}$。}
+
+这些引理的证明见第~\ref{c3:app:full_proof}~节。
+
+\subsection{验证集的迭代构造}
+\label{c3:sec:iterative_construction_verification_set}
+
+现在总结最终验证函数族是如何构造的。本小节对任何单个几何引理的逻辑有效性并非必要；它说明的是如何将上述引理组装成全局下界的证书。
+
+对验证函数的有限族 $\mathcal F_{\mathrm{ver}}$ 与候选值 $\rho$，记
+\[
+    \Phi(\mathcal F_{\mathrm{ver}},\rho)
+    :=
+    \max_{\vw\in\mathcal W}
+    \min_{f\in\mathcal F_{\mathrm{ver}}} f(\vw,\rho).
+\]
+由推论~\ref{c3:cor:equivalent_formulation} 以及验证函数的定义，不等式
+\[
+    \Phi(\mathcal F_{\mathrm{ver}},\rho)\le 0
+\]
+是下界 $\rho_{\mathrm{Steiner}}\ge \rho$ 的充分证书。
+
+构造从初始族 $\mathcal F_{\mathrm{ver}}^{(0)}$ 开始，它由基本分裂函数与基线被困点估计得到。假设经过第 $k$ 阶段后已构造出有限族 $\mathcal F_{\mathrm{ver}}^{(k)}$。随后将定理~\ref{c3:thm:vertex_max} 与算法~\ref{c3:alg:region_partitioning} 所描述的可行性预言机应用于 $\rho$ 的候选值。等价地，它试图证明下述陈述：
+\[
+    \forall \vw\in\mathcal W,\qquad
+    \exists f\in\mathcal F_{\mathrm{ver}}^{(k)}
+    \ \text{使得}\ 
+    f(\vw,\rho)\le 0.
+\]
+若该陈述对某值 $\rho$ 得到验证，则 $\rho$ 是关于当前族的有效下界。此后可以测试更大的 $\rho$ 值。
+
+若预言机未能验证某个更大的试验值，则它会产生有限个尚未被当前族覆盖的超矩形
+\[
+    H_1,\ldots,H_m\subset\mathcal W
+\]
+我们用这些未覆盖区域的最小轴对齐包围超矩形
+\[
+    \Omega_k
+    =
+    \prod_{r}
+    \left[
+        \min_{1\le i\le m}\inf_{\vw\in H_i} w_r,\,
+        \max_{1\le i\le m}\sup_{\vw\in H_i} w_r
+    \right],
+\]
+替换它们，并将 $\Omega_k$ 视为当前改进该下界的障碍。
+
+下一步是证明额外的几何引理，使其假设覆盖这一障碍。具体而言，需寻找条件 $C(\vw)$，使得
+\[
+    \Omega_k\subseteq \{\vw:C(\vw)\},
+\]
+并且以下两个蕴涵之一成立：
+\[
+    C\wedge A_{\mathrm{sel}}\Longrightarrow B_{\mathrm{sel}},
+    \qquad\text{或}\qquad
+    C\Longrightarrow \mathcal Q_T .
+\]
+第一个蕴涵给出被困正则点引理，第二个给出有效四点 Steiner 树引理。由\textbf{定理~\ref{c3:thm:lemma_verification_function}}，每个新证明的引理都会产生一个有限的附加验证函数集 $\Delta\mathcal F_k$。随后令
+\[
+    \mathcal F_{\mathrm{ver}}^{(k+1)}
+    =
+    \mathcal F_{\mathrm{ver}}^{(k)}
+    \cup
+    \Delta\mathcal F_k .
+\]
+
+因此，迭代构造可概括为
+\[
+    \mathcal F_{\mathrm{ver}}^{(k)}
+    \xrightarrow{\ \rho\text{-可行性检验}\ }
+    (\rho_k,\Omega_k)
+    \xrightarrow{\ \text{新的几何引理}\ }
+    \Delta\mathcal F_k
+    \xrightarrow{\ \text{扩充}\ }
+    \mathcal F_{\mathrm{ver}}^{(k+1)} .
+\]
+证明中只使用最终证书。具体而言，经有限个阶段后，累积族 $\mathcal F_{\mathrm{ver}}^{(K)}$ 在整个参数空间上分别针对下文所述的每种情形接受检查。一旦该最终检查证明了
+\[
+    \Phi(\mathcal F_{\mathrm{ver}}^{(K)},\rho_*)\le 0,
+\]
+推论~\ref{c3:cor:equivalent_formulation} 就给出严格下界
+\[
+    \rho_{\mathrm{Steiner}}\ge \rho_* .
+\]
+在我们的证书中，最终值为 $\rho_*=0.8559$。中间箱 $\Omega_k$ 仅用于指导新引理的构造；最终下界的有效性仅源于已证明的引理与最终覆盖证书。
+
+\subsection{验证流程}
+
+由于局部子结构有两种可能，且引理~\ref{c3:lem:step0B} 判定 $F$ 是否存在——即当 $f \le d$ 时 $F$ 存在——我们根据 $D$ 的拓扑类型与参数 $f$ 的范围，将验证分为四种情形：
+\begin{enumerate}
+    \item \textbf{情形 1：} $D$ 为正则点，且 $f \in [0, d]$（$F$ 存在）。
+    \item \textbf{情形 2：} $D$ 为正则点，且 $f \in (d, +\infty)$（$F$ 不存在）。
+    \item \textbf{情形 3：} $D$ 为 Steiner 点，且 $f \in [0, d]$（$F$ 存在）。
+    \item \textbf{情形 4：} $D$ 为 Steiner 点，且 $f \in (d, +\infty)$（$F$ 不存在）。
+\end{enumerate}
+
+\noindent\textbf{无界 $f$ 的归约策略。}
+对 $f > d$ 的情形 2 与情形 4，隐式连接 $(D, F)$（或 $(U,F)$ 与 $(V,F)$）无效，因而从图 $t^*$ 中排除。在这些情形下，我们采用严格的筛选策略：只接纳其分裂函数关于 $f$ \textbf{单调非增}的分裂。
+
+因此，在区域 $f\ge d$ 上，只需验证边界 $f=d$。对每个函数 $F$，定义 $F^{\partial}$ 为由 $F$ 令 $f=d$ 并从输入变量中删去 $f$ 后所得的约化函数。于是验证目标归约为
+\[
+    \max_{\vw\in\mathcal{W}^{\partial}}
+    \min_{F\in\mathcal{F}} F^{\partial}(\vw)\le 0,
+\]
+其中 $\mathcal{W}^{\partial}$ 表示从 $\mathcal{W}$ 中删去 $f$ 坐标后所得的约化参数空间，因此 $\mathcal{W}^{\partial}=[0,+\infty)^{n-1}$。
+
+注意 $F^{\partial}$ 保持 $F$ 的凸性与逐坐标非增性。特别地，它关于 $d$ 的非增性源于：增大 $d$ 会同时增大原来的 $d$ 分量与代入的 $f$ 分量，而 $F$ 关于这两个变量均非增。
+
+剩下的是分别处理上述四种情形。对每种情形，我们利用引理~\ref{c3:lem:step0A}--\ref{c3:lem:step8} 构造相应的验证函数（情形 2 与情形 4 使用边界约化形式），然后通过算法~\ref{c3:alg:region_partitioning} 验证所得不等式。至此完成验证流程。
+
+生成并验证证书的完整实现见
+\url{https://github.com/keyisi2006/Steiner-Ratio/tree/main/certificate}，可据此独立核查计算机辅助验证。

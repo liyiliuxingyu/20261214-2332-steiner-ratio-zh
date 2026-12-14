@@ -1,0 +1,13 @@
+== parts/ch01/00-du-hwang.tex: 249 行, 汉字=3656, label=18, cite=0, 环境种类=6, 不配对=0
+== parts/ch02/00-ivanov-tuzhilin.tex: 41 行, 汉字=1427, label=2, cite=16, 环境种类=2, 不配对=0
+== parts/ch03/00-main.tex: 360 行, 汉字=8443, label=27, cite=38, 环境种类=10, 不配对=0
+== parts/ch03/appA.tex: 140 行, 汉字=1344, label=13, cite=5, 环境种类=9, 不配对=0
+== parts/ch03/appB.tex: 379 行, 汉字=3543, label=13, cite=0, 环境种类=13, 不配对=0
+== parts/ch03/appC.tex: 93 行, 汉字=1284, label=7, cite=5, 环境种类=7, 不配对=0
+== parts/ch03/appD.tex: 395 行, 汉字=3522, label=12, cite=0, 环境种类=9, 不配对=0
+== parts/ch03/appE.tex: 247 行, 汉字=1954, label=10, cite=0, 环境种类=11, 不配对=0
+== parts/ch03/appG.tex: 420 行, 汉字=95, label=1, cite=0, 环境种类=3, 不配对=0
+== parts/ch03/appH.tex: 487 行, 汉字=4860, label=4, cite=6, 环境种类=5, 不配对=0
+== parts/ch03/bib.tex: 236 行, 汉字=0, label=0, cite=0, 环境种类=1, 不配对=0
+== parts/ch04/00-tomar.tex: 488 行, 汉字=12618, label=44, cite=65, 环境种类=16, 不配对=0
+== parts/ch05/00-zeng.tex: 652 行, 汉字=7017, label=26, cite=12, 环境种类=12, 不配对=0
